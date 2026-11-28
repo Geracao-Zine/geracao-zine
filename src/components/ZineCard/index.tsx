@@ -36,7 +36,7 @@ export default function ZineCard({ zine, onVisibilidade, onFavoritar, ocupado = 
 
         return (
                 <article
-                        className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-5 shadow-md transition hover:shadow-xl"
+                        className="flex flex-col rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-[var(--surface)] p-5 shadow-md transition hover:shadow-xl"
                         data-testid="zine-card"
                         data-zine-id={zine.id}
                 >
@@ -44,8 +44,8 @@ export default function ZineCard({ zine, onVisibilidade, onFavoritar, ocupado = 
                                 <h3 className="line-clamp-3 text-lg font-bold leading-tight text-white">{zine.title}</h3>
                         </div>
 
-                        <p className="text-sm text-zinc-600">{autor}</p>
-                        <p className="mb-4 text-xs text-zinc-500">
+                        <p className="text-sm text-[var(--muted)]">{autor}</p>
+                        <p className="mb-4 text-xs text-[var(--muted)]">
                                 {zine.mine ? "Seu zine" : "Zine da comunidade"}
                                 {dataCurta(zine.updatedAt) ? ` · ${dataCurta(zine.updatedAt)}` : ""}
                         </p>
@@ -55,7 +55,7 @@ export default function ZineCard({ zine, onVisibilidade, onFavoritar, ocupado = 
                                         className={
                                                 publico
                                                         ? "mb-4 inline-flex w-fit items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700"
-                                                        : "mb-4 inline-flex w-fit items-center gap-1 rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600"
+                                                        : "mb-4 inline-flex w-fit items-center gap-1 rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-[var(--muted)]"
                                         }
                                         data-testid="selo-visibilidade"
                                 >
@@ -74,7 +74,7 @@ export default function ZineCard({ zine, onVisibilidade, onFavoritar, ocupado = 
                                                 </Link>
 
                                                 {onVisibilidade ? (
-                                                        <label className="flex items-center gap-2 text-sm text-zinc-700">
+                                                        <label className="flex items-center gap-2 text-sm text-[var(--foreground)]">
                                                                 <span className="sr-only">
                                                                         Visibilidade de {zine.title}
                                                                 </span>
@@ -89,7 +89,7 @@ export default function ZineCard({ zine, onVisibilidade, onFavoritar, ocupado = 
                                                                                                 : "private"
                                                                                 )
                                                                         }
-                                                                        className="rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm disabled:opacity-50"
+                                                                        className="rounded-md border border-zinc-400 dark:border-zinc-600 bg-[var(--surface)] px-2 py-1.5 text-sm disabled:opacity-50"
                                                                         data-testid="seletor-visibilidade"
                                                                 >
                                                                         <option value="private">Privado</option>
@@ -102,7 +102,7 @@ export default function ZineCard({ zine, onVisibilidade, onFavoritar, ocupado = 
                                         <>
                                                 <Link
                                                         href={`/Library/${zine.id}`}
-                                                        className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium text-zinc-700"
+                                                        className="rounded-md border border-zinc-400 dark:border-zinc-600 px-3 py-1.5 text-sm font-medium text-[var(--foreground)]"
                                                 >
                                                         Visualizar
                                                 </Link>
@@ -115,8 +115,8 @@ export default function ZineCard({ zine, onVisibilidade, onFavoritar, ocupado = 
                                                                 onClick={() => onFavoritar(zine)}
                                                                 className={
                                                                         zine.favorited
-                                                                                ? "rounded-md bg-[var(--orange)] px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
-                                                                                : "rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium text-zinc-700 disabled:opacity-50"
+                                                                                ? "rounded-md bg-[var(--orange)] px-3 py-1.5 text-sm font-medium text-[var(--on-orange)] disabled:opacity-50"
+                                                                                : "rounded-md border border-zinc-400 dark:border-zinc-600 px-3 py-1.5 text-sm font-medium text-[var(--foreground)] disabled:opacity-50"
                                                                 }
                                                                 data-testid="botao-favoritar"
                                                         >

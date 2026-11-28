@@ -84,7 +84,7 @@ test("a navbar remede a altura quando ela muda depois do mount", () => {
 	assert.match(navbar, /observador\.disconnect\(\)/);
 });
 
-test("as paginas de conteudo descontam a navbar do min-h", () => {
+test("as paginas de conteudo descontam as barras do min-h", () => {
 	const paginas = [
 		"src/app/page.tsx",
 		"src/app/Library/page.tsx",
@@ -97,10 +97,16 @@ test("as paginas de conteudo descontam a navbar do min-h", () => {
 			!fonte.includes("min-h-screen"),
 			`${pagina}: min-h-screen somado ao padding gera rolagem fantasma`,
 		);
+		// Uma unica formula: navbar do topo e barra do rodape. Calculo proprio
+		// por pagina foi o que gerou rolagem fantasma antes.
 		assert.match(
 			fonte,
-			/min-h-\[calc\(100vh-var\(--navbar-height\)\)\]/,
-			`${pagina}: min-h deve descontar a navbar`,
+			/min-h-\[var\(--altura-conteudo\)\]/,
+			`${pagina}: min-h deve usar --altura-conteudo`,
+		);
+		assert.ok(
+			!fonte.includes("calc(100vh-var(--navbar-height))"),
+			`${pagina}: formula antiga ignora a barra inferior do celular`,
 		);
 	}
 });

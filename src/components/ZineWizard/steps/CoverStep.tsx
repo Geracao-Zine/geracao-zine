@@ -16,8 +16,8 @@ type Props = {
 const INPUT_CLASS = `
 	w-full
 	bg-white dark:bg-zinc-900
-	text-zinc-900 dark:text-zinc-100
-	border border-zinc-300 dark:border-zinc-700
+	text-[var(--foreground)]
+	border border-zinc-400 dark:border-zinc-600
 	rounded-lg
 	px-3 py-1.5
 	focus:outline-none
@@ -90,7 +90,7 @@ export default function CoverStep({ cover, issues, onChange }: Props): JSX.Eleme
 			<div className="space-y-1">
 				<label className="text-sm font-semibold" htmlFor="cover-date">
 					Data da capa{" "}
-					<span className="font-normal text-zinc-500">(opcional)</span>
+					<span className="font-normal text-[var(--muted)]">(opcional)</span>
 				</label>
 				<input
 					id="cover-date"
@@ -99,7 +99,7 @@ export default function CoverStep({ cover, issues, onChange }: Props): JSX.Eleme
 					value={cover.date}
 					onChange={(e) => onChange("date", e.target.value)}
 				/>
-				<p className="text-xs text-zinc-500">
+				<p className="text-xs text-[var(--muted)]">
 					Deixe em branco para publicar sem data na capa.
 				</p>
 			</div>

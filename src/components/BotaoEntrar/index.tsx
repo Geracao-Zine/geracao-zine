@@ -118,7 +118,7 @@ const BotaoEntrar: React.FC<Props> = ({ onNavegar }) => {
 		return (
 			<div className="flex items-center gap-2">
 				<span
-					className="hidden text-sm text-zinc-600 sm:inline dark:text-zinc-400"
+					className="hidden text-sm text-[var(--muted)] sm:inline dark:text-[var(--muted)]"
 					title={sessao.user.email}
 				>
 					{nome}
@@ -128,7 +128,7 @@ const BotaoEntrar: React.FC<Props> = ({ onNavegar }) => {
 					onClick={() => {
 						void desconectar();
 					}}
-					className="px-3 py-1.5 rounded-full hover:text-[var(--orange)] transition-colors"
+					className="px-3 py-1.5 rounded-full hover:text-[var(--accent-warm)] transition-colors"
 				>
 					Sair
 				</button>
@@ -143,7 +143,7 @@ const BotaoEntrar: React.FC<Props> = ({ onNavegar }) => {
 	}
 
 	if (sessao.status === "carregando") {
-		return <span className="px-3 py-1.5 text-sm text-zinc-500">Carregando…</span>;
+		return <span className="px-3 py-1.5 text-sm text-[var(--muted)]">Carregando…</span>;
 	}
 
 	return (
@@ -152,7 +152,7 @@ const BotaoEntrar: React.FC<Props> = ({ onNavegar }) => {
 				type="button"
 				onClick={clicar}
 				disabled={ocupado}
-				className="px-3 py-1.5 rounded-full bg-[var(--orange)] text-white font-semibold transition-opacity hover:opacity-90 disabled:opacity-60"
+				className="px-3 py-1.5 rounded-full bg-[var(--orange)] text-[var(--on-orange)] font-semibold transition-opacity hover:opacity-90 disabled:opacity-60"
 			>
 				{ocupado
 					? "Entrando…"

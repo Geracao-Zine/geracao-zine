@@ -26,7 +26,7 @@ type Props = {
 export default function SalvarNaContaBotao({ conta, autenticado }: Props): JSX.Element {
 	if (!autenticado) {
 		return (
-			<p className="text-sm text-zinc-500 dark:text-zinc-500" data-testid="conta-anonimo">
+			<p className="text-sm text-[var(--muted)]" data-testid="conta-anonimo">
 				Seu rascunho fica salvo neste navegador. Entre na conta para abrir em outro
 				dispositivo.
 			</p>
@@ -70,7 +70,7 @@ export default function SalvarNaContaBotao({ conta, autenticado }: Props): JSX.E
 			{/* Antes do primeiro salvamento nao existe zine para divulgar, entao o
 			    interruptor so aparece depois que a conta tem o texto. */}
 			{conta.visibility === null ? null : (
-				<label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+				<label className="flex items-center gap-2 text-sm text-[var(--foreground)]">
 					<input
 						type="checkbox"
 						checked={publico}
@@ -90,7 +90,7 @@ export default function SalvarNaContaBotao({ conta, autenticado }: Props): JSX.E
 				className={
 					conta.estado === "erro"
 						? "text-sm text-red-600 dark:text-red-400"
-						: "text-sm text-zinc-600 dark:text-zinc-400"
+						: "text-sm text-[var(--muted)]"
 				}
 			>
 				{ROTULOS[conta.estado]}

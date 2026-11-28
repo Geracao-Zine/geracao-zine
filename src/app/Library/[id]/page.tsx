@@ -79,22 +79,22 @@ export default function LerZinePage(): JSX.Element {
 
         if (estado.fase === "carregando") {
                 return (
-                        <main className="min-h-[calc(100vh-var(--navbar-height))] px-6 py-20">
-                                <p className="text-center text-zinc-500">Carregando…</p>
+                        <main className="min-h-[var(--altura-conteudo)] px-6 py-20">
+                                <p className="text-center text-[var(--muted)]">Carregando…</p>
                         </main>
                 );
         }
 
         if (estado.fase === "erro") {
                 return (
-                        <main className="min-h-[calc(100vh-var(--navbar-height))] px-6 py-20">
+                        <main className="min-h-[var(--altura-conteudo)] px-6 py-20">
                                 <div className="mx-auto max-w-xl text-center">
-                                        <p role="alert" className="mb-6 text-zinc-700">
+                                        <p role="alert" className="mb-6 text-[var(--foreground)]">
                                                 {estado.motivo}
                                         </p>
                                         <Link
                                                 href="/Library"
-                                                className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700"
+                                                className="rounded-md border border-zinc-400 dark:border-zinc-600 px-4 py-2 text-sm font-medium text-[var(--foreground)]"
                                         >
                                                 Voltar para a biblioteca
                                         </Link>
@@ -107,12 +107,12 @@ export default function LerZinePage(): JSX.Element {
         const poems = poemPages(draft.doc);
 
         return (
-                <main className="min-h-[calc(100vh-var(--navbar-height))] bg-[var(--background)] px-6 py-16 text-[var(--foreground)]">
+                <main className="min-h-[var(--altura-conteudo)] bg-[var(--background)] px-6 py-16 text-[var(--foreground)]">
                         <div className="mx-auto max-w-4xl">
                                 <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
                                         <div>
                                                 <h1 className="text-3xl font-bold">{zine.title}</h1>
-                                                <p className="text-sm text-zinc-600">
+                                                <p className="text-sm text-[var(--muted)]">
                                                         {zine.author.name ?? "Autor sem nome"}
                                                 </p>
                                         </div>
@@ -133,8 +133,8 @@ export default function LerZinePage(): JSX.Element {
                                                                 onClick={favoritar}
                                                                 className={
                                                                         zine.favorited
-                                                                                ? "rounded-md bg-[var(--orange)] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-                                                                                : "rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 disabled:opacity-50"
+                                                                                ? "rounded-md bg-[var(--orange)] px-4 py-2 text-sm font-medium text-[var(--on-orange)] disabled:opacity-50"
+                                                                                : "rounded-md border border-zinc-400 dark:border-zinc-600 px-4 py-2 text-sm font-medium text-[var(--foreground)] disabled:opacity-50"
                                                                 }
                                                                 data-testid="botao-favoritar"
                                                         >
@@ -144,7 +144,7 @@ export default function LerZinePage(): JSX.Element {
 
                                                 <Link
                                                         href="/Library"
-                                                        className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700"
+                                                        className="rounded-md border border-zinc-400 dark:border-zinc-600 px-4 py-2 text-sm font-medium text-[var(--foreground)]"
                                                 >
                                                         Voltar
                                                 </Link>
@@ -164,7 +164,7 @@ export default function LerZinePage(): JSX.Element {
                                 </div>
 
                                 {poems.length === 0 ? (
-                                        <p className="text-center text-zinc-500">Este zine ainda nao tem poesias.</p>
+                                        <p className="text-center text-[var(--muted)]">Este zine ainda nao tem poesias.</p>
                                 ) : (
                                         <div className="grid gap-10 md:grid-cols-2">
                                                 {poems.map((poem) => (

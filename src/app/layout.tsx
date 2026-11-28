@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
+import BarraInferior from "@/components/BarraInferior";
+import { ProvedorDeSecoes } from "@/components/BarraInferior/secoes";
 
 const geistSans = Geist({
 	variable: "--font-geist-sans",
@@ -29,10 +31,15 @@ export default function RootLayout({
 				className={`${geistSans.variable} ${geistMono.variable} antialiased`}
 			>
 				<main className="w-full flex flex-col">
-					<Navbar />
-					<div className="pt-[var(--navbar-height)]">
-						{children}
-					</div>
+					<ProvedorDeSecoes>
+						<Navbar />
+						<BarraInferior />
+						{/* pb extra no celular: a barra inferior e fixa e cobriria o fim da
+						    pagina. Reservar aqui evita que cada pagina lembre disso. */}
+						<div className="pt-[var(--navbar-height)] pb-[var(--barra-inferior)]">
+							{children}
+						</div>
+					</ProvedorDeSecoes>
 				</main>
 			</body>
 		</html>

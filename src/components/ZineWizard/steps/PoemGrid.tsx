@@ -59,7 +59,7 @@ export default function PoemGrid({
 	return (
 		<div className="space-y-8">
 			<div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-				<p className="text-zinc-600 dark:text-zinc-400">
+				<p className="text-[var(--muted)]">
 					{poems.length === 1 ? "1 poesia no zine." : `${poems.length} poesias no zine.`}
 				</p>
 				<button

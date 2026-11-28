@@ -129,7 +129,7 @@ export default function PoemPreview({
 
 	if (!fonts) {
 		return (
-			<p className="text-sm text-zinc-500">Carregando pré-visualização...</p>
+			<p className="text-sm text-[var(--muted)]">Carregando pré-visualização...</p>
 		);
 	}
 
@@ -198,7 +198,7 @@ export default function PoemPreview({
 							setEditState({ source: pages, pages });
 							setEditing((current) => !current);
 						}}
-						className="rounded-full border border-zinc-300 px-4 py-1 text-sm font-semibold hover:border-[var(--purple)] cursor-pointer dark:border-zinc-700"
+						className="rounded-full border border-zinc-400 dark:border-zinc-600 px-4 py-1 text-sm font-semibold hover:border-[var(--purple)] cursor-pointer dark:border-zinc-600"
 					>
 						{editing ? "Concluir ajustes" : "Ajustar posições"}
 					</button>
@@ -220,7 +220,7 @@ export default function PoemPreview({
 							viewBox={`0 0 ${painel.width} ${painel.height}`}
 							role="img"
 							aria-label={`Pré-visualização da página ${index + 1}`}
-							className="w-full rounded-lg border border-zinc-300 bg-white"
+							className="w-full rounded-lg border border-zinc-400 dark:border-zinc-600 bg-white"
 						>
 	                                                {panelDrawables(page).map((item, itemIndex) => {
 	                                                        if (item.kind === "image") {
@@ -307,7 +307,7 @@ export default function PoemPreview({
 	                                                })}
 	                                        </svg>
 					)}
-					<figcaption className="text-center text-xs text-zinc-400">
+					<figcaption className="text-center text-xs text-[var(--muted)]">
 						{index === 0 ? "Página 1" : `Continuação ${index}`}
 					</figcaption>
 				</figure>

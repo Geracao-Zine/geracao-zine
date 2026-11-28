@@ -100,3 +100,27 @@ evitam corrida entre eles:
   quebrada e as cores computadas saem pretas). Para testar de verdade, copie
   `.next/standalone`, `.next/static` e `public` para um diretorio e rode
   `node server.js`, que e o que o Dockerfile faz.
+
+## Navegacao do celular
+
+O celular tem uma unica barra fixa, a esquerda do rodape (`BarraInferior`), com
+home, as secoes da pagina e o hamburguer. A `Navbar` do topo existe so a partir
+de `md` (`hidden md:block`) e mantem o logo; no celular o logo sai e a home vira
+o icone de casa.
+
+Quem precisa desenhar controles na barra usa `useSecoesDaBarra(elemento)`, de
+`src/components/BarraInferior/secoes.tsx`. O provedor fica no `layout.tsx`
+envolvendo a barra e as paginas: se ele morasse dentro da barra, as paginas
+seriam irmas dela e nao alcancariam o contexto. O elemento passado precisa ter
+identidade estavel (`useMemo`), senao cada render reescreve o estado da barra.
+
+Alturas ficam em tokens de `globals.css`:
+
+- `--navbar-height` e `0rem` no celular e ganha a altura medida pelo `Navbar`
+  (via `ResizeObserver`) a partir de `md`.
+- `--barra-inferior` e a altura da barra do rodape mais `safe-area-inset-bottom`.
+- `--altura-conteudo` e `100vh` menos as duas. Paginas usam
+  `min-h-[var(--altura-conteudo)]`; calcular isso por pagina ja gerou rolagem
+  fantasma.
+
+Texto sobre `--orange` e escuro (`--on-orange`): branco sobre laranja da 2.65:1.

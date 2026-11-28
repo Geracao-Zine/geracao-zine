@@ -1,9 +1,10 @@
 "use client";
 
 import type { JSX } from "react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import ZineCard from "@/components/ZineCard";
 import LibraryNav, { type Aba } from "@/components/LibraryNav";
+import { useSecoesDaBarra } from "@/components/BarraInferior/secoes";
 import { useSession } from "@/hooks/useSession";
 import {
 	alternarFavorito,
@@ -132,24 +133,32 @@ export default function LibraryPage(): JSX.Element {
                 []
         );
 
+        // As secoes vao para a barra inferior do celular. O elemento precisa de
+        // identidade estavel, senao cada render reescreveria o estado da barra.
+        const secoesDaBarra = useMemo(
+                () => <LibraryNav aba={aba} onSelect={setAba} />,
+                [aba]
+        );
+        useSecoesDaBarra(secoesDaBarra);
+
         const listaVisivel = aba === "biblioteca" || autenticado;
         const mensagemVazia = listaVisivel ? VAZIO[aba] : MENSAGEM_SESSAO;
 
         return (
-                <main className="min-h-[calc(100vh-var(--navbar-height))] bg-[var(--background)] text-[var(--foreground)]">
-                        {/* pb extra no celular: a barra de abas fica fixa no rodape e
-                            cobriria o ultimo card sem esse espaco. */}
-                        <section className="mx-auto max-w-6xl px-6 pt-20 pb-32 md:pb-20">
+                <main className="min-h-[var(--altura-conteudo)] bg-[var(--background)] text-[var(--foreground)]">
+                        {/* O padding do fim vem do layout: toda pagina reserva
+                            --barra-inferior para a barra fixa do celular. */}
+                        <section className="mx-auto max-w-6xl px-6 pt-6 md:pt-20">
                                 <div className="mb-12 text-center">
                                         <h1 className="mb-4 text-4xl font-bold md:text-5xl">
-                                                Biblioteca de <span className="text-[var(--purple)]">Zines</span>
+                                                Biblioteca de <span className="text-[var(--accent)]">Zines</span>
                                         </h1>
-                                        <p className="text-zinc-600">Descubra criações independentes da comunidade.</p>
+                                        <p className="text-[var(--muted)]">Descubra criações independentes da comunidade.</p>
                                 </div>
 
-				<div className="mb-8">
-					<LibraryNav aba={aba} onSelect={setAba} />
-				</div>
+                                <div className="mb-8 hidden md:block">
+                                        <LibraryNav aba={aba} onSelect={setAba} />
+                                </div>
 
                                 {erro ? (
                                         <p
@@ -161,9 +170,9 @@ export default function LibraryPage(): JSX.Element {
                                 ) : null}
 
                                 {carregando ? (
-                                        <p className="text-center text-zinc-500">Carregando…</p>
+                                        <p className="text-center text-[var(--muted)]">Carregando…</p>
                                 ) : zines.length === 0 ? (
-                                        <p className="text-center text-zinc-500">{mensagemVazia}</p>
+                                        <p className="text-center text-[var(--muted)]">{mensagemVazia}</p>
                                 ) : (
                                         <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-3">
                                                 {zines.map((zine) => (

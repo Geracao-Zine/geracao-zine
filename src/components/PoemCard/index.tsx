@@ -81,7 +81,7 @@ export default function PoemCard({
 					onClick={() => onMove(id, -1)}
 					disabled={!canMoveUp}
 					aria-label={`Mover a poesia ${position} para cima`}
-					className="text-zinc-400 hover:text-purple-600 transition disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+					className="text-[var(--muted)] hover:text-[var(--accent)] transition disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
 				>
 					↑
 				</button>
@@ -90,7 +90,7 @@ export default function PoemCard({
 					onClick={() => onMove(id, 1)}
 					disabled={!canMoveDown}
 					aria-label={`Mover a poesia ${position} para baixo`}
-					className="text-zinc-400 hover:text-purple-600 transition disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+					className="text-[var(--muted)] hover:text-[var(--accent)] transition disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
 				>
 					↓
 				</button>
@@ -98,7 +98,7 @@ export default function PoemCard({
 					type="button"
 					onClick={() => onRemove(id)}
 					aria-label={`Remover a poesia ${position}`}
-					className="text-zinc-400 hover:text-red-500 transition cursor-pointer"
+					className="text-[var(--muted)] hover:text-red-500 transition cursor-pointer"
 				>
 					❌
 				</button>
@@ -113,7 +113,7 @@ export default function PoemCard({
 				placeholder="Título (opcional)"
 				value={title}
 				onChange={(e) => onChange(id, "title", e.target.value)}
-				className={`text-xl font-semibold border-b border-zinc-300 dark:border-zinc-700 mb-2 pb-2 pr-16 ${FIELD_CLASS}`}
+				className={`text-xl font-semibold border-b border-zinc-400 dark:border-zinc-600 dark:border-zinc-600 mb-2 pb-2 pr-16 ${FIELD_CLASS}`}
 			/>
 
 			<label className="sr-only" htmlFor={`poem-subtitle-${id}`}>
@@ -125,7 +125,7 @@ export default function PoemCard({
 				placeholder="Subtítulo (opcional)"
 				value={subtitle}
 				onChange={(e) => onChange(id, "subtitle", e.target.value)}
-				className={`text-sm font-medium text-zinc-600 dark:text-zinc-400 mb-2 ${FIELD_CLASS}`}
+				className={`text-sm font-medium text-[var(--muted)] mb-2 ${FIELD_CLASS}`}
 			/>
 
 			<label className="sr-only" htmlFor={`poem-date-${id}`}>
@@ -136,7 +136,7 @@ export default function PoemCard({
 				type="date"
 				value={date}
 				onChange={(e) => onChange(id, "date", e.target.value)}
-				className={`text-xs text-zinc-500 mb-4 ${FIELD_CLASS}`}
+				className={`text-xs text-[var(--muted)] mb-4 ${FIELD_CLASS}`}
 			/>
 
 			<label className="sr-only" htmlFor={`poem-text-${id}`}>
@@ -156,13 +156,13 @@ export default function PoemCard({
 			!subtitle.trim() &&
 			!date &&
 			!body.trim() ? (
-				<p className="mt-3 rounded-xl border border-dashed border-zinc-300 p-3 text-xs text-zinc-500 dark:border-zinc-700">
+				<p className="mt-3 rounded-xl border border-dashed border-zinc-300 p-3 text-xs text-[var(--muted)] dark:border-zinc-600">
 					Página em branco. Adicione um bloco de título, de texto ou uma forma para começar.
 				</p>
 			) : null}
 
 			<details className="mt-3 text-xs">
-				<summary className="cursor-pointer font-semibold text-zinc-500 hover:text-purple-600">
+				<summary className="cursor-pointer font-semibold text-[var(--muted)] hover:text-[var(--accent)]">
 					Blocos posicionados ({blocks.length})
 				</summary>
 
@@ -170,14 +170,14 @@ export default function PoemCard({
 					<button
 						type="button"
 						onClick={() => onAddBlock(id, "title")}
-						className="rounded-full border border-zinc-300 px-3 py-1 font-semibold hover:border-[var(--purple)] cursor-pointer dark:border-zinc-700"
+						className="rounded-full border border-zinc-400 dark:border-zinc-600 px-3 py-1 font-semibold hover:border-[var(--purple)] cursor-pointer dark:border-zinc-600"
 					>
 						+ Título
 					</button>
 					<button
 						type="button"
 						onClick={() => onAddBlock(id, "text")}
-						className="rounded-full border border-zinc-300 px-3 py-1 font-semibold hover:border-[var(--purple)] cursor-pointer dark:border-zinc-700"
+						className="rounded-full border border-zinc-400 dark:border-zinc-600 px-3 py-1 font-semibold hover:border-[var(--purple)] cursor-pointer dark:border-zinc-600"
 					>
 						+ Texto
 					</button>
@@ -185,17 +185,17 @@ export default function PoemCard({
 
 				{blocks.length > 0 ? (
 					<>
-						<p className="mt-2 text-zinc-500">
+						<p className="mt-2 text-[var(--muted)]">
 							Esta página usa os blocos abaixo; os campos de texto acima são ignorados.
 						</p>
 						<div className="mt-2 max-h-56 space-y-2 overflow-auto pr-1">
 							{blocks.map((block) => (
 								<div
 									key={block.id}
-									className="rounded-lg border border-zinc-200 p-2 dark:border-zinc-700"
+									className="rounded-lg border border-zinc-200 p-2 dark:border-zinc-600"
 								>
 									<div className="flex flex-wrap items-center justify-between gap-2">
-										<span className="font-semibold text-zinc-500">
+										<span className="font-semibold text-[var(--muted)]">
 											{block.kind === "title" ? "Título" : "Texto"}
 											{block.locked ? " · travado" : ""}
 										</span>
@@ -204,7 +204,7 @@ export default function PoemCard({
 												type="button"
 												onClick={() => onBlockLayerChange(id, block.id, "back")}
 												aria-label="Enviar bloco para trás"
-												className="text-zinc-400 hover:text-purple-600 cursor-pointer"
+												className="text-[var(--muted)] hover:text-[var(--accent)] cursor-pointer"
 											>
 												Trás
 											</button>
@@ -212,7 +212,7 @@ export default function PoemCard({
 												type="button"
 												onClick={() => onBlockLayerChange(id, block.id, "front")}
 												aria-label="Trazer bloco para frente"
-												className="text-zinc-400 hover:text-purple-600 cursor-pointer"
+												className="text-[var(--muted)] hover:text-[var(--accent)] cursor-pointer"
 											>
 												Frente
 											</button>
@@ -220,7 +220,7 @@ export default function PoemCard({
 												type="button"
 												onClick={() => onBlockLockToggle(id, block.id)}
 												aria-pressed={block.locked}
-												className="text-zinc-400 hover:text-purple-600 cursor-pointer"
+												className="text-[var(--muted)] hover:text-[var(--accent)] cursor-pointer"
 											>
 												{block.locked ? "Destravar" : "Travar"}
 											</button>
@@ -228,7 +228,7 @@ export default function PoemCard({
 												type="button"
 												onClick={() => onBlockRemove(id, block.id)}
 												aria-label={`Remover bloco de ${block.kind === "title" ? "título" : "texto"}`}
-												className="text-zinc-400 hover:text-red-500 cursor-pointer"
+												className="text-[var(--muted)] hover:text-red-500 cursor-pointer"
 											>
 												Remover
 											</button>
@@ -255,7 +255,7 @@ export default function PoemCard({
 			</details>
 
 			<details className="mt-3 text-xs">
-				<summary className="cursor-pointer font-semibold text-zinc-500 hover:text-purple-600">
+				<summary className="cursor-pointer font-semibold text-[var(--muted)] hover:text-[var(--accent)]">
 					Formas ({shapes.length})
 				</summary>
 
@@ -263,21 +263,21 @@ export default function PoemCard({
 					<button
 						type="button"
 						onClick={() => onAddShape(id, "line")}
-						className="rounded-full border border-zinc-300 px-3 py-1 font-semibold hover:border-[var(--purple)] cursor-pointer dark:border-zinc-700"
+						className="rounded-full border border-zinc-400 dark:border-zinc-600 px-3 py-1 font-semibold hover:border-[var(--purple)] cursor-pointer dark:border-zinc-600"
 					>
 						+ Linha
 					</button>
 					<button
 						type="button"
 						onClick={() => onAddShape(id, "rect")}
-						className="rounded-full border border-zinc-300 px-3 py-1 font-semibold hover:border-[var(--purple)] cursor-pointer dark:border-zinc-700"
+						className="rounded-full border border-zinc-400 dark:border-zinc-600 px-3 py-1 font-semibold hover:border-[var(--purple)] cursor-pointer dark:border-zinc-600"
 					>
 						+ Retângulo
 					</button>
 					<button
 						type="button"
 						onClick={() => onAddShape(id, "arc")}
-						className="rounded-full border border-zinc-300 px-3 py-1 font-semibold hover:border-[var(--purple)] cursor-pointer dark:border-zinc-700"
+						className="rounded-full border border-zinc-400 dark:border-zinc-600 px-3 py-1 font-semibold hover:border-[var(--purple)] cursor-pointer dark:border-zinc-600"
 					>
 						+ Arco
 					</button>
@@ -288,15 +288,15 @@ export default function PoemCard({
 						{shapes.map((shape) => (
 							<div
 								key={shape.id}
-								className="rounded-lg border border-zinc-200 p-2 dark:border-zinc-700"
+								className="rounded-lg border border-zinc-200 p-2 dark:border-zinc-600"
 							>
 								<div className="flex items-center justify-between gap-2">
-									<span className="font-semibold text-zinc-500">{shapeLabel(shape.kind)}</span>
+									<span className="font-semibold text-[var(--muted)]">{shapeLabel(shape.kind)}</span>
 									<button
 										type="button"
 										onClick={() => onRemoveShape(id, shape.id)}
 										aria-label={`Remover ${shapeLabel(shape.kind)}`}
-										className="text-zinc-400 hover:text-red-500 cursor-pointer"
+										className="text-[var(--muted)] hover:text-red-500 cursor-pointer"
 									>
 										Remover
 									</button>
@@ -315,7 +315,7 @@ export default function PoemCard({
 													thickness: Number(event.target.value),
 												})
 											}
-											className="w-14 rounded border border-zinc-300 px-1 py-0.5 dark:border-zinc-700"
+											className="w-14 rounded border border-zinc-400 dark:border-zinc-600 px-1 py-0.5 dark:border-zinc-600"
 										/>
 									</label>
 									<label className="flex items-center gap-1">
@@ -344,7 +344,7 @@ export default function PoemCard({
 			<div className="flex items-center gap-2 mt-3">
 			<label
 				htmlFor={`poem-image-${id}`}
-				className="text-xs text-zinc-500 hover:text-purple-600 transition cursor-pointer"
+				className="text-xs text-[var(--muted)] hover:text-[var(--accent)] transition cursor-pointer"
 			>
 				{image ? "Trocar imagem" : "Adicionar imagem"}
 			</label>
@@ -371,14 +371,14 @@ export default function PoemCard({
 				<>
 				<div
 					aria-hidden="true"
-					className="h-8 w-8 rounded border border-zinc-200 dark:border-zinc-700 bg-cover bg-center"
+					className="h-8 w-8 rounded border border-zinc-200 dark:border-zinc-600 bg-cover bg-center"
 					style={{ backgroundImage: `url(${thumbnail})` }}
 				/>
 				<button
 					type="button"
 					onClick={() => onImageClear(id)}
 					aria-label={`Remover a imagem da página ${position}`}
-					className="text-xs text-zinc-400 hover:text-red-500 transition cursor-pointer"
+					className="text-xs text-[var(--muted)] hover:text-red-500 transition cursor-pointer"
 				>
 					Remover imagem
 				</button>
@@ -386,7 +386,7 @@ export default function PoemCard({
 			) : null}
 		</div>
 
-		<div className="text-center text-xs text-zinc-400 mt-4">{position}</div>
+		<div className="text-center text-xs text-[var(--muted)] mt-4">{position}</div>
 		</article>
 	);
 }

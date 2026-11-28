@@ -16,9 +16,9 @@ const BADGE: Record<StepStatus, string> = {
 };
 
 const BADGE_CLASS: Record<StepStatus, string> = {
-	done: "bg-green-600 text-white",
-	pending: "bg-amber-500 text-white",
-	blocked: "bg-zinc-300 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300",
+	done: "bg-green-700 text-white",
+	pending: "bg-amber-500 text-[var(--on-orange)]",
+	blocked: "bg-zinc-300 text-[var(--muted)] dark:bg-zinc-700 dark:text-[var(--foreground)]",
 };
 
 export default function StepNav({
@@ -54,7 +54,7 @@ export default function StepNav({
 								`}
 							>
 								<span className="flex items-center justify-between gap-2">
-									<span className="text-xs uppercase tracking-wide text-zinc-500">
+									<span className="text-xs uppercase tracking-wide text-[var(--muted)]">
 										Etapa {index + 1}
 									</span>
 									<span

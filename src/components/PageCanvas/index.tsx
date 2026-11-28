@@ -250,7 +250,7 @@ export default function PageCanvas({
                                 viewBox={`0 0 ${layout.width} ${layout.height}`}
                                 role="group"
                                 aria-label="Canvas do painel"
-                                className="w-full touch-none rounded-lg border border-zinc-300 bg-white select-none"
+                                className="w-full touch-none rounded-lg border border-zinc-400 dark:border-zinc-600 bg-white select-none"
                                 onPointerMove={move}
                                 onPointerUp={end}
                                 onPointerCancel={end}
@@ -309,7 +309,7 @@ export default function PageCanvas({
                                         />
                                 )}
                         </svg>
-                        <p className="text-xs text-zinc-500">
+                        <p className="text-xs text-[var(--muted)]">
                                 Clique para selecionar. Arraste para mover. Foque uma alça e use as
                                 setas para redimensionar; Shift acelera. Blocos travados só podem
                                 ser selecionados.

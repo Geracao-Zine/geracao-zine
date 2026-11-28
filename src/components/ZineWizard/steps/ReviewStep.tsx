@@ -95,7 +95,7 @@ export default function ReviewStep({
 					<button
 						type="button"
 						onClick={() => onGoTo("cover")}
-						className="mt-4 text-sm font-semibold text-[var(--purple-dark)] underline cursor-pointer"
+						className="mt-4 text-sm font-semibold text-[var(--accent)] underline cursor-pointer"
 					>
 						Editar capa e autoria
 					</button>
@@ -110,7 +110,7 @@ export default function ReviewStep({
 					<p
 						className={`text-sm ${diagrammable
 							? "text-green-700 dark:text-green-400"
-							: "text-zinc-600 dark:text-zinc-400"}`}
+							: "text-[var(--muted)]"}`}
 					>
 						{diagrammable
 							? "Conteúdo mínimo atingido: a etapa de dobra está liberada."
@@ -144,7 +144,7 @@ export default function ReviewStep({
 
 			<section className="space-y-4">
 				<h2 className="font-semibold">Pré-visualização</h2>
-				<p className="text-sm text-zinc-600 dark:text-zinc-400">
+				<p className="text-sm text-[var(--muted)]">
 					Mesmo motor de medição do PDF: o corpo da fonte é o maior que cabe na caixa e o
 					texto que não couber segue em continuação identificada.
 				</p>

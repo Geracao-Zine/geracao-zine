@@ -50,14 +50,14 @@ export default function ZineWizard({
 	const step = STEPS[stepIndex(editor.step)];
 
 	return (
-		<main className="min-h-[calc(100vh-var(--navbar-height))] bg-[var(--background)] text-[var(--foreground)]">
+		<main className="min-h-[var(--altura-conteudo)] bg-[var(--background)] text-[var(--foreground)]">
 			<section className="max-w-5xl mx-auto px-6 py-6 space-y-5">
 				<header className="text-center space-y-1">
 					<h1 className="text-3xl font-bold">
 						Configure seu{" "}
-						<span className="text-[var(--purple-dark)]">Zine</span>
+						<span className="text-[var(--accent)]">Zine</span>
 					</h1>
-					<p className="text-zinc-600 dark:text-zinc-400">
+					<p className="text-[var(--muted)]">
 						Etapa {editor.stepNumber} de {editor.totalSteps} — {step.label}
 					</p>
 					<SalvarNaContaBotao conta={editor.conta} autenticado={autenticado} />
@@ -71,7 +71,7 @@ export default function ZineWizard({
 				/>
 
 				{!editor.ready ? (
-					<p className="text-center text-zinc-500">Carregando rascunho...</p>
+					<p className="text-center text-[var(--muted)]">Carregando rascunho...</p>
 				) : (
 					<div className="rounded-2xl bg-white/70 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 p-4 md:p-6">
 						{editor.step === "cover" ? (
@@ -160,7 +160,7 @@ export default function ZineWizard({
 					<button
 						type="button"
 						onClick={askReset}
-						className="text-sm text-zinc-500 underline hover:text-red-600 transition cursor-pointer"
+						className="text-sm text-[var(--muted)] underline hover:text-red-600 transition cursor-pointer"
 					>
 						Começar um novo zine
 					</button>
@@ -171,8 +171,8 @@ export default function ZineWizard({
 							onClick={editor.previousStep}
 							disabled={first}
 							className={`px-6 py-2 rounded-full font-semibold transition ${first
-								? "bg-zinc-200 text-zinc-400 cursor-not-allowed dark:bg-zinc-800 dark:text-zinc-600"
-								: "bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 hover:border-[var(--purple)] cursor-pointer"}`}
+								? "bg-zinc-200 text-[var(--muted)] cursor-not-allowed dark:bg-zinc-800 dark:text-[var(--muted)]"
+								: "bg-white dark:bg-zinc-900 border border-zinc-400 dark:border-zinc-600 hover:border-[var(--purple)] cursor-pointer"}`}
 						>
 							Voltar
 						</button>
@@ -183,7 +183,7 @@ export default function ZineWizard({
 							disabled={last || !editor.canOpen(STEPS[stepIndex(editor.step) + 1]?.id ?? "print")}
 							className={`px-8 py-2 rounded-full font-semibold transition ${last ||
 								!editor.canOpen(STEPS[stepIndex(editor.step) + 1]?.id ?? "print")
-								? "bg-zinc-300 text-zinc-500 cursor-not-allowed dark:bg-zinc-800 dark:text-zinc-500"
+								? "bg-zinc-300 text-[var(--muted)] cursor-not-allowed dark:bg-zinc-800 dark:text-[var(--muted)]"
 								: "bg-[var(--purple-dark)] text-white hover:opacity-90 cursor-pointer"}`}
 						>
 							Continuar
