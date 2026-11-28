@@ -124,3 +124,26 @@ Alturas ficam em tokens de `globals.css`:
   fantasma.
 
 Texto sobre `--orange` e escuro (`--on-orange`): branco sobre laranja da 2.65:1.
+
+## Dependencias e vulnerabilidades
+
+`npm audit` e `npm ls` sao a fonte de verdade local. O numero que o GitHub
+mostra no push (contagem do Dependabot) nao e reproduzivel por API aqui: o
+token e de GitHub App e responde 403 em `/dependabot/alerts`, e o total inclui
+historico de alertas, nao o estado do lockfile atual. Para conferir de forma
+independente, rode o audit local, que consulta o mesmo banco de advisories que
+o Dependabot usa:
+
+```bash
+npm audit --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['metadata']['vulnerabilities'])"
+```
+
+O `effect` entra por `prisma > @prisma/config`, que o fixa em `3.20.0`. A faixa
+`<=3.22.0` tem ReDoS (GHSA-7589-6fvf-x4pw), por isso o `overrides` no
+`package.json` forca `3.22.5`. Nao remova o override sem rodar `npm audit`: o
+`npm audit fix` sugere `prisma@6.12.0`, que e downgrade de major e quebra o
+schema 7.
+
+Validado que o override nao quebra o CLI: `prisma validate`, `prisma generate`
+e `prisma migrate deploy` carregam `prisma7.config.ts`, que e quem usa o
+`@prisma/config`. O `npm ci` do Dockerfile respeita o campo `overrides`.
