@@ -15,7 +15,14 @@ import { useSession } from "@/hooks/useSession";
  */
 export default function AtalhosDaConta(): JSX.Element {
 	const { sessao } = useSession();
-	const autenticado = sessao.status === "carregando" ? null : sessao.status === "autenticado";
+	// `null` = ainda nao sabemos quem entrou (carregando ou servidor mudo). O menu
+	// desenha o esqueleto nesse caso, em vez de fingir que e visitante.
+	const autenticado =
+		sessao.status === "autenticado"
+			? true
+			: sessao.status === "anonimo"
+				? false
+				: null;
 
 	const href = useCallback((aba: Aba): string => `/Library?aba=${aba}`, []);
 	const selecionar = useCallback((): void => {}, []);

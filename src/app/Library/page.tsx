@@ -24,7 +24,14 @@ const VAZIO: Record<Aba, string> = {
 
 function LibraryPage(): JSX.Element {
         const { sessao } = useSession();
-        const autenticado = sessao.status === "autenticado";
+        // `null` enquanto nao sabemos: a barra desenha o esqueleto e nao oferece
+        // "Meus"/"Favoritos" a quem talvez nem tenha conta.
+        const autenticado =
+        	sessao.status === "autenticado"
+        		? true
+        		: sessao.status === "anonimo"
+        			? false
+        			: null;
 
         // A aba mora na URL: o atalho da home chega como `/Library?aba=meus` e
         // trocar de aba reescreve a query. Sem estado paralelo, link e tela nunca
@@ -52,7 +59,7 @@ function LibraryPage(): JSX.Element {
 
         // A sessao chega depois da primeira pintura. Sem esperar por ela, a aba
         // "Meus zines" apareceria vazia para quem esta logado.
-        const pronto = sessao.status !== "carregando";
+        const pronto = sessao.status !== "carregando" && sessao.status !== "indisponivel";
 
         // `carregado` guarda qual aba ja respondeu. Comparar com a aba atual
         // evita um estado "carregando" separado que precisaria ser ligado e

@@ -44,9 +44,10 @@ type Props = {
 	 */
 	href?: (aba: Aba) => string;
 	/**
-	 * `null` enquanto a sessao carrega. Sem saber quem entrou nao da para decidir
-	 * se "Meus" e "Favoritos" existem; chutar mostraria listas que o visitante
-	 * nao tem, e ele so descobriria isso ao clicar.
+	 * `null` enquanto a sessao carrega (ou quando o servidor nao respondeu quem
+	 * entrou). Nao da para decidir se "Meus" e "Favoritos" existem, e chutar
+	 * "visitante" fazia o menu nascer com um item so e crescer depois: quem estava
+	 * logado via o menu de deslogado a cada carga da home.
 	 */
 	autenticado: boolean | null;
 };
@@ -60,11 +61,15 @@ type Props = {
  */
 export default function LibraryNav({ aba, onSelect, href, autenticado }: Props): JSX.Element {
 	const comoLinks = href !== undefined;
-	const itens = autenticado === true ? ITENS : ITENS.filter((item) => !ehDaConta(item.aba));
+	// Sem saber quem entrou, os tres lugares ficam reservados: e o desenho final de
+	// quem esta logado, entao resolver a sessao nao move nada na tela.
+	const itens = autenticado === false ? ITENS.filter((item) => !ehDaConta(item.aba)) : ITENS;
+	const conhecido = autenticado !== null;
 
 	return (
 		<nav
 			aria-label={comoLinks ? "Atalhos da conta" : "Secoes da biblioteca"}
+			aria-busy={conhecido ? undefined : true}
 			className="w-full md:mx-auto md:mb-8 md:w-fit md:rounded-full md:border md:border-zinc-400 md:dark:border-zinc-600"
 		>
 			<div
@@ -94,6 +99,20 @@ export default function LibraryNav({ aba, onSelect, href, autenticado }: Props):
 							</span>
 						</>
 					);
+
+					// Placeholder do tamanho do item real: nao pula o layout e nao oferece
+					// uma aba que talvez nao exista para quem esta vendo.
+					if (!conhecido) {
+						return (
+							<span
+								key={item.aba}
+								aria-hidden
+								className={`${classes} pointer-events-none animate-pulse opacity-40`}
+							>
+								{conteudo}
+							</span>
+						);
+					}
 
 					// Aqui nao ha aba local para marcar: cada item e uma pagina, e a
 					// aba ativa e assunto da biblioteca, nao da home.

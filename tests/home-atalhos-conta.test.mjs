@@ -22,13 +22,24 @@ test("a home mostra os atalhos da conta", () => {
 
 test("os atalhos aparecem para todos, com o conteudo filtrado pela sessao", () => {
         // "Meus" e "Favoritos" de um visitante seriam listas que ele nao tem.
-        assert.match(atalhos, /sessao\.status === "carregando" \? null :/);
+        assert.match(atalhos, /sessao\.status === "anonimo"/);
         assert.ok(
                 !atalhos.includes("return null"),
                 "o menu da home nao desaparece mais: so perde as abas da conta",
         );
         // O filtro mora no menu, que e o mesmo das duas telas.
-        assert.match(menu, /const itens = autenticado === true \? ITENS : ITENS\.filter/);
+        assert.match(menu, /const itens = autenticado === false \? ITENS\.filter/);
+});
+
+test("carregando e servidor mudo viram null, nao visitante", () => {
+        // Tres estados chegam da sessao (autenticado, anonimo, sem resposta) e o
+        // menu so entende dois. Colapsar "nao sei" em `false` reproduzia o bug do
+        // menu que nascia deslogado e depois se corrigia.
+        assert.match(
+                atalhos,
+                /sessao\.status === "autenticado"\s*\n\s*\? true\s*\n\s*: sessao\.status === "anonimo"\s*\n\s*\? false\s*\n\s*: null/,
+                "so anonimo pode virar false; o resto e null",
+        );
 });
 
 test("os atalhos reaproveitam o menu da biblioteca", () => {

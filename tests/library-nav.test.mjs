@@ -54,9 +54,24 @@ test("as abas da conta somem para quem nao entrou", () => {
         // A regra vale nas duas telas porque mora no menu, nao em cada pagina.
         assert.match(menu, /const DA_CONTA: readonly Aba\[\] = \["meus", "favoritos"\]/);
         assert.match(menu, /export function ehDaConta\(aba: Aba\): boolean/);
-        assert.match(menu, /const itens = autenticado === true \? ITENS : ITENS\.filter/);
+        assert.match(menu, /const itens = autenticado === false \? ITENS\.filter/);
         // Tres itens no grid de tres colunas; um so precisa ocupar a largura toda.
         assert.match(menu, /itens\.length === 3 \? "grid-cols-3" : "grid-cols-1"/);
+});
+
+test("sem saber quem entrou o menu nao finge ser visitante", () => {
+        // Era este o bug: `null` (carregando) caia no ramo de visitante, entao a
+        // home abria com um item so e crescia quando a sessao chegava.
+        assert.ok(
+                !menu.includes("autenticado === true ? ITENS"),
+                "carregando nao pode ser desenhado como visitante",
+        );
+        assert.match(menu, /const conhecido = autenticado !== null;/);
+        assert.match(menu, /if \(!conhecido\) \{/);
+        // O placeholder ocupa o lugar do item real: nada pula quando resolve.
+        assert.match(menu, /animate-pulse/);
+        assert.match(menu, /pointer-events-none/);
+        assert.match(menu, /aria-busy=\{conhecido \? undefined : true\}/);
 });
 
 test("aba da conta pedida por visitante cai na biblioteca", () => {

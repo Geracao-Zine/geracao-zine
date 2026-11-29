@@ -65,10 +65,24 @@ test("buscarSessao trata 401 como anonimo", async () => {
 	assert.deepEqual(await buscarSessao(fetcher), { status: "anonimo" });
 });
 
-test("buscarSessao sobrevive a falha de rede", async () => {
+test("buscarSessao nao confunde falha do servidor com visitante", async () => {
+	// O banco pode oscilar por um instante. Devolver "anonimo" aqui esconderia o
+	// menu de quem esta logado, sem nenhum aviso, ate ele recarregar a pagina.
+	for (const status of [500, 502, 503, 504]) {
+		const { fetcher } = espiao(resposta({ error: "boom" }, status));
+
+		assert.deepEqual(
+			await buscarSessao(fetcher),
+			{ status: "indisponivel" },
+			`${status} nao e prova de que o visitante saiu`,
+		);
+	}
+});
+
+test("buscarSessao marca queda de rede como indisponivel", async () => {
 	const { fetcher } = espiao(new TypeError("fetch failed"));
 
-	assert.deepEqual(await buscarSessao(fetcher), { status: "anonimo" });
+	assert.deepEqual(await buscarSessao(fetcher), { status: "indisponivel" });
 });
 
 test("buscarSessao nao confia em corpo sem id ou email", async () => {
@@ -81,9 +95,11 @@ test("buscarSessao nao confia em corpo sem id ou email", async () => {
 		null,
 	];
 
+	// 200 sem usuario e resposta quebrada, nao "nao ha sessao": sem 401 o servidor
+	// nao afirmou que o visitante saiu, entao nao sabemos quem entrou.
 	for (const corpo of casos) {
 		const { fetcher } = espiao(resposta(corpo));
-		assert.deepEqual(await buscarSessao(fetcher), { status: "anonimo" });
+		assert.deepEqual(await buscarSessao(fetcher), { status: "indisponivel" });
 	}
 });
 
@@ -248,7 +264,7 @@ test("entrarComCode distingue timeout de queda de rede", async () => {
 
 test("as chamadas de sessao tambem tem prazo", async () => {
 	for (const [nome, fn, esperado] of [
-		["buscarSessao", buscarSessao, { status: "anonimo" }],
+		["buscarSessao", buscarSessao, { status: "indisponivel" }],
 		["buscarConfig", buscarConfig, { googleClientId: null }],
 	]) {
 		const { fetcher, chamadas } = espiao(resposta({}));

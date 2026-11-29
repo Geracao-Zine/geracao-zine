@@ -1,0 +1,68 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const raiz = fileURLToPath(new URL("..", import.meta.url));
+
+function ler(rel) {
+        return readFileSync(join(raiz, rel), "utf8");
+}
+
+const provedor = ler("src/components/ProvedorDeSessao/index.tsx");
+const layout = ler("src/app/layout.tsx");
+const hook = ler("src/hooks/useSession.ts");
+
+test("a sessao tem um dono unico no layout", () => {
+        // Sem provedor, cada `useSession` fazia sua propria requisicao e guardava
+        // seu proprio estado: navbar e menu podiam discordar sobre quem entrou.
+        assert.match(layout, /import \{ ProvedorDeSessao \} from "@\/components\/ProvedorDeSessao"/);
+        assert.match(layout, /<ProvedorDeSessao>/);
+        assert.match(layout, /<\/ProvedorDeSessao>/);
+        // O provedor precisa envolver a navbar: ela mostra "Sair" e o menu mostra
+        // as abas da conta. Um fora do outro voltaria a divergir.
+        const abre = layout.indexOf("<ProvedorDeSessao>");
+        const navbar = layout.indexOf("<Navbar />");
+        const fecha = layout.indexOf("</ProvedorDeSessao>");
+        assert.ok(abre < navbar && navbar < fecha, "a navbar precisa ficar dentro do provedor");
+});
+
+test("o hook de sessao le do provedor, nao busca sozinho", () => {
+        // Um hook que voltasse a chamar `buscarSessao` criaria um segundo estado.
+        assert.ok(!hook.includes("buscarSessao"), "o hook nao pode ter fetch proprio");
+        assert.ok(!hook.includes("useState"), "o estado mora no provedor");
+        assert.match(hook, /export \{ useSessao as useSession/);
+});
+
+test("usar o hook fora do provedor falha alto, em vez de fingir visitante", () => {
+        assert.match(provedor, /const valor = useContext\(Contexto\)/);
+        assert.match(provedor, /throw new Error\("useSessao exige o ProvedorDeSessao no layout"\)/);
+});
+
+test("um 500 passageiro nao rebaixa a interface para visitante", () => {
+        // Sem retentativa, uma oscilacao de banco escondia o menu de quem estava
+        // logado e so voltava com recarregamento manual.
+        assert.match(provedor, /const TENTATIVAS = [2-9]/);
+        assert.match(provedor, /estado\.status === "indisponivel" && restantes > 1/);
+        assert.match(provedor, /setTimeout\(\(\) => \{/);
+        assert.match(provedor, /clearTimeout\(espera\)/);
+});
+
+test("a consulta em voo nao escreve estado depois de desmontar", () => {
+        assert.match(provedor, /let vivo = true;/);
+        assert.match(provedor, /if \(!vivo\) \{\s*return;\s*\}/);
+});
+
+test("entrar e sair atualizam o mesmo estado que o resto da tela le", () => {
+        assert.match(provedor, /setSessao\(\{ status: "autenticado", user: resultado\.user \}\)/);
+        assert.match(provedor, /setSessao\(\{ status: "anonimo" \}\)/);
+        assert.match(provedor, /const valor = useMemo\(/);
+        assert.match(provedor, /<Contexto\.Provider value=\{valor\}>/);
+});
+
+test("o valor do contexto nao e recriado a cada render", () => {
+        // Identidade nova a cada render faria todo consumidor re-renderizar junto,
+        // e o efeito do login recriaria o cliente do Google sem necessidade.
+        assert.match(provedor, /\[sessao, config, entrar, desconectar, recarregar\]/);
+});

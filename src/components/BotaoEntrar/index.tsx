@@ -142,7 +142,9 @@ const BotaoEntrar: React.FC<Props> = ({ onNavegar }) => {
 		return null;
 	}
 
-	if (sessao.status === "carregando") {
+	// `indisponivel` tambem espera: nao sabemos se ha sessao, e oferecer "Entrar"
+	// para quem ja esta logado so levaria a um login desnecessario.
+	if (sessao.status === "carregando" || sessao.status === "indisponivel") {
 		return <span className="px-3 py-1.5 text-sm text-[var(--muted)]">Carregando…</span>;
 	}
 
