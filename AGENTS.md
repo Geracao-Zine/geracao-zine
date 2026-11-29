@@ -127,22 +127,34 @@ Texto sobre `--orange` e escuro (`--on-orange`): branco sobre laranja da 2.65:1.
 
 ## Dependencias e vulnerabilidades
 
-`npm audit` e `npm ls` sao a fonte de verdade local. O numero que o GitHub
-mostra no push (contagem do Dependabot) nao e reproduzivel por API aqui: o
-token e de GitHub App e responde 403 em `/dependabot/alerts`, e o total inclui
-historico de alertas, nao o estado do lockfile atual. Para conferir de forma
-independente, rode o audit local, que consulta o mesmo banco de advisories que
-o Dependabot usa:
+`npm audit` e `npm ls` sao a fonte de verdade local. O numero do banner de push
+("GitHub found N vulnerabilities on ... default branch") **nao** e o estado
+atual do codigo: ele conta todo alerta aberto do repositorio, incluindo os de
+versões antigas do lockfile no historico, que ficam abertos ate serem
+reconciliados. Em 19/11/2026 o banner dizia 100 (8 criticas) enquanto o
+`master` tinha 1 advisory real e nenhuma critica. Auditar os 14 lockfiles do
+historico reproduz o numero: 103 pares (pacote, advisory) distintos.
+
+Para saber o que vale hoje, audite o lockfile do commit atual:
 
 ```bash
 npm audit --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['metadata']['vulnerabilities'])"
 ```
+
+O `/dependabot/alerts` responde 403 aqui (token de GitHub App), e o GraphQL
+`vulnerabilityAlerts` devolve `totalCount: 0` sem permissao de seguranca —
+`lodash/lodash` tambem devolve 0, entao **nao use esse campo como prova de que
+esta limpo**.
 
 O `effect` entra por `prisma > @prisma/config`, que o fixa em `3.20.0`. A faixa
 `<=3.22.0` tem ReDoS (GHSA-7589-6fvf-x4pw), por isso o `overrides` no
 `package.json` forca `3.22.5`. Nao remova o override sem rodar `npm audit`: o
 `npm audit fix` sugere `prisma@6.12.0`, que e downgrade de major e quebra o
 schema 7.
+
+Branches antigas (`feat/*`, `openhands/*`) ainda trazem `effect@3.20.0` no
+lockfile e continuam gerando alerta. Se forem mergeadas, o merge precisa
+trazer o `overrides` do `master` junto.
 
 Validado que o override nao quebra o CLI: `prisma validate`, `prisma generate`
 e `prisma migrate deploy` carregam `prisma7.config.ts`, que e quem usa o
