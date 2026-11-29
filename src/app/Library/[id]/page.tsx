@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import type { JSX } from "react";
 import { useCallback, useEffect, useState } from "react";
+import BotaoFavoritar from "@/components/BotaoFavoritar";
+import BotaoVoltar from "@/components/BotaoVoltar";
 import CoverCard from "@/components/CoverCard";
 import PoemPreview from "@/components/PoemPreview";
 import { formatIsoDate, poemPages, type ZineDraft } from "@/domain";
@@ -92,12 +94,9 @@ export default function LerZinePage(): JSX.Element {
                                         <p role="alert" className="mb-6 text-[var(--foreground)]">
                                                 {estado.motivo}
                                         </p>
-                                        <Link
-                                                href="/Library"
-                                                className="rounded-md border border-zinc-400 dark:border-zinc-600 px-4 py-2 text-sm font-medium text-[var(--foreground)]"
-                                        >
-                                                Voltar para a biblioteca
-                                        </Link>
+                                        <div className="flex justify-center">
+                                                <BotaoVoltar destino="/Library" rotulo="Voltar para a biblioteca" />
+                                        </div>
                                 </div>
                         </main>
                 );
@@ -110,11 +109,14 @@ export default function LerZinePage(): JSX.Element {
                 <main className="min-h-[var(--altura-conteudo)] bg-[var(--background)] px-6 py-16 text-[var(--foreground)]">
                         <div className="mx-auto max-w-4xl">
                                 <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-                                        <div>
-                                                <h1 className="text-3xl font-bold">{zine.title}</h1>
-                                                <p className="text-sm text-[var(--muted)]">
-                                                        {zine.author.name ?? "Autor sem nome"}
-                                                </p>
+                                        <div className="flex items-center gap-3">
+                                                <BotaoVoltar destino="/Library" rotulo="Voltar para a biblioteca" />
+                                                <div>
+                                                        <h1 className="text-3xl font-bold">{zine.title}</h1>
+                                                        <p className="text-sm text-[var(--muted)]">
+                                                                {zine.author.name ?? "Autor sem nome"}
+                                                        </p>
+                                                </div>
                                         </div>
 
                                         <div className="flex flex-wrap gap-2">
@@ -126,28 +128,8 @@ export default function LerZinePage(): JSX.Element {
                                                                 Editar
                                                         </Link>
                                                 ) : (
-                                                        <button
-                                                                type="button"
-                                                                disabled={ocupado}
-                                                                aria-pressed={zine.favorited}
-                                                                onClick={favoritar}
-                                                                className={
-                                                                        zine.favorited
-                                                                                ? "rounded-md bg-[var(--orange)] px-4 py-2 text-sm font-medium text-[var(--on-orange)] disabled:opacity-50"
-                                                                                : "rounded-md border border-zinc-400 dark:border-zinc-600 px-4 py-2 text-sm font-medium text-[var(--foreground)] disabled:opacity-50"
-                                                                }
-                                                                data-testid="botao-favoritar"
-                                                        >
-                                                                {zine.favorited ? "Favoritado" : "Favoritar"}
-                                                        </button>
+                                                        <BotaoFavoritar favoritado={zine.favorited} disabled={ocupado} onToggle={favoritar} />
                                                 )}
-
-                                                <Link
-                                                        href="/Library"
-                                                        className="rounded-md border border-zinc-400 dark:border-zinc-600 px-4 py-2 text-sm font-medium text-[var(--foreground)]"
-                                                >
-                                                        Voltar
-                                                </Link>
                                         </div>
                                 </div>
 

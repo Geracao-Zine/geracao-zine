@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { JSX } from "react";
+import BotaoFavoritar from "@/components/BotaoFavoritar";
 import type { ZineDaConta } from "@/lib/zines/client";
 
 type Props = {
@@ -108,20 +109,11 @@ export default function ZineCard({ zine, onVisibilidade, onFavoritar, ocupado = 
                                                 </Link>
 
                                                 {onFavoritar ? (
-                                                        <button
-                                                                type="button"
-                                                                disabled={ocupado}
-                                                                aria-pressed={zine.favorited}
-                                                                onClick={() => onFavoritar(zine)}
-                                                                className={
-                                                                        zine.favorited
-                                                                                ? "rounded-md bg-[var(--orange)] px-3 py-1.5 text-sm font-medium text-[var(--on-orange)] disabled:opacity-50"
-                                                                                : "rounded-md border border-zinc-400 dark:border-zinc-600 px-3 py-1.5 text-sm font-medium text-[var(--foreground)] disabled:opacity-50"
-                                                                }
-                                                                data-testid="botao-favoritar"
-                                                        >
-                                                                {zine.favorited ? "Favoritado" : "Favoritar"}
-                                                        </button>
+                                                	<BotaoFavoritar
+                                                		favoritado={zine.favorited}
+                                                		disabled={ocupado}
+                                                		onToggle={() => onFavoritar(zine)}
+                                                	/>
                                                 ) : null}
                                         </>
                                 )}
