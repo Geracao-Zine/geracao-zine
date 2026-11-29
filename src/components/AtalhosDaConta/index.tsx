@@ -8,37 +8,29 @@ import { useSession } from "@/hooks/useSession";
 /**
  * Menu da conta na home: as mesmas secoes da biblioteca, com o mesmo desenho.
  *
- * So aparece para quem esta logado: visitante nao tem "Meus" nem "Favoritos"
- * para abrir. Cada item e um link para `/Library?aba=...`, onde as listas
+ * Aparece para todo mundo, como em /Library. Quem esta logado ve as tres secoes;
+ * visitante ve so "Biblioteca", porque "Meus" e "Favoritos" seriam listas que
+ * ele nao tem. Cada item e um link para `/Library?aba=...`, onde as listas
  * existem, entao a aba selecionada continua tendo uma unica fonte de verdade.
  */
-export default function AtalhosDaConta(): JSX.Element | null {
+export default function AtalhosDaConta(): JSX.Element {
 	const { sessao } = useSession();
-	const autenticado = sessao.status === "autenticado";
+	const autenticado = sessao.status === "carregando" ? null : sessao.status === "autenticado";
 
 	const href = useCallback((aba: Aba): string => `/Library?aba=${aba}`, []);
 	const selecionar = useCallback((): void => {}, []);
 
-	// A sessao chega depois da primeira pintura; ate la nada e registrado, para
-	// a barra do celular nao piscar com atalhos de uma conta que talvez nao exista.
 	const secoes = useMemo(
-		() =>
-			autenticado ? (
-				<LibraryNav aba={null} onSelect={selecionar} href={href} />
-			) : null,
+		() => <LibraryNav aba={null} onSelect={selecionar} href={href} autenticado={autenticado} />,
 		[autenticado, href, selecionar]
 	);
 	useSecoesDaBarra(secoes);
-
-	if (!autenticado) {
-		return null;
-	}
 
 	// No celular as secoes entram na BarraInferior. No desktop, que nao tem barra
 	// inferior, elas se desenham aqui como a pilula da biblioteca.
 	return (
 		<div className="hidden md:block md:mb-8">
-			<LibraryNav aba={null} onSelect={selecionar} href={href} />
+			<LibraryNav aba={null} onSelect={selecionar} href={href} autenticado={autenticado} />
 		</div>
 	);
 }

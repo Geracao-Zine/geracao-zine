@@ -43,11 +43,27 @@ test("a pagina registra as secoes na barra inferior", () => {
 	assert.match(pagina, /useSecoesDaBarra\(/);
 	assert.match(
 		pagina,
-		/useMemo\(\s*\(\) => <LibraryNav aba=\{aba\} onSelect=\{setAba\} \/>/,
+		/useMemo\(\s*\(\) => <LibraryNav aba=\{aba\} onSelect=\{setAba\} autenticado=\{autenticado\} \/>/,
 		"sem identidade estavel o registro reescreveria o estado da barra a cada render",
 	);
 	// No desktop nao existe barra inferior: a pagina desenha as secoes sozinha.
 	assert.match(pagina, /hidden md:block/);
+});
+
+test("as abas da conta somem para quem nao entrou", () => {
+        // A regra vale nas duas telas porque mora no menu, nao em cada pagina.
+        assert.match(menu, /const DA_CONTA: readonly Aba\[\] = \["meus", "favoritos"\]/);
+        assert.match(menu, /export function ehDaConta\(aba: Aba\): boolean/);
+        assert.match(menu, /const itens = autenticado === true \? ITENS : ITENS\.filter/);
+        // Tres itens no grid de tres colunas; um so precisa ocupar a largura toda.
+        assert.match(menu, /itens\.length === 3 \? "grid-cols-3" : "grid-cols-1"/);
+});
+
+test("aba da conta pedida por visitante cai na biblioteca", () => {
+        // Link salvo ou historico de quem saiu nao pode prender o visitante numa
+        // aba que o menu nao oferece mais a ele.
+        assert.match(pagina, /const semConta = sessao\.status === "anonimo" && ehDaConta\(pedida\)/);
+        assert.match(pagina, /const aba: Aba = semConta \? "biblioteca" : pedida/);
 });
 
 test("o menu mantem os papeis de acessibilidade das abas", () => {

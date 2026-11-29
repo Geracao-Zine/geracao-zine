@@ -20,16 +20,24 @@ test("a home mostra os atalhos da conta", () => {
         assert.match(home, /<AtalhosDaConta \/>/);
 });
 
-test("os atalhos so existem para quem esta logado", () => {
+test("os atalhos aparecem para todos, com o conteudo filtrado pela sessao", () => {
         // "Meus" e "Favoritos" de um visitante seriam listas que ele nao tem.
-        assert.match(atalhos, /sessao\.status === "autenticado"/);
-        assert.match(atalhos, /if \(!autenticado\) \{\s*return null;/);
+        assert.match(atalhos, /sessao\.status === "carregando" \? null :/);
+        assert.ok(
+                !atalhos.includes("return null"),
+                "o menu da home nao desaparece mais: so perde as abas da conta",
+        );
+        // O filtro mora no menu, que e o mesmo das duas telas.
+        assert.match(menu, /const itens = autenticado === true \? ITENS : ITENS\.filter/);
 });
 
 test("os atalhos reaproveitam o menu da biblioteca", () => {
         // Duas listas de abas com icones proprios divergiriam na primeira mudanca.
         assert.match(atalhos, /import LibraryNav, \{ type Aba \} from "@\/components\/LibraryNav"/);
-        assert.match(atalhos, /<LibraryNav aba=\{null\} onSelect=\{selecionar\} href=\{href\} \/>/);
+        assert.match(
+                atalhos,
+                /<LibraryNav aba=\{null\} onSelect=\{selecionar\} href=\{href\} autenticado=\{autenticado\} \/>/,
+        );
         assert.ok(!atalhos.includes("react-icons"), "os icones vivem no LibraryNav, nao aqui");
 });
 
@@ -49,7 +57,7 @@ test("em modo link o menu nao finge ser um tablist", () => {
 
 test("no celular os atalhos entram na barra inferior", () => {
         assert.match(atalhos, /useSecoesDaBarra\(secoes\)/);
-        assert.match(atalhos, /autenticado \?/, "sem sessao nada e registrado na barra");
+        assert.match(atalhos, /hidden md:block/, "no desktop as secoes sao desenhadas na home");
         // No desktop nao ha barra inferior: as secoes precisam ser desenhadas aqui.
         assert.match(atalhos, /hidden md:block/);
 });

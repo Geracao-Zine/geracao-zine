@@ -26,6 +26,14 @@ const ITENS: Item[] = [
 	{ aba: "favoritos", rotulo: "Favoritos", icone: HiOutlineHeart },
 ];
 
+/** Listas que so existem para quem tem conta: visitante nao tem o que abrir. */
+const DA_CONTA: readonly Aba[] = ["meus", "favoritos"];
+
+/** `true` para as abas que dependem de sessao ("Meus" e "Favoritos"). */
+export function ehDaConta(aba: Aba): boolean {
+	return DA_CONTA.includes(aba);
+}
+
 type Props = {
 	/** `null` quando nenhuma aba esta ativa: na home o menu so leva a biblioteca. */
 	aba: Aba | null;
@@ -35,6 +43,12 @@ type Props = {
 	 * uma aba local. Na home o menu navega; na biblioteca ele troca de lista.
 	 */
 	href?: (aba: Aba) => string;
+	/**
+	 * `null` enquanto a sessao carrega. Sem saber quem entrou nao da para decidir
+	 * se "Meus" e "Favoritos" existem; chutar mostraria listas que o visitante
+	 * nao tem, e ele so descobriria isso ao clicar.
+	 */
+	autenticado: boolean | null;
 };
 
 /**
@@ -44,8 +58,9 @@ type Props = {
  * BarraInferior, que e a unica barra fixa da tela. No desktop nao existe barra
  * inferior, entao ele se desenha como uma pilula acima da lista.
  */
-export default function LibraryNav({ aba, onSelect, href }: Props): JSX.Element {
+export default function LibraryNav({ aba, onSelect, href, autenticado }: Props): JSX.Element {
 	const comoLinks = href !== undefined;
+	const itens = autenticado === true ? ITENS : ITENS.filter((item) => !ehDaConta(item.aba));
 
 	return (
 		<nav
@@ -54,9 +69,11 @@ export default function LibraryNav({ aba, onSelect, href }: Props): JSX.Element 
 		>
 			<div
 				role={comoLinks ? undefined : "tablist"}
-				className="grid h-full grid-cols-3 md:flex md:gap-1 md:p-1"
+				className={`grid h-full md:flex md:gap-1 md:p-1 ${
+					itens.length === 3 ? "grid-cols-3" : "grid-cols-1"
+				}`}
 			>
-				{ITENS.map((item) => {
+				{itens.map((item) => {
 					const ativa = item.aba === aba;
 					const Icone = item.icone;
 					const classes = `

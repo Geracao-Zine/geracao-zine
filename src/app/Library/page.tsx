@@ -4,7 +4,7 @@ import type { JSX } from "react";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import ZineCard from "@/components/ZineCard";
-import LibraryNav, { isAba, type Aba } from "@/components/LibraryNav";
+import LibraryNav, { ehDaConta, isAba, type Aba } from "@/components/LibraryNav";
 import { useSecoesDaBarra } from "@/components/BarraInferior/secoes";
 import { useSession } from "@/hooks/useSession";
 import {
@@ -22,8 +22,6 @@ const VAZIO: Record<Aba, string> = {
         favoritos: "Voce ainda nao favoritou nenhum zine.",
 };
 
-const MENSAGEM_SESSAO = "Entre para ver esta lista.";
-
 function LibraryPage(): JSX.Element {
         const { sessao } = useSession();
         const autenticado = sessao.status === "autenticado";
@@ -34,7 +32,13 @@ function LibraryPage(): JSX.Element {
         const busca = useSearchParams();
         const roteador = useRouter();
         const abaDaUrl = busca.get("aba");
-        const aba: Aba = isAba(abaDaUrl) ? abaDaUrl : "biblioteca";
+        const pedida: Aba = isAba(abaDaUrl) ? abaDaUrl : "biblioteca";
+
+        // Visitante que chega com `?aba=meus` (link salvo, historico) cairia numa aba
+        // que o menu nao oferece a ele. Enquanto a sessao carrega a aba pedida fica,
+        // para quem esta logado nao ver a lista piscar na biblioteca antes de entrar.
+        const semConta = sessao.status === "anonimo" && ehDaConta(pedida);
+        const aba: Aba = semConta ? "biblioteca" : pedida;
 
         const setAba = useCallback(
                 (proxima: Aba): void => {
@@ -150,13 +154,14 @@ function LibraryPage(): JSX.Element {
         // As secoes vao para a barra inferior do celular. O elemento precisa de
         // identidade estavel, senao cada render reescreveria o estado da barra.
         const secoesDaBarra = useMemo(
-                () => <LibraryNav aba={aba} onSelect={setAba} />,
-                [aba, setAba]
+                () => <LibraryNav aba={aba} onSelect={setAba} autenticado={autenticado} />,
+                [aba, setAba, autenticado]
         );
         useSecoesDaBarra(secoesDaBarra);
 
-        const listaVisivel = aba === "biblioteca" || autenticado;
-        const mensagemVazia = listaVisivel ? VAZIO[aba] : MENSAGEM_SESSAO;
+        // A aba nunca e da conta sem sessao (ver `semConta`), entao a mensagem
+        // vazia e sempre a da propria lista: nao ha mais "entre para ver".
+        const mensagemVazia = VAZIO[aba];
 
         return (
                 <main className="min-h-[var(--altura-conteudo)] bg-[var(--background)] text-[var(--foreground)]">
@@ -171,7 +176,7 @@ function LibraryPage(): JSX.Element {
                                 </div>
 
                                 <div className="mb-8 hidden md:block">
-                                        <LibraryNav aba={aba} onSelect={setAba} />
+                                        <LibraryNav aba={aba} onSelect={setAba} autenticado={autenticado} />
                                 </div>
 
                                 {erro ? (
