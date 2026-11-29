@@ -1,9 +1,10 @@
 "use client";
 
 import type { JSX } from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import ZineCard from "@/components/ZineCard";
-import LibraryNav, { type Aba } from "@/components/LibraryNav";
+import LibraryNav, { isAba, type Aba } from "@/components/LibraryNav";
 import { useSecoesDaBarra } from "@/components/BarraInferior/secoes";
 import { useSession } from "@/hooks/useSession";
 import {
@@ -23,11 +24,24 @@ const VAZIO: Record<Aba, string> = {
 
 const MENSAGEM_SESSAO = "Entre para ver esta lista.";
 
-export default function LibraryPage(): JSX.Element {
+function LibraryPage(): JSX.Element {
         const { sessao } = useSession();
         const autenticado = sessao.status === "autenticado";
 
-        const [aba, setAba] = useState<Aba>("biblioteca");
+        // A aba mora na URL: o atalho da home chega como `/Library?aba=meus` e
+        // trocar de aba reescreve a query. Sem estado paralelo, link e tela nunca
+        // divergem, e voltar pelo historico cai na aba certa.
+        const busca = useSearchParams();
+        const roteador = useRouter();
+        const abaDaUrl = busca.get("aba");
+        const aba: Aba = isAba(abaDaUrl) ? abaDaUrl : "biblioteca";
+
+        const setAba = useCallback(
+                (proxima: Aba): void => {
+                        roteador.replace(`/Library?aba=${proxima}`, { scroll: false });
+                },
+                [roteador]
+        );
         const [zines, setZines] = useState<ZineDaConta[]>([]);
         const [erro, setErro] = useState<string | null>(null);
         const [ocupado, setOcupado] = useState<string | null>(null);
@@ -137,7 +151,7 @@ export default function LibraryPage(): JSX.Element {
         // identidade estavel, senao cada render reescreveria o estado da barra.
         const secoesDaBarra = useMemo(
                 () => <LibraryNav aba={aba} onSelect={setAba} />,
-                [aba]
+                [aba, setAba]
         );
         useSecoesDaBarra(secoesDaBarra);
 
@@ -188,5 +202,17 @@ export default function LibraryPage(): JSX.Element {
                                 )}
                         </section>
                 </main>
+        );
+}
+
+/**
+ * `useSearchParams` suspende ate a query estar disponivel; sem este limite o
+ * build falha pedindo que a pagina inteira vire dinamica.
+ */
+export default function LibraryPageWrapper(): JSX.Element {
+        return (
+                <Suspense fallback={<main className="min-h-[var(--altura-conteudo)] bg-[var(--background)]" />}>
+                        <LibraryPage />
+                </Suspense>
         );
 }

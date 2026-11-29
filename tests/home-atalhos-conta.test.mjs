@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const raiz = fileURLToPath(new URL("..", import.meta.url));
+
+function ler(rel) {
+        return readFileSync(join(raiz, rel), "utf8");
+}
+
+const atalhos = ler("src/components/AtalhosDaConta/index.tsx");
+const home = ler("src/app/page.tsx");
+const menu = ler("src/components/LibraryNav/index.tsx");
+const pagina = ler("src/app/Library/page.tsx");
+
+test("a home mostra os atalhos da conta", () => {
+        assert.match(home, /import AtalhosDaConta from "@\/components\/AtalhosDaConta"/);
+        assert.match(home, /<AtalhosDaConta \/>/);
+});
+
+test("os atalhos so existem para quem esta logado", () => {
+        // "Meus" e "Favoritos" de um visitante seriam listas que ele nao tem.
+        assert.match(atalhos, /sessao\.status === "autenticado"/);
+        assert.match(atalhos, /if \(!autenticado\) \{\s*return null;/);
+});
+
+test("os atalhos reaproveitam o menu da biblioteca", () => {
+        // Duas listas de abas com icones proprios divergiriam na primeira mudanca.
+        assert.match(atalhos, /import LibraryNav, \{ type Aba \} from "@\/components\/LibraryNav"/);
+        assert.match(atalhos, /<LibraryNav aba=\{null\} onSelect=\{selecionar\} href=\{href\} \/>/);
+        assert.ok(!atalhos.includes("react-icons"), "os icones vivem no LibraryNav, nao aqui");
+});
+
+test("escolher um atalho e um link para a biblioteca na aba certa", () => {
+        assert.match(atalhos, /`\/Library\?aba=\$\{aba\}`/);
+        // Navegacao por link: o atalho nao inventa um estado de aba na home.
+        assert.match(menu, /import Link from "next\/link"/);
+        assert.match(menu, /<Link key=\{item\.aba\} href=\{href\(item\.aba\)\}/);
+});
+
+test("em modo link o menu nao finge ser um tablist", () => {
+        // Sem aba local nao ha tab selecionada; anunciar tablist confundiria
+        // leitores de tela que esperam setas para trocar de aba.
+        assert.match(menu, /role=\{comoLinks \? undefined : "tablist"\}/);
+        assert.match(menu, /if \(comoLinks\) \{/);
+});
+
+test("no celular os atalhos entram na barra inferior", () => {
+        assert.match(atalhos, /useSecoesDaBarra\(secoes\)/);
+        assert.match(atalhos, /autenticado \?/, "sem sessao nada e registrado na barra");
+        // No desktop nao ha barra inferior: as secoes precisam ser desenhadas aqui.
+        assert.match(atalhos, /hidden md:block/);
+});
+
+test("a biblioteca abre na aba pedida pela URL", () => {
+        assert.match(pagina, /useSearchParams\(\)/);
+        assert.match(pagina, /isAba\(abaDaUrl\) \? abaDaUrl : "biblioteca"/);
+        // useSearchParams suspende; sem o limite o build pediria a pagina toda dinamica.
+        assert.match(pagina, /<Suspense fallback=/);
+});
+
+test("a aba invalida na URL cai na biblioteca", () => {
+        assert.match(menu, /export function isAba\(valor: string \| null\): valor is Aba/);
+        assert.match(menu, /ABAS as readonly string\[\]\)\.includes\(valor\)/);
+});

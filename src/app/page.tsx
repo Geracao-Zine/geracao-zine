@@ -1,10 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import logo from "@/assets/GeraçãoZine.png";
+import AtalhosDaConta from "@/components/AtalhosDaConta";
 
 export default function HomePage() {
 	return (
 		<main className="min-h-[var(--altura-conteudo)] bg-[var(--background)] text-[var(--foreground)]">
+
+			{/* ATALHOS DA CONTA: so para quem esta logado. */}
+			<AtalhosDaConta />
 
 			{/* HERO */}
 			<section className="min-h-[var(--altura-conteudo)] max-w-6xl mx-auto text-center">

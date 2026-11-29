@@ -51,10 +51,14 @@ test("a pagina registra as secoes na barra inferior", () => {
 });
 
 test("o menu mantem os papeis de acessibilidade das abas", () => {
-	assert.match(menu, /role="tablist"/);
+	// `role` e condicional: em modo link nao ha aba selecionada, e anunciar
+	// tablist faria o leitor de tela esperar setas para trocar de aba.
+	assert.ok(menu.includes('role={comoLinks ? undefined : "tablist"}'));
 	assert.match(menu, /role="tab"/);
 	assert.match(menu, /aria-selected=\{ativa\}/);
-	assert.match(menu, /aria-label="Secoes da biblioteca"/);
+	assert.ok(
+		menu.includes('aria-label={comoLinks ? "Atalhos da conta" : "Secoes da biblioteca"}')
+	);
 });
 
 test("o menu nao depende de biblioteca de icones nova", () => {
