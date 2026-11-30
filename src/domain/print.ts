@@ -37,6 +37,15 @@ export const DEFAULT_PRINT_MODE: PrintMode = "simplex";
 export const DEFAULT_MARKS = true;
 
 /**
+ * Pagina final com o passo a passo de dobra e montagem.
+ *
+ * Fica ligada por padrao: o PDF circula para quem nao viu o catalogo, e a ordem
+ * das paginas impressas nao e obvia depois que a folha sai da impressora. Quem
+ * ja sabe montar a dobra desliga para economizar uma folha.
+ */
+export const DEFAULT_FOLD_GUIDE = true;
+
+/**
  * Margem de seguranca em milimetros, aplicada dentro de cada painel.
  *
  * O texto nunca chega a essa faixa, entao uma guilhotina ou uma dobra torta nao
@@ -62,6 +71,16 @@ export function printModeFrom(value: unknown): PrintMode {
 /** Rascunho antigo, sem o campo, mantem as marcas ligadas. */
 export function marksFrom(value: unknown): boolean {
         return typeof value === "boolean" ? value : DEFAULT_MARKS;
+}
+
+/**
+ * Rascunho antigo, sem o campo, ganha a pagina de instrucoes.
+ *
+ * O campo e booleano de proposito: um rascunho adulterado com texto no lugar do
+ * valor cai no padrao, e nao numa pagina ligada por acidente.
+ */
+export function foldGuideFrom(value: unknown): boolean {
+        return typeof value === "boolean" ? value : DEFAULT_FOLD_GUIDE;
 }
 
 /**

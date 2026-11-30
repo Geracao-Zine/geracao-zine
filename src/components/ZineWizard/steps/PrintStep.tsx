@@ -15,12 +15,15 @@ type Props = {
 	marks: boolean;
 	/** Margem de seguranca em milimetros. */
 	safetyMargin: number;
+	/** Pagina final com o passo a passo de dobra e montagem. */
+	foldGuide: boolean;
 	issues: DraftIssue[];
 	diagrammable: boolean;
 	onFormatChange: (format: ZineFormat) => void;
 	onPrintModeChange: (mode: PrintMode) => void;
 	onMarksChange: (marks: boolean) => void;
 	onSafetyMarginChange: (mm: number) => void;
+	onFoldGuideChange: (foldGuide: boolean) => void;
 	onDownload: () => Promise<void>;
 	onGoTo: (step: ZineStep) => void;
 };
@@ -31,12 +34,14 @@ export default function PrintStep({
 	printModeLocked,
 	marks,
 	safetyMargin,
+	foldGuide,
 	issues,
 	diagrammable,
 	onFormatChange,
 	onPrintModeChange,
 	onMarksChange,
 	onSafetyMarginChange,
+	onFoldGuideChange,
 	onDownload,
 	onGoTo,
 }: Props): JSX.Element {
@@ -97,6 +102,24 @@ export default function PrintStep({
 						<span className="block text-xs text-[var(--muted)] leading-relaxed">
 							Tracejado para dobrar e linha contínua para cortar, sempre fora dos
 							painéis.
+						</span>
+					</span>
+				</label>
+
+				<label className="flex items-start gap-3 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-4 cursor-pointer">
+					<input
+						type="checkbox"
+						checked={foldGuide}
+						onChange={(event) => onFoldGuideChange(event.target.checked)}
+						className="mt-1 h-4 w-4 accent-[var(--purple-dark)] cursor-pointer"
+					/>
+					<span>
+						<span className="block text-sm font-semibold">
+							Instruções de dobra e montagem
+						</span>
+						<span className="block text-xs text-[var(--muted)] leading-relaxed">
+							Acrescenta uma página final com o passo a passo desta dobra, para
+							quem for imprimir e montar.
 						</span>
 					</span>
 				</label>

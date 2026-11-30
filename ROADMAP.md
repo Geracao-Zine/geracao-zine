@@ -36,7 +36,7 @@ Levantamento refeito no commit `2e9dcd5`, branch `master`, depois das fases 1 a 
 | P2 | O zine não é persistido em conta: só vive em `localStorage` | `src/lib/draft-storage.ts` |
 | P3 | `/Library` é placeholder estático, sem dados nem dono | `src/app/Library` |
 | P4 | O layout é algorítmico e fixo: não há posicionamento livre de elementos | `src/lib/pdf/panel.ts` |
-| P5 | Sem instruções de dobra nem nome de arquivo por título (as marcas de corte saíram na #29) | `src/lib/pdf/zine.ts` |
+| P5 | ~~Sem instruções de dobra~~ (feito em 6.4.5) e sem nome de arquivo por título | `src/lib/pdf/zine.ts` |
 | P6 | O rascunho é gravado a cada tecla, sem debounce | `src/hooks/useZineEditor.ts` |
 | P7 | Sem CI; os testes só rodam na máquina de quem desenvolve | — |
 
@@ -196,7 +196,7 @@ Cada dobra é um template com: quantidade de painéis por face, ordem de leitura
 - [x] 6.4.2 Marcas de corte e dobra discretas, com margem de segurança configurável. Feito em #29: cada template declara as dobras e os cortes, o PDF desenha Ls discretos nos cantos e riscos curtos nas bordas (tracejado para dobra, contínuo para corte), e a margem de 0 a 10 mm reduz a caixa de texto no PDF e no preview. O texto nunca entra na faixa de corte.
 - [x] 6.4.3 PDF em A4 real (595×842 pt) ou paisagem quando a dobra exigir, sem reescalonamento na impressão. Feito: a página é criada com o tamanho do template e os testes conferem 595×842 e 842×595 em cada dobra.
 - [x] 6.4.4 Nome do arquivo gerado a partir do título e da data. Feito: `zineFileName` monta `<titulo-em-slug>-<aaaa-mm-dd>.pdf` reutilizando o `slugify` que já existia (acento vira letra simples, barra e dois-pontos viram hífen, tamanho limitado), então o nome nunca escapa da pasta de downloads. Data ISO mantém os arquivos em ordem cronológica; data ausente ou inválida só some do nome, e título sem letra aproveitável cai em `zine.pdf`. Conferido no fluxo real: "Poesias Incríveis" + 15/03/2026 baixa como `poesias-incriveis-2026-03-15.pdf`.
-- [ ] 6.4.5 Instruções de dobra e montagem incluídas como página final opcional do PDF.
+- [x] 6.4.5 Instruções de dobra e montagem incluídas como página final opcional do PDF. Feito: a opção "Instruções de dobra e montagem" vem ligada por padrão na etapa de impressão e acrescenta uma página A4 retrato depois de todo o miolo. Ela traz o diagrama da folha em escala — dobras tracejadas, cortes contínuos e o número de cada painel, com os slots girados marcados — mais o passo a passo da dobra e a nota de impressão. O diagrama sai do mesmo template da imposição, então nunca diverge do PDF; a folha entra depois do pareamento duplex para não desalinhar frente e verso.
 - [ ] 6.4.6 Opção de numerar as páginas no PDF, com campo para marcar ou desmarcar na etapa de impressão.
 - [ ] 6.4.7 Opção de girar a folha por tipo de dobra (vertical/horizontal), para imprimir na orientação oposta sem refazer a imposição.
 

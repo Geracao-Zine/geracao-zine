@@ -101,6 +101,9 @@ export type ZineEditor = {
 	setSafetyMargin: (mm: number) => void;
 	/** A mesma margem em pontos, para o preview medir igual ao PDF. */
 	safetyMarginPt: number;
+	/** Pagina final com o passo a passo de dobra e montagem. */
+	foldGuide: boolean;
+	setFoldGuide: (foldGuide: boolean) => void;
 	changeField: (id: string, field: PageField, value: string) => void;
 	/** Imagem de cada poema, so em memoria: nao vai para o rascunho. */
 	images: Record<string, PageImage>;
@@ -261,6 +264,10 @@ export function useZineEditor(
 
 	const setSafetyMargin = (safetyMargin: number): void => {
 		update((current) => ({ ...current, safetyMargin: safetyMarginFrom(safetyMargin) }));
+	};
+
+	const setFoldGuide = (foldGuide: boolean): void => {
+		update((current) => ({ ...current, foldGuide }));
 	};
 
 	const goToStep = (step: ZineStep): void => {
@@ -556,6 +563,7 @@ export function useZineEditor(
 			printMode,
 			marks: draft.marks,
 			safetyMarginMm: draft.safetyMargin,
+			foldGuide: draft.foldGuide,
 			poems: poems.map((poem) => ({
 				title: poem.title,
 				subtitle: poem.subtitle,
@@ -682,6 +690,8 @@ export function useZineEditor(
 		safetyMargin: draft.safetyMargin,
 		setSafetyMargin,
 		safetyMarginPt: mmToPt(draft.safetyMargin),
+		foldGuide: draft.foldGuide,
+		setFoldGuide,
 		changeField,
 		images,
 		setPoemImage,

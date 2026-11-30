@@ -4,6 +4,7 @@ import { effectivePrintMode, imposeZine } from "./imposition.ts";
 import type { ImposedFace, ImposedSheet } from "./imposition.ts";
 import type { PDFDocument, PDFImage, PDFPage } from "pdf-lib";
 import {
+        A4_PORTRAIT,
         MARK_COLOR,
         MARK_DASH_ARRAY,
         MARK_LENGTH,
@@ -21,6 +22,7 @@ import { shapePoints } from "../shape-geometry.ts";
 import type { PanelTextDrawable } from "./panel-render.ts";
 import { panelFontsFrom } from "./panel-fonts.ts";
 import { panelSize, templateFor } from "./templates.ts";
+import { drawFoldGuidePage } from "./fold-guide-page.ts";
 import type { ImpositionTemplate } from "./templates.ts";
 import type { ZinePdfInput } from "./types.ts";
 import { drawPanelImage } from "./image-draw.ts";
@@ -123,6 +125,28 @@ export async function generateZinePdf(input: ZinePdfInput): Promise<Uint8Array> 
         // frente ficaria sozinha e receberia a proxima folha no verso.
         if (mode === "duplex" && pdfDoc.getPageCount() % 2 === 1) {
                 pdfDoc.addPage([width, height]);
+        }
+
+        // A folha de instrucoes vem depois do pareamento de proposito: ela e
+        // lida na tela ou impressa a parte, e se entrasse antes desfaria o par
+        // do duplex. Tambem fica fora do catalogo de dobras, sempre em A4
+        // retrato.
+        if (input.foldGuide) {
+                const guidePage = pdfDoc.addPage([A4_PORTRAIT.width, A4_PORTRAIT.height]);
+
+                if (
+                        !drawFoldGuidePage(guidePage, {
+                                format: input.format,
+                                printMode: mode,
+                                safetyMarginMm: input.safetyMarginMm ?? 0,
+                                marks: input.marks ?? false,
+                                fonts: { regular: titleFonts.regular, bold: titleFonts.bold },
+                                rgb,
+                                degrees,
+                        })
+                ) {
+                        pdfDoc.removePage(pdfDoc.getPageCount() - 1);
+                }
         }
 
         return pdfDoc.save();

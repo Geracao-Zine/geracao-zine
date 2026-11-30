@@ -4,9 +4,11 @@ import type { ZineFormat } from "./format.ts";
 import { DEFAULT_FORMAT, formatFrom, poemCapacity } from "./format.ts";
 import type { PrintMode } from "./print.ts";
 import {
+	DEFAULT_FOLD_GUIDE,
 	DEFAULT_MARKS,
 	DEFAULT_PRINT_MODE,
 	DEFAULT_SAFETY_MARGIN_MM,
+	foldGuideFrom,
 	marksFrom,
 	printModeFrom,
 	safetyMarginFrom,
@@ -68,6 +70,8 @@ export type ZineDraft = {
 	marks: boolean;
 	/** Margem de seguranca dentro de cada painel, em milimetros. */
 	safetyMargin: number;
+	/** Pagina final com o passo a passo de dobra e montagem. */
+	foldGuide: boolean;
 };
 
 export type DraftIssue = {
@@ -95,6 +99,7 @@ export function createDraft(): ZineDraft {
 		printMode: DEFAULT_PRINT_MODE,
 		marks: DEFAULT_MARKS,
 		safetyMargin: DEFAULT_SAFETY_MARGIN_MM,
+		foldGuide: DEFAULT_FOLD_GUIDE,
 	};
 }
 
@@ -153,6 +158,7 @@ export function parseDraft(raw: string | null): ZineDraft | null {
 		printMode: printModeFrom(source.printMode),
 		marks: marksFrom(source.marks),
 		safetyMargin: safetyMarginFrom(source.safetyMargin),
+		foldGuide: foldGuideFrom(source.foldGuide),
 		cover: {
 			title: text(coverSource.title),
 			author: text(coverSource.author),

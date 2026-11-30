@@ -143,12 +143,14 @@ export default function ZineWizard({
 								printModeLocked={editor.printModeLocked}
 								marks={editor.marks}
 								safetyMargin={editor.safetyMargin}
+								foldGuide={editor.foldGuide}
 								issues={editor.issues}
 								diagrammable={editor.diagrammable}
 								onFormatChange={editor.setFormat}
 								onPrintModeChange={editor.setPrintMode}
 								onMarksChange={editor.setMarks}
 								onSafetyMarginChange={editor.setSafetyMargin}
+								onFoldGuideChange={editor.setFoldGuide}
 								onDownload={editor.download}
 								onGoTo={editor.goToStep}
 							/>

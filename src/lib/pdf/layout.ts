@@ -93,6 +93,27 @@ export const MARK_DASH_ARRAY = [3, 3];
 export const MARK_OFFSET_RATIO = 0.6;
 export const MARK_LENGTH_RATIO = 0.35;
 
+// Pagina final de instrucoes de dobra. Fica em A4 retrato em qualquer dobra,
+// porque acompanha o PDF impresso numa folha comum. A margem e maior que a da
+// folha do zine: aqui nao ha corte, e a leitura pede respiro.
+export const FOLD_GUIDE_MARGIN = 64;
+export const FOLD_GUIDE_TITLE_SIZE = 22;
+export const FOLD_GUIDE_LABEL_SIZE = 11;
+export const FOLD_GUIDE_BODY_SIZE = 10;
+export const FOLD_GUIDE_LINE_HEIGHT = 15;
+export const FOLD_GUIDE_STEP_INDENT = 16;
+export const FOLD_GUIDE_GAP_AFTER_TITLE = 14;
+export const FOLD_GUIDE_BODY_COLOR = 0.15;
+// Instrucoes secundarias em cinza: o autor acha o titulo e os passos sem ler
+// o texto todo, e o cinza nao some na impressao preto e branco.
+export const FOLD_GUIDE_NOTE_COLOR = 0.45;
+export const FOLD_GUIDE_SLOT_LABEL_SIZE = 12;
+// Altura maxima do diagrama da folha: ele nao pode empurrar as instrucoes
+// para fora da pagina, e sobra altura para cinco passos e a nota de impressao.
+export const FOLD_GUIDE_DIAGRAM_MAX_HEIGHT = 250;
+export const FOLD_GUIDE_DIAGRAM_GAP = 30;
+export const FOLD_GUIDE_LEGEND_SIZE = 7.5;
+
 // A margem de seguranca e escolhida em milimetros e desenhada em pontos.
 export const PT_PER_MM = 72 / 25.4;
 
