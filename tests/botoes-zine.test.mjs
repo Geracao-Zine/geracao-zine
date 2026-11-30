@@ -122,3 +122,38 @@ test("a tela de leitura troca o Voltar de texto pela seta no topo", () => {
 	const titulo = detalhe.indexOf("<h1", cabecalho);
 	assert.ok(seta > -1 && seta < titulo, "a seta precisa vir antes do titulo, no topo");
 });
+
+test("o coracao fica no canto superior direito da capa, nao na fileira de acoes", () => {
+        // O canto da capa e o unico lugar do card que nao disputa espaco com o
+        // titulo nem com os botoes; na fileira de baixo ele empurrava o Visualizar.
+        const capa = card.indexOf('className="relative mb-4 flex h-32 items-center justify-center');
+        assert.ok(capa > -1, "a capa precisa ser o bloco de posicionamento do coracao");
+
+        const chip = card.indexOf('className="absolute right-3 top-3 rounded-full bg-[var(--surface)]"');
+        const coracao = card.indexOf("<BotaoFavoritar");
+        const fileira = card.indexOf('className="mt-auto flex flex-wrap items-center gap-2"');
+
+        assert.ok(chip > capa, "o chip precisa estar dentro da capa");
+        assert.ok(coracao > chip && coracao < fileira, "o coracao precisa vir no canto, antes da fileira de acoes");
+
+        // Um unico coracao por card: o de baixo foi removido, nao duplicado.
+        assert.equal(card.split("<BotaoFavoritar").length - 1, 1, "o coracao aparece uma vez so");
+});
+
+test("o dono nao ve o coracao no proprio zine", () => {
+        // A API nao deixa favoritar o proprio zine, entao o canto fica vazio.
+        assert.match(card, /const favoritavel = !zine\.mine && Boolean\(onFavoritar\);/);
+        assert.match(card, /\{favoritavel \? \(/);
+});
+
+test("o titulo abre espaco para o coracao sem sair do eixo", () => {
+        // `px-12` e simetrico de proposito: o titulo dos cards com e sem coracao
+        // continua centralizado no mesmo eixo quando ficam lado a lado no grid.
+        assert.match(card, /\$\{favoritavel \? "px-12" : ""\}/);
+});
+
+test("o chip de fundo preserva o contraste medido do coracao", () => {
+        // O contorno cinza do coracao foi medido contra `--surface`; sobre o
+        // gradiente roxo ele desapareceria.
+        assert.match(card, /bg-\[var\(--surface\)\]/);
+});

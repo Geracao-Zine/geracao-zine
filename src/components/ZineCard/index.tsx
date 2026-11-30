@@ -34,6 +34,8 @@ function dataCurta(iso: string): string {
 export default function ZineCard({ zine, onVisibilidade, onFavoritar, ocupado = false }: Props): JSX.Element {
         const autor = zine.author.name ?? "Autor sem nome";
         const publico = zine.visibility === "public";
+        // O dono nao favorita o proprio zine, entao o canto da capa fica livre.
+        const favoritavel = !zine.mine && Boolean(onFavoritar);
 
         return (
                 <article
@@ -41,8 +43,21 @@ export default function ZineCard({ zine, onVisibilidade, onFavoritar, ocupado = 
                         data-testid="zine-card"
                         data-zine-id={zine.id}
                 >
-                        <div className="mb-4 flex h-32 items-center justify-center rounded-lg bg-gradient-to-br from-purple-600 to-purple-900 p-4 text-center">
-                                <h3 className="line-clamp-3 text-lg font-bold leading-tight text-white">{zine.title}</h3>
+                        <div className="relative mb-4 flex h-32 items-center justify-center rounded-lg bg-gradient-to-br from-purple-600 to-purple-900 p-4 text-center">
+                                <h3 className={`line-clamp-3 text-lg font-bold leading-tight text-white ${favoritavel ? "px-12" : ""}`}>
+                                        {zine.title}
+                                </h3>
+                                {favoritavel ? (
+                                        // O chip de fundo mantem o contraste do coracao medido contra
+                                        // `--surface`; direto sobre o roxo o contorno cinza sumiria.
+                                        <span className="absolute right-3 top-3 rounded-full bg-[var(--surface)]">
+                                                <BotaoFavoritar
+                                                        favoritado={zine.favorited}
+                                                        disabled={ocupado}
+                                                        onToggle={() => onFavoritar?.(zine)}
+                                                />
+                                        </span>
+                                ) : null}
                         </div>
 
                         <p className="text-sm text-[var(--muted)]">{autor}</p>
@@ -107,14 +122,6 @@ export default function ZineCard({ zine, onVisibilidade, onFavoritar, ocupado = 
                                                 >
                                                         Visualizar
                                                 </Link>
-
-                                                {onFavoritar ? (
-                                                	<BotaoFavoritar
-                                                		favoritado={zine.favorited}
-                                                		disabled={ocupado}
-                                                		onToggle={() => onFavoritar(zine)}
-                                                	/>
-                                                ) : null}
                                         </>
                                 )}
                         </div>
