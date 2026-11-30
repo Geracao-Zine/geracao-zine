@@ -62,6 +62,23 @@ evitam corrida entre eles:
   `after` do escopo dispara assim que o `before` termina, apagando os usuarios
   recem-criados. Testes que nao usam o banco (ex.: 401 sem sessao) ficam no fim
   do arquivo, depois dos hooks.
+- **`npm test` nao carrega o `.env`.** Nem o `node --test` nem os testes leem o
+  arquivo: `DATABASE_URL` so chega por variavel de ambiente exportada no shell.
+  Cada arquivo de teste de banco faz `if (!process.env.DATABASE_URL)` e registra
+  **um unico skip** no lugar do bloco inteiro. Consequencia: sem a variavel, os
+  testes desses blocos nao falham nem sao contados (hoje sao ~49 testes que viram
+  5 skips), entao a suite passa verde com um total menor. Se a variavel apontar
+  para um Postgres inalcancavel vai o oposto: todos os testes do bloco rodam e
+  falham com `Can't reach database server`, entao **um numero alto de falhas
+  costuma ser ambiente, nao regressao** — confira com
+  `grep -c "Can't reach database server"` antes de culpar o codigo. Para rodar
+  contra o Postgres local:
+
+  ```bash
+  set -a; . ./.env; set +a; npm test
+  ```
+
+  O `dotenv` existe nas dependencias, mas o runner dos testes nao o usa.
 - A listagem publica e global: assercoes sobre ela devem filtrar pelos ids
   criados no proprio teste, nunca comparar a lista inteira.
 - **Zine nasce privado.** `visibility` tem `@default(private)` no schema e

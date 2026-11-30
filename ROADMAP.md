@@ -195,7 +195,7 @@ Cada dobra é um template com: quantidade de painéis por face, ordem de leitura
 - [x] 6.4.1 Opção de apenas frente, ou frente e verso, com imposição de verso espelhada corretamente. Feito em #28: a escolha fica na etapa de dobra, o verso espelha a grade em torno do eixo da dobra (virar na borda longa), a capa reserva o verso em branco e o PDF completa o par quando o número de páginas é ímpar. Conferido em pixels: frente e verso alinham com desvio de no máximo 1 pt e nenhum painel vaza para a goteira ou a margem.
 - [x] 6.4.2 Marcas de corte e dobra discretas, com margem de segurança configurável. Feito em #29: cada template declara as dobras e os cortes, o PDF desenha Ls discretos nos cantos e riscos curtos nas bordas (tracejado para dobra, contínuo para corte), e a margem de 0 a 10 mm reduz a caixa de texto no PDF e no preview. O texto nunca entra na faixa de corte.
 - [x] 6.4.3 PDF em A4 real (595×842 pt) ou paisagem quando a dobra exigir, sem reescalonamento na impressão. Feito: a página é criada com o tamanho do template e os testes conferem 595×842 e 842×595 em cada dobra.
-- [ ] 6.4.4 Nome do arquivo gerado a partir do título e da data.
+- [x] 6.4.4 Nome do arquivo gerado a partir do título e da data. Feito: `zineFileName` monta `<titulo-em-slug>-<aaaa-mm-dd>.pdf` reutilizando o `slugify` que já existia (acento vira letra simples, barra e dois-pontos viram hífen, tamanho limitado), então o nome nunca escapa da pasta de downloads. Data ISO mantém os arquivos em ordem cronológica; data ausente ou inválida só some do nome, e título sem letra aproveitável cai em `zine.pdf`. Conferido no fluxo real: "Poesias Incríveis" + 15/03/2026 baixa como `poesias-incriveis-2026-03-15.pdf`.
 - [ ] 6.4.5 Instruções de dobra e montagem incluídas como página final opcional do PDF.
 - [ ] 6.4.6 Opção de numerar as páginas no PDF, com campo para marcar ou desmarcar na etapa de impressão.
 - [ ] 6.4.7 Opção de girar a folha por tipo de dobra (vertical/horizontal), para imprimir na orientação oposta sem refazer a imposição.
@@ -439,7 +439,7 @@ ABERTAS (numero da issue entre parenteses)
 ### Ordem prática de trabalho
 
 1. **Fila vazia.** As issues que receberam `next-up` foram todas fechadas, na ordem #8 → #6 → #21 → #19 → #9.
-2. **Fase 6 encerrada:** #22 a #29 entregues. Restam nela só dois itens que não são código — a #6.3.6 (validação com impressão física) e a #6.4.4 (nome do arquivo por título), que ainda não virou issue.
+2. **Fase 6 encerrada:** #22 a #29 entregues. Resta nela apenas a #6.3.6 (validação com impressão física). A 6.4.4 (nome do arquivo por título) foi feita fora do fluxo de issues: `zineFileName` em `src/lib/zine-file-name.ts`, coberta por `tests/zine-file-name.test.mjs`.
 3. **Fases 7, 8 e 9 abertas:** milestones e 32 issues criados. Três estão armadas com `next-up`, uma por frente paralela — #44 (fundação), #45 (modelo `Zine`) e #46 (modelo de imagem). As demais seguem `blocked` de propósito. Ainda falta resolver as três decisões pendentes: sem a de armazenamento, a #49 não deve ser armada; sem a de conteúdo público, a #63 também não.
 4. **Primeira issue dos três eixos:** 9.1, a fundação. Ela entra sozinha, sem funcionalidade nova e com os testes atuais como rede de segurança. Fazer 7.2 ou 9.2 antes dela significa implementar duas vezes.
 

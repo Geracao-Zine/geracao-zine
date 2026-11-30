@@ -54,6 +54,7 @@ import {
 	saveDraft,
 } from "@/lib/draft-storage";
 import { downloadBlob } from "@/lib/download";
+import { zineFileName } from "@/lib/zine-file-name";
 import { naturalSize } from "@/lib/image-file";
 import { imageBytesFor, putImage } from "@/lib/image-store";
 import type { PageImage } from "@/domain";
@@ -568,7 +569,7 @@ export function useZineEditor(
 		};
 
 		const bytes = await generateZinePdf(input);
-		downloadBlob(bytes, `zine-${draft.format}-${printMode}.pdf`);
+		downloadBlob(bytes, zineFileName(cover.title, cover.date));
 	};
 
 	// So espelha na conta depois de ler o rascunho do navegador: antes disso o
