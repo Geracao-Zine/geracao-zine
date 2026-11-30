@@ -135,11 +135,38 @@ reconciliados. Em 19/11/2026 o banner dizia 100 (8 criticas) enquanto o
 `master` tinha 1 advisory real e nenhuma critica. Auditar os 14 lockfiles do
 historico reproduz o numero: 103 pares (pacote, advisory) distintos.
 
+As 5 criticas do historico sao todas de versoes antigas, nenhuma no `master`:
+
+| pacote | versao | advisory                                        |
+| ------ | ------ | ----------------------------------------------- |
+| next   | 16.1.6 | GHSA-2464-fhr4-w9xw, GHSA-2xp9-vwfh-vxw4 (RCE)  |
+| next   | 16.1.6 | GHSA-673q-mjm6-r5xr, GHSA-p293-qw3h-jr36 (RCE)  |
+| jspdf  | 4.2.0  | GHSA-wfv2-pwc8-crg5 (HTML Injection)            |
+
+As quatro RCE do Next sao sem autenticacao e a mais exigente so corrige em
+**16.4.1**; o `master` esta em 16.4.6. O jspdf nunca era importado e foi
+removido em vez de atualizado. `tests/dependency-overrides.test.mjs` trava
+`next >= 16.4.1` e a ausencia do jspdf, entao uma regressao falha o `npm test`.
+
 Para saber o que vale hoje, audite o lockfile do commit atual:
 
 ```bash
 npm audit --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['metadata']['vulnerabilities'])"
 ```
+
+Para conferir uma ref ou o historico sem confiar no `npm audit`, use o OSV, que
+e a base de onde o Dependabot tira os alertas:
+
+```bash
+curl -s https://api.osv.dev/v1/querybatch -H 'Content-Type: application/json' \
+  -d '{"queries":[{"package":{"name":"next","ecosystem":"npm"},"version":"16.1.6"}]}'
+```
+
+Ao interpretar faixas de versao do OSV/GHSA, note que o formato vem como
+`">= 16.0.0, <= 16.4.0"`: comparar quebrado por espaco gera o token `16.0.0,`
+e devolve falso negativo. Confira o parser com uma versao sabidamente
+vulneravel (`next@14.0.0` casa com 37 advisories) antes de concluir que a
+arvore esta limpa.
 
 O `/dependabot/alerts` responde 403 aqui (token de GitHub App), e o GraphQL
 `vulnerabilityAlerts` devolve `totalCount: 0` sem permissao de seguranca —

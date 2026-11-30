@@ -49,3 +49,23 @@ test("o override nao alcanca o Next nem o React", () => {
 	// mais importam para a seguranca do runtime.
 	assert.deepEqual(Object.keys(pkg.overrides), ["effect"]);
 });
+
+test("o Next fica acima da faixa das RCE sem autenticacao", () => {
+	// GHSA-2464-fhr4-w9xw, GHSA-2xp9-vwfh-vxw4, GHSA-673q-mjm6-r5xr e
+	// GHSA-p293-qw3h-jr36 sao RCE sem autenticacao. A mais exigente so corrige
+	// em 16.4.1, e o historico chegou a ter 16.1.6, que casa com as quatro.
+	const versao = versaoNoLock("next");
+	assert.equal(major(versao), 16);
+	const [menor, correcao] = versao.split(".").slice(1).map(Number);
+	assert.ok(
+		menor > 4 || (menor === 4 && correcao >= 1),
+		`next ${versao} esta abaixo de 16.4.1 e volta a ter RCE sem autenticacao`,
+	);
+});
+
+test("o jspdf nao volta para as dependencias", () => {
+	// GHSA-wfv2-pwc8-crg5 (HTML Injection) so corrige em 4.2.1, e o pacote
+	// nunca era importado. Reintroduzir traria a vuln de volta sem uso real.
+	assert.ok(!pkg.dependencies?.jspdf, "jspdf voltou para dependencies");
+	assert.ok(!lock.packages?.["node_modules/jspdf"], "jspdf voltou para o lockfile");
+});
