@@ -290,7 +290,11 @@ export async function obterZine(id: string, fetcher: Fetcher = fetch): Promise<R
 	}
 }
 
-export type ResultadoFavorito = { ok: true; favorited: boolean } | { ok: false; motivo: string };
+export type ResultadoFavorito =
+        | { ok: true; favorited: boolean }
+        // `codigo` e o codigo cru da API: quem chama precisa distinguir sessao
+        // ausente, que pede login, de outras falhas, que so pedem uma mensagem.
+        | { ok: false; motivo: string; codigo: string };
 
 /**
  * Liga ou desliga o favorito.
@@ -311,12 +315,14 @@ export async function alternarFavorito(
 		});
 
 		if (!resposta.ok) {
-			return { ok: false, motivo: mensagemDeErro(await codigoDeErro(resposta)) };
+			const codigo = await codigoDeErro(resposta);
+
+			return { ok: false, motivo: mensagemDeErro(codigo), codigo };
 		}
 
 		return { ok: true, favorited: favoritar };
 	} catch {
-		return { ok: false, motivo: MENSAGEM_FALHA_GENERICA };
+		return { ok: false, motivo: MENSAGEM_FALHA_GENERICA, codigo: "rede" };
 	}
 }
 

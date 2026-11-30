@@ -5,9 +5,11 @@ import { useParams } from "next/navigation";
 import type { JSX } from "react";
 import { useCallback, useEffect, useState } from "react";
 import BotaoFavoritar from "@/components/BotaoFavoritar";
+import AvisoLogin from "@/components/AvisoLogin";
 import BotaoVoltar from "@/components/BotaoVoltar";
 import CoverCard from "@/components/CoverCard";
 import PoemPreview from "@/components/PoemPreview";
+import { useSession } from "@/hooks/useSession";
 import { formatIsoDate, poemPages, type ZineDraft } from "@/domain";
 import {
         alternarFavorito,
@@ -23,9 +25,13 @@ type Estado =
 
 export default function LerZinePage(): JSX.Element {
         const { id } = useParams<{ id: string }>();
+        const { sessao } = useSession();
         const [estado, setEstado] = useState<Estado>({ fase: "carregando" });
         const [ocupado, setOcupado] = useState(false);
         const [aviso, setAviso] = useState<string | null>(null);
+        // Visitante que clica no coracao nao pode receber "sua sessao expirou": ele
+        // nunca entrou. O modal explica isso e oferece o login.
+        const [pedindoLogin, setPedindoLogin] = useState(false);
 
         useEffect(() => {
                 let vivo = true;
@@ -60,6 +66,13 @@ export default function LerZinePage(): JSX.Element {
                         return;
                 }
 
+                // Sem sessao a API responderia 401 e a tela diria "sua sessao
+                // expirou", o que e falso para quem nunca entrou.
+                if (sessao.status !== "autenticado") {
+                        setPedindoLogin(true);
+                        return;
+                }
+
                 setOcupado(true);
                 setAviso(null);
 
@@ -67,6 +80,12 @@ export default function LerZinePage(): JSX.Element {
                         setOcupado(false);
 
                         if (!resultado.ok) {
+                                // Sessao que venceu entre o clique e a resposta.
+                                if (resultado.codigo === "nao_autenticado" || resultado.codigo === "sessao_invalida") {
+                                        setPedindoLogin(true);
+                                        return;
+                                }
+
                                 setAviso(resultado.motivo);
                                 return;
                         }
@@ -77,7 +96,7 @@ export default function LerZinePage(): JSX.Element {
                                         : atual
                         );
                 });
-        }, [estado]);
+        }, [estado, sessao.status]);
 
         if (estado.fase === "carregando") {
                 return (
@@ -167,6 +186,8 @@ export default function LerZinePage(): JSX.Element {
                                         </div>
                                 )}
                         </div>
+
+                        {pedindoLogin ? <AvisoLogin onFechar={() => setPedindoLogin(false)} /> : null}
                 </main>
         );
 }

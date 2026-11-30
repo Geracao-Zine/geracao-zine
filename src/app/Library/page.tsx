@@ -4,6 +4,7 @@ import type { JSX } from "react";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import ZineCard from "@/components/ZineCard";
+import AvisoLogin from "@/components/AvisoLogin";
 import LibraryNav, { ehDaConta, isAba, type Aba } from "@/components/LibraryNav";
 import { useSecoesDaBarra } from "@/components/BarraInferior/secoes";
 import { useSession } from "@/hooks/useSession";
@@ -56,6 +57,9 @@ function LibraryPage(): JSX.Element {
         const [zines, setZines] = useState<ZineDaConta[]>([]);
         const [erro, setErro] = useState<string | null>(null);
         const [ocupado, setOcupado] = useState<string | null>(null);
+        // Visitante que clica no coracao nao pode receber "sua sessao expirou": ele
+        // nunca entrou. O modal explica isso e oferece o login.
+        const [pedindoLogin, setPedindoLogin] = useState(false);
 
         // A sessao chega depois da primeira pintura. Sem esperar por ela, a aba
         // "Meus zines" apareceria vazia para quem esta logado.
@@ -94,6 +98,13 @@ function LibraryPage(): JSX.Element {
         }, [aba, pronto, autenticado]);
 
         const trocarFavorito = useCallback((zine: ZineDaConta): void => {
+                // Sem sessao a API responderia 401 e a tela diria "sua sessao
+                // expirou", o que e falso para quem nunca entrou.
+                if (sessao.status !== "autenticado") {
+                        setPedindoLogin(true);
+                        return;
+                }
+
                 setOcupado(zine.id);
                 setErro(null);
 
@@ -101,6 +112,12 @@ function LibraryPage(): JSX.Element {
                         setOcupado(null);
 
                         if (!resultado.ok) {
+                                // Sessao que venceu entre o clique e a resposta.
+                                if (resultado.codigo === "nao_autenticado" || resultado.codigo === "sessao_invalida") {
+                                        setPedindoLogin(true);
+                                        return;
+                                }
+
                                 setErro(resultado.motivo);
                                 return;
                         }
@@ -117,7 +134,7 @@ function LibraryPage(): JSX.Element {
                                         : atualizados;
                         });
                 });
-        }, [aba]);
+        }, [aba, sessao.status]);
 
         const mudarVisibilidade = useCallback(
                 (zine: ZineDaConta, visibility: "private" | "public"): void => {
@@ -213,6 +230,7 @@ function LibraryPage(): JSX.Element {
                                         </div>
                                 )}
                         </section>
+                        {pedindoLogin ? <AvisoLogin onFechar={() => setPedindoLogin(false)} /> : null}
                 </main>
         );
 }
