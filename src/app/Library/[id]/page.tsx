@@ -10,6 +10,7 @@ import BotaoVoltar from "@/components/BotaoVoltar";
 import CoverCard from "@/components/CoverCard";
 import PoemPreview from "@/components/PoemPreview";
 import { useSession } from "@/hooks/useSession";
+import { usePreviewPageStarts } from "@/hooks/usePreviewPageStarts";
 import { formatIsoDate, poemPages, type ZineDraft } from "@/domain";
 import {
         alternarFavorito,
@@ -164,30 +165,62 @@ export default function LerZinePage(): JSX.Element {
                                         </div>
                                 </div>
 
-                                {poems.length === 0 ? (
-                                        <p className="text-center text-[var(--muted)]">Este zine ainda nao tem poesias.</p>
-                                ) : (
-                                        <div className="grid gap-10 md:grid-cols-2">
-                                                {poems.map((poem) => (
-                                                        <PoemPreview
-                                                                key={poem.id}
-                                                                title={poem.title}
-                                                                subtitle={poem.subtitle}
-                                                                date={formatIsoDate(poem.date)}
-                                                                body={poem.body}
-                                                                blocks={poem.blocks}
-                                                                shapes={poem.shapes}
-                                                                font={draft.cover.titleFont}
-                                                                format={draft.format}
-                                                                safetyMargin={draft.safetyMargin}
-                                                                image={null}
-                                                        />
-                                                ))}
-                                        </div>
-                                )}
+                                <GradeDePoesias poems={poems} draft={draft} />
                         </div>
 
                         {pedindoLogin ? <AvisoLogin onFechar={() => setPedindoLogin(false)} /> : null}
                 </main>
+        );
+}
+
+/**
+ * Grade de leitura das poesias do zine salvo.
+ *
+ * Componente proprio porque a numeracao depende de medir todas as poesias: um
+ * hook no corpo da pagina rodaria depois do retorno antecipado das fases de
+ * carregamento e erro.
+ */
+function GradeDePoesias({
+        poems,
+        draft,
+}: {
+        poems: ReturnType<typeof poemPages>;
+        draft: ZineDraft;
+}): JSX.Element {
+        const starts = usePreviewPageStarts(
+                poems,
+                draft.cover.titleFont,
+                draft.format,
+                draft.safetyMargin,
+                {},
+                draft.pageNumbers
+        );
+
+        if (poems.length === 0) {
+                return (
+                        <p className="text-center text-[var(--muted)]">Este zine ainda nao tem poesias.</p>
+                );
+        }
+
+        return (
+                <div className="grid gap-10 md:grid-cols-2">
+                        {poems.map((poem, index) => (
+                                <PoemPreview
+                                        key={poem.id}
+                                        title={poem.title}
+                                        subtitle={poem.subtitle}
+                                        date={formatIsoDate(poem.date)}
+                                        body={poem.body}
+                                        blocks={poem.blocks}
+                                        shapes={poem.shapes}
+                                        font={draft.cover.titleFont}
+                                        format={draft.format}
+                                        safetyMargin={draft.safetyMargin}
+                                        pageNumbers={draft.pageNumbers}
+                                        firstPage={starts[index] ?? 1}
+                                        image={null}
+                                />
+                        ))}
+                </div>
         );
 }

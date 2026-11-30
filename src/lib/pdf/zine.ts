@@ -98,7 +98,15 @@ export async function generateZinePdf(input: ZinePdfInput): Promise<Uint8Array> 
         const mode = effectivePrintMode(template, input.printMode);
         const inset = mmToPt(input.safetyMarginMm ?? 0);
         const cover = coverPanel(template, input, coverFonts, inset);
-        const sheets = imposeZine({ template, poems: input.poems, fonts, mode, cover, inset });
+        const sheets = imposeZine({
+                template,
+                poems: input.poems,
+                fonts,
+                mode,
+                cover,
+                inset,
+                pageNumbers: input.pageNumbers ?? false,
+        });
         const fontsFor = (layout: PanelLayout): PanelFonts =>
                 layout === cover ? coverFonts : fonts;
         const images = await embedImages(pdfDoc, sheets, input.images);
@@ -414,5 +422,9 @@ function fontOf(item: PanelTextDrawable, fonts: PanelFonts): PanelFonts["body"] 
                 return fonts.body;
         }
 
-        return item.role === "date" || item.role === "label" ? fonts.date : fonts.subtitle;
+        // `page-number` usa a mesma face com que `withPageNumber` mediu a
+        // centralizacao; trocar aqui desalinha o numero no papel.
+        return item.role === "date" || item.role === "label" || item.role === "page-number"
+                ? fonts.date
+                : fonts.subtitle;
 }

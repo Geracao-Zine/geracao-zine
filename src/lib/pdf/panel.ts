@@ -40,6 +40,7 @@ import {
 	POEM_GAP_AFTER_SUBTITLE,
 	POEM_GAP_AFTER_TITLE,
 	POEM_LINE_HEIGHT_RATIO,
+	POEM_PAGE_NUMBER_BAND,
 	POEM_SUBTITLE_LINE_HEIGHT,
 	POEM_SUBTITLE_SIZE,
 	POEM_TITLE_LINE_HEIGHT,
@@ -154,24 +155,44 @@ export function layoutPanelElements(
 	panelHeight: number = PANEL_HEIGHT,
 	width: number = A4_CONTENT_WIDTH,
 	inset = 0,
-	image: PageImage | null = null
+	image: PageImage | null = null,
+	/**
+	 * Reserva a faixa do rodape para o numero da pagina.
+	 *
+	 * A faixa e aberta no layout porque reservar espaco muda quantas paginas o
+	 * texto ocupa; o numero em si so entra depois, em `numberPages`, quando a
+	 * ordem de leitura ja e conhecida. A altura nao depende do valor, entao o
+	 * corpo medido aqui continua valido.
+	 */
+	pageNumbers = false
 ): PanelLayout[] {
 	const shapes = page.shapes ?? [];
 
 	if (page.blocks && page.blocks.length > 0) {
-		return [
-			layoutBlockPage(page.blocks, shapes, fonts, width, panelHeight, inset),
-		];
+		const layout = layoutBlockPage(
+			page.blocks,
+			shapes,
+			fonts,
+			width,
+			panelHeight,
+			inset
+		);
+
+		return [pageNumbers ? { ...layout, pageNumbers: POEM_PAGE_NUMBER_BAND } : layout];
 	}
 
 	const contentWidth = Math.max(1, width - inset * 2);
 	const contentHeight = Math.max(1, panelHeight - inset * 2);
+	// O rodape e reservado antes de medir o texto: o numero ocupa a faixa de
+	// baixo, entao o corpo precisa saber disso para nao descer ate ele.
+	const footer = pageNumbers ? POEM_PAGE_NUMBER_BAND : 0;
+	const textArea = contentHeight - footer;
 	// A imagem reserva uma faixa no topo e o texto fica com o resto. Sem
 	// imagem a faixa nao existe e o layout e exatamente o de antes.
-	const imageBox: ImageBox = { width: contentWidth, height: contentHeight * IMAGE_BAND_RATIO };
+	const imageBox: ImageBox = { width: contentWidth, height: textArea * IMAGE_BAND_RATIO };
 	const band = imageBand(image, imageBox);
 	const textTop = band ? band.height + POEM_GAP_AFTER_IMAGE : 0;
-	const textHeight = contentHeight - textTop;
+	const textHeight = textArea - textTop;
 	const header = headerBlocks(page, fonts, contentWidth);
 	const placed = placeHeader(header);
 	const metrics = bodyMetrics(page.body, fonts.body, contentWidth, textHeight - placed.cursor);
@@ -185,7 +206,7 @@ export function layoutPanelElements(
 		// A imagem pertence ao painel, nao a continuacao: aparece uma vez,
 		// na primeira pagina, e as continuacoes usam a altura inteira.
 		const offset = first ? textTop : 0;
-		const pageHeight = first ? textHeight : contentHeight;
+		const pageHeight = (first ? textHeight : contentHeight) - footer;
 		const pageHeader = placeHeader(blocks);
 		const body = fitBodyLines(remaining, pageHeader.cursor, pageHeight, metrics);
 		const divider = pageHeader.runs.length > 0
@@ -278,7 +299,7 @@ export function layoutPanelElements(
 			},
 			z: z++,
 		});
-		layouts.push({ width, height: panelHeight, inset, elements });
+		layouts.push({ width, height: panelHeight, inset, elements, pageNumbers: footer || undefined });
 		remaining = body.overflow;
 		blocks = continuationBlocks();
 		first = false;
@@ -409,6 +430,9 @@ export function toPanelPageLayout(
 			(element) =>
 				element.type === "text" &&
 				element.content.role !== "body" &&
+				// O rodape fica no pe, nao no topo: contar o numero como cabecalho
+				// mudaria o contrato de quem le `header` para decidir o recuo.
+				element.content.role !== "page-number" &&
 				element.content.lines.length > 0
 		),
 		divider: rule ? rule.rect.y - inset + rule.rect.height / 2 : null,
@@ -440,9 +464,10 @@ export function layoutPanel(
 	panelHeight: number = PANEL_HEIGHT,
 	width: number = A4_CONTENT_WIDTH,
 	inset = 0,
-	image: PageImage | null = null
+	image: PageImage | null = null,
+	pageNumbers = false
 ): PanelPageLayout[] {
-	return layoutPanelElements(page, fonts, panelHeight, width, inset, image).map((layout) =>
+	return layoutPanelElements(page, fonts, panelHeight, width, inset, image, pageNumbers).map((layout) =>
 		toPanelPageLayout(layout, inset)
 	);
 }

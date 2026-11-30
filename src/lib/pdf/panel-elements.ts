@@ -10,7 +10,7 @@
 import type { ShapeKind } from "../../domain/shape-block.ts";
 import type { FontId } from "../fonts.ts";
 
-export type PanelRole = "title" | "subtitle" | "date" | "body" | "label";
+export type PanelRole = "title" | "subtitle" | "date" | "body" | "label" | "page-number";
 
 export type TextAlign = "left" | "center" | "right";
 
@@ -110,6 +110,14 @@ export type PanelLayout = {
         height: number;
         /** Margem de seguranca aplicada aos elementos; ausente equivale a zero. */
         inset?: number;
+        /**
+         * Altura da faixa reservada no pe para o numero da pagina.
+         *
+         * O layout abre o espaco, mas nao escreve o numero: o indice depende da
+         * ordem de leitura do zine inteiro, que so a imposicao conhece. Quem
+         * preenche e `withPageNumber`. Ausente e painel sem rodape.
+         */
+        pageNumbers?: number;
         elements: PanelElement[];
 };
 

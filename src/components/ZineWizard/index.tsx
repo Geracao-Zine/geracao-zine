@@ -112,6 +112,8 @@ export default function ZineWizard({
 								doc={editor.doc}
 								format={editor.format}
 								safetyMargin={editor.safetyMarginPt}
+								pageNumbers={editor.pageNumbers}
+								font={editor.cover.titleFont}
 								poems={editor.poems}
 								issues={editor.issues}
 								diagrammable={editor.diagrammable}
@@ -144,6 +146,7 @@ export default function ZineWizard({
 								marks={editor.marks}
 								safetyMargin={editor.safetyMargin}
 								foldGuide={editor.foldGuide}
+								pageNumbers={editor.pageNumbers}
 								issues={editor.issues}
 								diagrammable={editor.diagrammable}
 								onFormatChange={editor.setFormat}
@@ -151,6 +154,7 @@ export default function ZineWizard({
 								onMarksChange={editor.setMarks}
 								onSafetyMarginChange={editor.setSafetyMargin}
 								onFoldGuideChange={editor.setFoldGuide}
+								onPageNumbersChange={editor.setPageNumbers}
 								onDownload={editor.download}
 								onGoTo={editor.goToStep}
 							/>

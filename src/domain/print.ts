@@ -46,6 +46,16 @@ export const DEFAULT_MARKS = true;
 export const DEFAULT_FOLD_GUIDE = true;
 
 /**
+ * Numero da pagina impresso no pe de cada painel.
+ *
+ * Fica desligado por padrao, ao contrario das marcas e da folha de instrucoes:
+ * o numero e conteudo do painel, nao acabamento da folha. Num zine de poesia o
+ * autor costuma querer o papel limpo, e quem quiser a numeracao liga na etapa
+ * de impressao.
+ */
+export const DEFAULT_PAGE_NUMBERS = false;
+
+/**
  * Margem de seguranca em milimetros, aplicada dentro de cada painel.
  *
  * O texto nunca chega a essa faixa, entao uma guilhotina ou uma dobra torta nao
@@ -81,6 +91,11 @@ export function marksFrom(value: unknown): boolean {
  */
 export function foldGuideFrom(value: unknown): boolean {
         return typeof value === "boolean" ? value : DEFAULT_FOLD_GUIDE;
+}
+
+/** Rascunho antigo, sem o campo, sai sem numeracao. */
+export function pageNumbersFrom(value: unknown): boolean {
+        return typeof value === "boolean" ? value : DEFAULT_PAGE_NUMBERS;
 }
 
 /**

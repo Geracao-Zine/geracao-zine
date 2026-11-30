@@ -21,6 +21,8 @@ import type {
 	ZineStep,
 } from "@/domain";
 import { formatIsoDate } from "@/domain";
+import type { FontId } from "@/lib/fonts";
+import { usePreviewPageStarts } from "@/hooks/usePreviewPageStarts";
 
 type Props = {
 	cover: Cover;
@@ -29,6 +31,10 @@ type Props = {
 	format: ZineFormat;
 	/** Margem de seguranca do PDF, em pontos. */
 	safetyMargin: number;
+	/** Numera os paineis do preview, como o PDF faz quando a opcao esta ligada. */
+	pageNumbers: boolean;
+	/** Fonte do titulo: o preview mede com ela para numerar igual ao PDF. */
+	font: FontId;
 	poems: PoemPage[];
 	issues: DraftIssue[];
 	diagrammable: boolean;
@@ -62,6 +68,8 @@ export default function ReviewStep({
 	doc,
 	format,
 	safetyMargin,
+	pageNumbers,
+	font,
 	poems,
 	issues,
 	diagrammable,
@@ -84,6 +92,8 @@ export default function ReviewStep({
 	onBlocksChange,
 	onShapesChange,
 }: Props): JSX.Element {
+	const starts = usePreviewPageStarts(poems, font, format, safetyMargin, images, pageNumbers);
+
 	return (
 		<div className="space-y-10">
 			<section className="grid grid-cols-1 lg:grid-cols-[minmax(0,20rem)_1fr] gap-8 items-start">
@@ -149,7 +159,7 @@ export default function ReviewStep({
 					texto que não couber segue em continuação identificada.
 				</p>
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-					{poems.map((poem) => (
+					{poems.map((poem, index) => (
 						<PoemPreview
 							key={poem.id}
 							title={poem.title}
@@ -161,6 +171,8 @@ export default function ReviewStep({
 							font={cover.titleFont}
 							format={format}
 							safetyMargin={safetyMargin}
+							pageNumbers={pageNumbers}
+							firstPage={starts[index] ?? 1}
 							image={images[poem.id] ?? null}
 							onBlocksChange={(next) => onBlocksChange(poem.id, next)}
 							onShapesChange={(next) => onShapesChange(poem.id, next)}

@@ -80,6 +80,19 @@ export const POEM_BLANK_LINE_HEIGHT = POEM_LINE_HEIGHT * POEM_BLANK_LINE_RATIO;
 // Texto que nao cabe na caixa segue em pagina de continuacao identificada.
 export const POEM_CONTINUATION_LABEL = "continuação";
 
+// Numero da pagina no pe do painel. A faixa e reservada no layout, entao o
+// texto do poema nunca desce ate ela; o numero entra depois, na imposicao, que
+// e quem sabe o indice real da pagina. O corpo e o da data para o rodape nao
+// competir com o titulo, e o cinza acompanha o da data.
+export const POEM_PAGE_NUMBER_SIZE = POEM_DATE_SIZE;
+export const POEM_PAGE_NUMBER_COLOR = POEM_DATE_COLOR;
+// Respiro entre a ultima linha do texto e o numero. Sem ele o rodape encosta
+// no ultimo verso, que e o pior lugar possivel para uma colisao.
+export const POEM_PAGE_NUMBER_GAP = 10;
+export const POEM_PAGE_NUMBER_LINE_HEIGHT = POEM_DATE_LINE_HEIGHT;
+// Altura da faixa do rodape: o corpo mais o respiro acima dele.
+export const POEM_PAGE_NUMBER_BAND = POEM_PAGE_NUMBER_LINE_HEIGHT + POEM_PAGE_NUMBER_GAP;
+
 // Marcas de corte e dobra: curtos, finos e cinza para nao competir com o texto.
 // A dobra sai tracejada; o corte, continuo. O comprimento cabe na menor margem
 // do catalogo (22 pt) sem invadir o painel.

@@ -126,6 +126,7 @@ export type { PrintMode, PrintModeOption } from "./print.ts";
 export {
 	DEFAULT_FOLD_GUIDE,
 	DEFAULT_MARKS,
+	DEFAULT_PAGE_NUMBERS,
 	DEFAULT_PRINT_MODE,
 	DEFAULT_SAFETY_MARGIN_MM,
 	PRINT_MODES,
@@ -133,6 +134,7 @@ export {
 	foldGuideFrom,
 	isPrintMode,
 	marksFrom,
+	pageNumbersFrom,
 	printModeFrom,
 	printModeOption,
 	safetyMarginFrom,

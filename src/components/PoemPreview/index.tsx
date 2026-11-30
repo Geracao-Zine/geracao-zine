@@ -11,6 +11,7 @@ import {
 	gray,
 	layoutPreview,
 	loadPanelFonts,
+	withPageNumber,
 	panelDrawables,
 	previewPanelFor,
 } from "@/lib/preview";
@@ -39,6 +40,10 @@ type Props = {
 	onShapesChange?: (shapes: ShapeBlock[]) => void;
 	/** Habilita o canvas de selecao, arraste e redimensionamento. */
 	editable?: boolean;
+	/** Numera os paineis, como o PDF faz quando a opcao esta ligada. */
+	pageNumbers?: boolean;
+	/** Numero da primeira pagina desta poesia na ordem de leitura do zine. */
+	firstPage?: number;
 };
 
 // As fontes vivem em globals.css apontando para os mesmos TTF que o PDF embute.
@@ -72,6 +77,8 @@ export default function PoemPreview({
 	onBlocksChange,
 	onShapesChange,
 	editable = false,
+	pageNumbers = false,
+	firstPage = 1,
 }: Props): JSX.Element {
 	// A fonte carregada vem junto com o id: quando o autor troca de fonte, o
 	// id deixa de bater e o preview volta ao estado de carregamento sem
@@ -120,10 +127,28 @@ export default function PoemPreview({
 					safetyMargin,
 					image,
 					blocks,
-					shapes
+					shapes,
+					pageNumbers
+				).map((page, index) =>
+					pageNumbers
+						? withPageNumber(page, firstPage + index, fonts.date)
+						: page
 				)
 				: [],
-		[fonts, painel, safetyMargin, title, subtitle, date, body, image, blocks, shapes]
+		[
+			fonts,
+			painel,
+			safetyMargin,
+			title,
+			subtitle,
+			date,
+			body,
+			image,
+			blocks,
+			shapes,
+			pageNumbers,
+			firstPage,
+		]
 	);
 	const shown = editState?.source === pages ? editState.pages : pages;
 
@@ -219,7 +244,7 @@ export default function PoemPreview({
 						<svg
 							viewBox={`0 0 ${painel.width} ${painel.height}`}
 							role="img"
-							aria-label={`Pré-visualização da página ${index + 1}`}
+							aria-label={`Pré-visualização da página ${firstPage + index}`}
 							className="w-full rounded-lg border border-zinc-400 dark:border-zinc-600 bg-white"
 						>
 	                                                {panelDrawables(page).map((item, itemIndex) => {
@@ -308,7 +333,9 @@ export default function PoemPreview({
 	                                        </svg>
 					)}
 					<figcaption className="text-center text-xs text-[var(--muted)]">
-						{index === 0 ? "Página 1" : `Continuação ${index}`}
+						{index === 0
+							? `Página ${firstPage}`
+							: `Continuação ${index} · página ${firstPage + index}`}
 					</figcaption>
 				</figure>
 			))}

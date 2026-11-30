@@ -17,6 +17,8 @@ type Props = {
 	safetyMargin: number;
 	/** Pagina final com o passo a passo de dobra e montagem. */
 	foldGuide: boolean;
+	/** Numero da pagina no pe de cada painel do PDF. */
+	pageNumbers: boolean;
 	issues: DraftIssue[];
 	diagrammable: boolean;
 	onFormatChange: (format: ZineFormat) => void;
@@ -24,6 +26,7 @@ type Props = {
 	onMarksChange: (marks: boolean) => void;
 	onSafetyMarginChange: (mm: number) => void;
 	onFoldGuideChange: (foldGuide: boolean) => void;
+	onPageNumbersChange: (pageNumbers: boolean) => void;
 	onDownload: () => Promise<void>;
 	onGoTo: (step: ZineStep) => void;
 };
@@ -35,6 +38,7 @@ export default function PrintStep({
 	marks,
 	safetyMargin,
 	foldGuide,
+	pageNumbers,
 	issues,
 	diagrammable,
 	onFormatChange,
@@ -42,6 +46,7 @@ export default function PrintStep({
 	onMarksChange,
 	onSafetyMarginChange,
 	onFoldGuideChange,
+	onPageNumbersChange,
 	onDownload,
 	onGoTo,
 }: Props): JSX.Element {
@@ -145,6 +150,24 @@ export default function PrintStep({
 							</option>
 						))}
 					</select>
+				</label>
+
+				<label className="flex items-start gap-3 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-4 cursor-pointer">
+					<input
+						type="checkbox"
+						checked={pageNumbers}
+						onChange={(event) => onPageNumbersChange(event.target.checked)}
+						className="mt-1 h-4 w-4 accent-[var(--purple-dark)] cursor-pointer"
+					/>
+					<span>
+						<span className="block text-sm font-semibold">
+							Numerar as páginas
+						</span>
+						<span className="block text-xs text-[var(--muted)] leading-relaxed">
+							Imprime o número no pé de cada painel, na ordem de leitura. A capa
+							fica sem número.
+						</span>
+					</span>
 				</label>
 			</section>
 

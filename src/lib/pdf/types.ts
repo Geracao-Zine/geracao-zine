@@ -34,6 +34,8 @@ export type ZinePdfInput = {
         safetyMarginMm?: number;
         /** Pagina final com o passo a passo de dobra e montagem. */
         foldGuide?: boolean;
+        /** Numero da pagina no pe de cada painel; a capa nunca e numerada. */
+        pageNumbers?: boolean;
         poems: PdfPoemWithImage[];
         /**
          * Bytes das imagens por `assetId`. Sem a chave, a imagem e ignorada em
