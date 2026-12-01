@@ -203,3 +203,45 @@ trazer o `overrides` do `master` junto.
 Validado que o override nao quebra o CLI: `prisma validate`, `prisma generate`
 e `prisma migrate deploy` carregam `prisma7.config.ts`, que e quem usa o
 `@prisma/config`. O `npm ci` do Dockerfile respeita o campo `overrides`.
+
+## Renderizacao de pagina na tela
+
+`src/components/PaginaDesenhada` e o **unico** componente que desenha uma pagina
+em SVG. Ele consome `panelDrawables(layout)`, os mesmos comandos que o PDF usa,
+entao tela e papel nao divergem. `PoemPreview` (revisao) e `CarrosselDoZine`
+(leitura) delegam para ele; nao reintroduza um `<svg>` nesses dois, porque o
+teste `tests/preview-parity.test.mjs` reprova — dois desenhos viram duas coisas
+para manter em sincronia.
+
+O PDF **nao pinta fundo nenhum**: o papel e branco em todas as paginas,
+inclusive na capa. Qualquer cor de fundo na tela que o PDF nao reproduza e
+mentira sobre a impressao. A cor de fundo por pagina esta anotada como
+pendencia no ROADMAP (6.4.8 e 9.14), com branco como padrao.
+
+## Hooks que medem com fontes reais
+
+`usePaginasDoZine` mede o zine inteiro (capa + poesias) uma vez e devolve as
+paginas na ordem de leitura. Dois cuidados que custaram um bug:
+
+- Dependa do **conteudo** das entradas (`JSON.stringify` numa chave), nunca da
+  identidade: quem chama recria `poemPages(doc)` a cada render. Reagir a
+  identidade remede o zine inteiro a cada tecla e, no carrossel, travava a
+  troca de pagina. O `eslint` proibe ler `useRef` no render
+  (`react-hooks/refs`), entao use `useMemo` chaveado pela chave de conteudo.
+- A medicao e assincrona (carrega as fontes), entao o primeiro render devolve
+  lista vazia. Trate isso como "carregando", nao como "zine vazio" — sao estados
+  diferentes e o usuario percebe a diferenca.
+
+## Verificacao visual sem o navegador integrado
+
+O navegador do agente fica instavel nesta app (timeouts em `get_state`/click).
+Para conferir layout de verdade, use Playwright direto (`pip install playwright`
++ `python3 -m playwright install chromium`), com `page.evaluate` para ler
+`getBoundingClientRect`, `getComputedStyle`, `aria-hidden`/`inert` e o texto dos
+SVGs. Para provar ausencia de cor, conte pixels do screenshot por faixa de
+matiz — e mais confiavel que olhar. Crie uma rota temporaria de fixture em
+`src/app/<nome>/page.tsx` e **apague antes do commit**.
+
+O dev server nem sempre esta na porta que se espera: `npm run dev` reclama
+"Another next dev server is already running" e reaproveita a que existir
+(aqui, 3000). Confira a porta no log antes de testar.
