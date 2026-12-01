@@ -3,7 +3,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import BarraInferior from "@/components/BarraInferior";
-import { ProvedorDeSecoes } from "@/components/BarraInferior/secoes";
 import { ProvedorDeSessao } from "@/components/ProvedorDeSessao";
 
 const geistSans = Geist({
@@ -33,7 +32,6 @@ export default function RootLayout({
 			>
 				<main className="w-full flex flex-col">
 					<ProvedorDeSessao>
-						<ProvedorDeSecoes>
 							<Navbar />
 							<BarraInferior />
 							{/* pb extra no celular: a barra inferior e fixa e cobriria o fim da
@@ -41,7 +39,6 @@ export default function RootLayout({
 							<div className="pt-[var(--navbar-height)] pb-[var(--barra-inferior)]">
 								{children}
 							</div>
-						</ProvedorDeSecoes>
 					</ProvedorDeSessao>
 				</main>
 			</body>

@@ -76,7 +76,7 @@ export default function PerfilPage(): JSX.Element {
 				<div className="mx-auto max-w-xl text-center">
 					<p role="alert" className="mb-6 text-[var(--foreground)]">{estado.motivo}</p>
 					<div className="flex justify-center">
-						<BotaoVoltar destino="/Library" rotulo="Voltar para a biblioteca" />
+						<BotaoVoltar destino="/#biblioteca" rotulo="Voltar para a biblioteca" />
 					</div>
 				</div>
 			</main>
@@ -130,7 +130,7 @@ export default function PerfilPage(): JSX.Element {
 		<main className="min-h-[var(--altura-conteudo)] bg-[var(--background)] px-6 py-16 text-[var(--foreground)]">
 			<div className="mx-auto max-w-4xl">
 				<div className="mb-10 flex flex-wrap items-center gap-4">
-					<BotaoVoltar destino="/Library" rotulo="Voltar para a biblioteca" />
+					<BotaoVoltar destino="/#biblioteca" rotulo="Voltar para a biblioteca" />
 
 					{perfil.avatarUrl ? (
 						// Avatar de terceiro vem por URL: `next/image` exigiria liberar cada

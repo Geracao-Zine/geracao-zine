@@ -52,9 +52,9 @@ type Props = { children: ReactNode };
 /**
  * Fonte unica da sessao.
  *
- * Antes cada `useSession` era uma ilha: `AtalhosDaConta` e `BotaoEntrar` faziam
+ * Antes cada `useSession` era uma ilha: a navbar e o `BotaoEntrar` faziam
  * duas requisicoes a `/api/auth/me` e guardavam dois estados. Quando uma falhava,
- * a navbar dizia "Sair" enquanto o menu mostrava so "Biblioteca". Com um provedor
+ * a navbar dizia "Sair" enquanto outra area ainda mostrava "Entrar". Com um provedor
  * no layout existe um fetch e um estado so.
  */
 export function ProvedorDeSessao({ children }: Props): JSX.Element {

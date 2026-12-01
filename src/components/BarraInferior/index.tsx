@@ -9,19 +9,17 @@ import { HiOutlineHome } from "react-icons/hi2";
 import logo from "@/assets/GeraçãoZine.png";
 import BotaoEntrar from "@/components/BotaoEntrar";
 import NavLinks from "@/components/NavLinks";
-import { useSecoesAtivas } from "@/components/BarraInferior/secoes";
 
 /**
  * Barra de navegacao do celular.
  *
- * E a unica barra do celular: home, as secoes da pagina atual e o menu moram
- * todas aqui, no alcance do polegar. O logo sai daqui porque a home passa a ser
+ * E a unica barra do celular: home, o menu principal e o hamburguer moram
+ * todos aqui, no alcance do polegar. O logo sai daqui porque a home passa a ser
  * o icone de casa. A partir de `md` a barra desaparece e a Navbar assume, com o
  * logo no lugar.
  */
 export default function BarraInferior(): JSX.Element {
 	const caminho = usePathname();
-	const secoes = useSecoesAtivas();
 	const [aberto, setAberto] = useState(false);
 	const inicio = caminho === "/";
 
@@ -65,7 +63,7 @@ export default function BarraInferior(): JSX.Element {
 				</Link>
 
 				<div className="flex min-w-0 flex-1 items-center justify-center">
-					{secoes ?? <NavLinks variante="barra" />}
+					<NavLinks variante="barra" />
 				</div>
 
 				<button

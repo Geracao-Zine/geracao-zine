@@ -115,7 +115,7 @@ export default function LerZinePage(): JSX.Element {
                                                 {estado.motivo}
                                         </p>
                                         <div className="flex justify-center">
-                                                <BotaoVoltar destino="/Library" rotulo="Voltar para a biblioteca" />
+                                                <BotaoVoltar destino="/#biblioteca" rotulo="Voltar para a biblioteca" />
                                         </div>
                                 </div>
                         </main>
@@ -130,7 +130,7 @@ export default function LerZinePage(): JSX.Element {
                         <div className="mx-auto max-w-4xl">
                                 <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
                                         <div className="flex items-center gap-3">
-                                                <BotaoVoltar destino="/Library" rotulo="Voltar para a biblioteca" />
+                                                <BotaoVoltar destino="/#biblioteca" rotulo="Voltar para a biblioteca" />
                                                 <div>
                                                         <h1 className="text-3xl font-bold">{zine.title}</h1>
                                                         <p className="text-sm text-[var(--muted)]">

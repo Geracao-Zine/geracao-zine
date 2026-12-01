@@ -9,9 +9,8 @@ import NavLinks from "@/components/NavLinks";
 /**
  * Barra do topo, so a partir de `md`.
  *
- * No celular ela nao aparece: home e menu vivem na BarraInferior, junto das
- * secoes da pagina. Duplicar as duas barras faria a tela perder altura util em
- * troca de nada.
+ * No celular ela nao aparece: home e menu vivem na BarraInferior. Duplicar as
+ * duas barras faria a tela perder altura util em troca de nada.
  */
 const Navbar: React.FC = () => {
 	const navRef = useRef<HTMLDivElement>(null);

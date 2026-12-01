@@ -115,7 +115,7 @@ test("a seta volta pelo historico e tem destino para link direto", () => {
 
 test("a tela de leitura troca o Voltar de texto pela seta no topo", () => {
 	assert.match(detalhe, /import BotaoVoltar from "@\/components\/BotaoVoltar"/);
-	assert.match(detalhe, /<BotaoVoltar destino="\/Library" rotulo="Voltar para a biblioteca" \/>/);
+	assert.match(detalhe, /<BotaoVoltar destino="\/#biblioteca" rotulo="Voltar para a biblioteca" \/>/);
 	// O cabecalho precisa abrir com a seta, antes do titulo.
 	const cabecalho = detalhe.indexOf('className="mb-8 flex flex-wrap items-center justify-between gap-3"');
 	const seta = detalhe.indexOf("<BotaoVoltar", cabecalho);

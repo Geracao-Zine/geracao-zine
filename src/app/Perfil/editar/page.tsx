@@ -107,7 +107,7 @@ export default function EditarPerfilPage(): JSX.Element {
 						{estado.motivo}
 					</p>
 					<div className="flex justify-center">
-						<BotaoVoltar destino="/Library" rotulo="Voltar para a biblioteca" />
+						<BotaoVoltar destino="/#biblioteca" rotulo="Voltar para a biblioteca" />
 					</div>
 				</div>
 			</main>

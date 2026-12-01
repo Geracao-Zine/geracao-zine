@@ -150,12 +150,12 @@ evitam corrida entre eles:
   caso, faz um POST em vez de devolver erro. Outros erros nao viram zine novo.
 - O seletor de visibilidade mostra estado ("Privado"/"Publico"), nao acao.
   "Divulgar" como valor selecionado de um zine ja publico confundia.
-- A barra de secoes da biblioteca (`src/components/LibraryNav`) e um bottom nav
-  no celular: `fixed inset-x-0 bottom-0` ate `md`, onde vira peca estatica acima
-  da lista. **A pagina precisa reservar espaco no rodape** (`pb-32 md:pb-20` em
-  `Library/page.tsx`); sem isso a barra fixa cobre o ultimo card. O titulo fica
-  embaixo do icone (`flex-col`), no padrao de aplicativo movel, e `pb-[env(safe-area-inset-bottom)]`
-  evita que a barra encoste na area de gestos do iPhone.
+- A biblioteca vive na home (`src/components/BibliotecaDaHome`). O
+  `LibraryNav` e uma faixa de abas inline acima da lista, nas duas larguras; a
+  barra inferior do layout **nao muda de tela para tela** e mostra sempre Home,
+  Criar, Apoie e Menu. `/Library` redireciona para `/#biblioteca`, e
+  `/Library/[id]` continua sendo a leitura de um zine. O titulo da aba fica
+  embaixo do icone (`flex-col`) no celular e ao lado no desktop.
 - **`--purple-dark` nao serve como cor de texto no tema escuro.** Sobre
   `#0D0D0D` ele da 2.0:1 de contraste — ilegivel. O token `--purple-light`
   (`#C084FC`, 7.4:1) existe para isso: use `dark:text-[var(--purple-light)]` em
@@ -171,16 +171,14 @@ evitam corrida entre eles:
 
 ## Navegacao do celular
 
-O celular tem uma unica barra fixa, a esquerda do rodape (`BarraInferior`), com
-home, as secoes da pagina e o hamburguer. A `Navbar` do topo existe so a partir
-de `md` (`hidden md:block`) e mantem o logo; no celular o logo sai e a home vira
-o icone de casa.
+O celular tem uma unica barra fixa no rodape (`BarraInferior`), com home, Criar,
+Apoie e hamburguer. A `Navbar` do topo existe so a partir de `md`
+(`hidden md:block`) e mantem o logo; no celular o logo sai e a home vira o
+icone de casa.
 
-Quem precisa desenhar controles na barra usa `useSecoesDaBarra(elemento)`, de
-`src/components/BarraInferior/secoes.tsx`. O provedor fica no `layout.tsx`
-envolvendo a barra e as paginas: se ele morasse dentro da barra, as paginas
-seriam irmas dela e nao alcancariam o contexto. O elemento passado precisa ter
-identidade estavel (`useMemo`), senao cada render reescreve o estado da barra.
+O menu e o mesmo em todas as telas. Nenhuma pagina desenha controles proprios na
+barra: as abas da biblioteca (`LibraryNav`) ficam inline acima da lista, dentro
+da home, e nao alteram a barra inferior.
 
 Alturas ficam em tokens de `globals.css`:
 

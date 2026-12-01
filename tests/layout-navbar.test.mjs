@@ -87,7 +87,6 @@ test("a navbar remede a altura quando ela muda depois do mount", () => {
 test("as paginas de conteudo descontam as barras do min-h", () => {
 	const paginas = [
 		"src/app/page.tsx",
-		"src/app/Library/page.tsx",
 		"src/app/Support/page.tsx",
 		"src/components/ZineWizard/index.tsx",
 	];

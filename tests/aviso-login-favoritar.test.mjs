@@ -13,7 +13,7 @@ function ler(rel) {
 const { alternarFavorito } = await import("../src/lib/zines/client.ts");
 
 const modal = ler("src/components/AvisoLogin/index.tsx");
-const biblioteca = ler("src/app/Library/page.tsx");
+const biblioteca = ler("src/components/BibliotecaDaHome/index.tsx");
 const detalhe = ler("src/app/Library/[id]/page.tsx");
 
 function resposta(corpo, status = 200) {

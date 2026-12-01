@@ -76,7 +76,7 @@ test("as opcoes de dobra saem do catalogo unico de formatos", () => {
 });
 
 test("a pagina aplica os filtros apenas na aba da biblioteca", () => {
-	const pagina = ler("src/app/Library/page.tsx");
+	const pagina = ler("src/components/BibliotecaDaHome/index.tsx");
 
 	assert.match(pagina, /import FiltrosDaBiblioteca from "@\/components\/FiltrosDaBiblioteca"/);
 	assert.match(pagina, /filtrarZines\(zines, termo, dobra\)/);

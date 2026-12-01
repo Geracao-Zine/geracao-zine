@@ -10,7 +10,7 @@ function ler(rel) {
         return readFileSync(join(raiz, rel), "utf8");
 }
 
-const pagina = ler("src/app/Library/page.tsx");
+const pagina = ler("src/components/BibliotecaDaHome/index.tsx");
 const card = ler("src/components/ZineCard/index.tsx");
 const client = ler("src/lib/zines/client.ts");
 

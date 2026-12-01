@@ -21,13 +21,14 @@ Levantamento refeito em 01/12/2026, sobre a `master` em `361e991`, depois das fa
 
 - Build, tipagem e lint verdes (`npm run build`, `npm run typecheck`, `npm run lint`).
 - 858 testes automatizados no CI com Postgres, todos passando. Sem `DATABASE_URL`, os blocos de banco são pulados e a suíte roda com total menor.
-- Rotas: `/`, `/Create`, `/Editor`, `/Library`, `/Library/[id]`, `/Perfil/[id]`, `/Perfil/editar`, `/Support`, `/termos` e `/privacidade`.
+- Rotas: `/`, `/Create`, `/Editor`, `/Library` (redireciona para `/#biblioteca`), `/Library/[id]`, `/Perfil/[id]`, `/Perfil/editar`, `/Support`, `/termos` e `/privacidade`.
 - Cadastro em quatro etapas com rascunho local (debounce de 250 ms) e retomada de onde parou.
 - Doze dobras com imposição implementada (T1–T12), em frente única e frente e verso.
 - Motor único de medição alimentando preview e PDF, com ajuste de fonte por bisseção.
 - Imagem no modelo de página, no PDF e como capa, inclusive imagem local escolhida no editor (sem upload persistente).
 - Login com Google, sessão em JWT e tabela `users` no Postgres via Prisma.
-- Zines salvos na conta, lista "Meus zines", visibilidade privada/pública, biblioteca pública com busca e filtro por dobra, favoritos e leitura de zine público.
+- Zines salvos na conta, lista "Meus zines", visibilidade privada/pública, biblioteca pública na home com busca e filtro por dobra, favoritos e leitura de zine público.
+- Menu enxuto e igual em todas as telas: Criar e Apoie, sem o item Biblioteca; no celular, Home, Criar, Apoie e Menu.
 - Perfil público do autor com `@handle`, bio, edição pelo dono, perfil desligável, seguir/deixar de seguir e lista de conexões.
 - Editor livre com texto, título, formas, seleção, arraste, redimensionamento, ordem de empilhamento, trava, página em branco e cor de fundo por zine/página.
 - Termos, Política de Privacidade e aceite legal obrigatório; página de apoio com Pix, Apoia.se e transparência de custos.
@@ -238,7 +239,7 @@ O rascunho local continua existindo, mas quem entra com Google passa a ter o zin
 | 8.3 Salvar na conta — feito | [#56](https://github.com/Geracao-Zine/geracao-zine/issues/56) | M | 8.2 | Botão explícito "Salvar na conta" e salvamento automático para quem está logado. Anônimo continua em `localStorage`. |
 | 8.4 Migrar o rascunho local no primeiro login — pronta por dependência | [#59](https://github.com/Geracao-Zine/geracao-zine/issues/59) | P | 8.3 | Ao entrar, oferecer levar o rascunho de `localStorage` para a conta. Sem isso o autor perde o que escreveu antes de criar conta. |
 | 8.5 Meus zines — feito | feito | M | 8.2 | Lista com título, data, dobra e miniatura; abrir e excluir com confirmação. Duplicar fica adiado para revisão póstuma. |
-| 8.6 Biblioteca pública — feito | [#60](https://github.com/Geracao-Zine/geracao-zine/issues/60) | M | 8.1 | `/Library` lista os zines `public` de outros autores, com busca por título/autor, filtro por dobra, miniatura e estado vazio. |
+| 8.6 Biblioteca pública — feito | [#60](https://github.com/Geracao-Zine/geracao-zine/issues/60) | M | 8.1 | A home lista os zines `public` de outros autores, com busca por título/autor, filtro por dobra, miniatura e estado vazio. `/Library` redireciona para `/#biblioteca`. |
 | 8.7 Alternar público e privado — feito | [#58](https://github.com/Geracao-Zine/geracao-zine/issues/58) | P | 8.3 | Interruptor no editor e na lista. Privado é o padrão; publicar é ação explícita. |
 | 8.8 Reaproveitar o zine de outra pessoa — pronta por dependência | [#61](https://github.com/Geracao-Zine/geracao-zine/issues/61) | P | 8.5, 8.6 | "Usar como base": copia o conteúdo para um zine novo do usuário, com atribuição ao autor original. Nunca edita o original. |
 | 8.9 Cota, moderação e remoção — aberta (decisão pendente) | [#63](https://github.com/Geracao-Zine/geracao-zine/issues/63) | M | 8.6 | Limite de zines e de armazenamento por conta, denúncia de conteúdo público e remoção pelo dono do espaço. |
@@ -346,7 +347,7 @@ Situação atual: 10.1, 10.3, 10.5 e 10.6 estão entregues. As próximas indepen
 - [x] Testes automatizados do motor de diagramação (quebra de linha, ajuste de fonte, imposição por dobra). Feito: 858 testes no CI com Postgres, incluindo `templates`, `folds`, `print-marks`, `print-mode`, `panel-layout`, `font-fit` e `preview-parity`.
 - [x] CI no GitHub Actions: lint, typecheck e testes em cada PR, com Postgres de serviço; na `master` também publica a imagem no GHCR e dispara o Coolify. Feito em `.github/workflows/deploy.yml`.
 - [x] `AGENTS.md` com as convenções do projeto para contribuições assistidas. Feito: o arquivo reúne arquitetura, comandos, regras de teste com Postgres, convenções de produto e o registro da chave Pix pública.
-- [x] Biblioteca com zines reais publicados. Feito em #60: lista zines públicos de outros autores, com busca e filtro por dobra.
+- [x] Biblioteca com zines reais publicados. Feito em #60: a home lista zines públicos de outros autores, com busca e filtro por dobra.
 - [x] Página de apoio com meios de contribuição. Feito: Pix e Apoia.se, com transparência de custos.
 - [ ] Internacionalização, se houver demanda.
 - [ ] Acessibilidade auditada com leitor de tela. O texto alternativo das imagens (7.9, issue #54) é pré-requisito.

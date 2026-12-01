@@ -1,14 +1,10 @@
 import Image from "next/image";
-import Link from "next/link";
 import logo from "@/assets/GeraçãoZine.png";
-import AtalhosDaConta from "@/components/AtalhosDaConta";
+import BibliotecaDaHome from "@/components/BibliotecaDaHome";
 
 export default function HomePage() {
 	return (
 		<main className="min-h-[var(--altura-conteudo)] bg-[var(--background)] text-[var(--foreground)]">
-
-			{/* ATALHOS DA CONTA: so para quem esta logado. */}
-			<AtalhosDaConta />
 
 			{/* HERO */}
 			<section className="min-h-[var(--altura-conteudo)] max-w-6xl mx-auto text-center">
@@ -47,15 +43,18 @@ export default function HomePage() {
 						Criar meu Zine
 					</a>
 
-					<Link
-						href="/Library"
+					<a
+						href="#biblioteca"
 						className="px-8 py-3 rounded-full border border-zinc-300 hover:bg-[var(--surface)] transition"
 					>
 						Explorar Biblioteca
-					</Link>
+					</a>
 				</div>
 
 			</section>
+
+			{/* BIBLIOTECA: a lista publica e as abas da conta vivem na home. */}
+			<BibliotecaDaHome />
 
 			{/* CONCEITO */}
 			<section className="bg-[var(--surface)] py-24">
