@@ -357,10 +357,41 @@ O primeiro passo já está no código: `/Perfil/[id]` mostra avatar, nome e os z
 - [ ] CI no GitHub Actions: lint, typecheck, build e testes em cada PR. É o item que mais barato fica agora: a suíte já roda sem banco, com 2 testes pulando quando falta `DATABASE_URL`.
 - [ ] `AGENTS.md` com as convenções do projeto para contribuições assistidas. Parcial: o arquivo existe, mas só com o bloco que o `next dev` gera. As convenções de produto estão no README e ainda não foram levadas para lá.
 - [ ] Biblioteca com zines reais publicados (hoje é placeholder). Depende da Fase 8.
-- [ ] Página de apoio com meios de contribuição (hoje é placeholder).
+- [ ] Página de apoio com meios de contribuição (em implementação; ver “Apoio financeiro” abaixo).
 - [ ] Internacionalização, se houver demanda.
 - [ ] Acessibilidade auditada com leitor de tela. A Fase 9 acrescenta o texto alternativo das imagens (7.9), que é pré-requisito.
 - [ ] Debounce na gravação do rascunho (era 4.5): hoje `localStorage` é escrito a cada tecla. Vira requisito de 8.3, quando a gravação passar a ir para o servidor.
+
+### Apoio financeiro
+
+O apoio precisa ser fácil de encontrar, barato de operar e transparente sobre
+taxas. A ordem abaixo é intencional: primeiro o canal imediato, depois o
+recorrente, depois a campanha e, por último, o complemento internacional.
+
+- [ ] **URGENTE: Pix na página `/Support`.** Publicar a chave Pix no CPF do
+      mantenedor, com nome do titular, Banco do Brasil, botão de copiar e aviso
+      de que é apoio voluntário. O Pix não cobra taxa da plataforma; eventual
+      tarifa do banco fica na conta receptora. Depende do CPF confirmado.
+- [ ] **URGENTE: Apoia.se.** Criar o perfil, publicar o link de apoio recorrente
+      na `/Support` e explicar que a plataforma desconta a taxa dela e a do meio
+      de pagamento antes do repasse. Depende da URL final do perfil.
+- [ ] **URGENTE: comparar Apoia.se e Benfeitoria.** Se a taxa do Apoia.se pesar,
+      comparar taxa, repasse, prazo, público e esforço de operação antes de
+      fechar o canal recorrente. O Apoia.se é o primeiro teste por ser mais
+      conhecido entre criadores independentes; a Benfeitoria entra como
+      alternativa de perfil cultural e social.
+- [ ] **PRÓXIMO: campanha com meta e prazo (Catarse ou Benfeitoria).** Escolher
+      um marco concreto, como “editor livre estilo Canva” ou “imagem na página”,
+      e definir meta, prazo, orçamento e recompensas. Campanha com meta converte
+      melhor do que pedido genérico, mas só começa depois de Pix e Apoia.se no
+      ar.
+- [ ] **COMPLEMENTO: GitHub Sponsors ou Open Collective.** Avaliar para
+      desenvolvedores do exterior que chegam pelo repositório. Exige perfil
+      fiscal, critérios de repasse e alguém para responder às doações.
+- [ ] **Transparência de custos na `/Support`.** Dizer o que o apoio cobre
+      (hospedagem, banco de dados, domínio, manutenção e novas funcionalidades),
+      quanto cada canal desconta e o que o projeto não financia. Revisar quando
+      os valores mudarem.
 
 ### Pendências jurídicas para o MVP
 
