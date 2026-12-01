@@ -69,6 +69,15 @@ institucionais ou imagens de compartilhamento.
   avatar social, imagem Open Graph ou arquivo vetorial, registre a decisao e o
   caminho em `MARCA.md`.
 
+## Apoio financeiro
+
+A página `/Support` lê os dados públicos de `src/lib/apoio.ts`. A chave Pix no
+CPF é pública por decisão do mantenedor; não a esconda em variável de ambiente.
+O Apoia.se ainda está em criação: enquanto `apoiaSe.emCriacao` for `true`, a
+página mostra o aviso e mantém o link combinado. Ao trocar a URL real, atualize
+a constante e o aviso juntos. Taxas de plataforma mudam; confira na fonte antes
+de alterar o texto de transparência.
+
 ## Login com Google
 
 O fluxo tem dois pontos de espera, e cada um tem prazo proprio:

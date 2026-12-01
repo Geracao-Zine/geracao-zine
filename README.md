@@ -47,7 +47,7 @@ O projeto está em desenvolvimento ativo. O roadmap completo, com fases, tarefas
 - Salvar zines na conta, com biblioteca pública e reaproveitamento entre autores.
 - Editor de layout livre por componentes, no estilo Canva.
 
-Telas de Biblioteca (`/Library`) e Apoio (`/Support`) são placeholders.
+A Biblioteca (`/Library`) lista zines públicos de outros autores; a página de Apoio (`/Support`) recebe Pix e Apoia.se.
 
 ## Documentos legais
 
@@ -110,8 +110,8 @@ src/
 │   ├── page.tsx          # Landing page
 │   ├── Create/           # Cadastro do zine (capa e autoria)
 │   ├── Editor/           # Editor de páginas e geração do PDF
-│   ├── Library/          # Biblioteca de zines (placeholder)
-│   ├── Support/          # Página de apoio (placeholder)
+│   ├── Library/          # Biblioteca de zines públicos
+│   ├── Support/          # Apoio via Pix e Apoia.se
 │   ├── layout.tsx        # Layout raiz e metadados
 │   └── globals.css       # Tokens de cor e fontes
 ├── components/           # Componentes reutilizáveis

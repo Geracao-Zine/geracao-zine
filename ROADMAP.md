@@ -250,7 +250,7 @@ Hoje o zine vive só em `localStorage`: trocar de navegador perde tudo. A tabela
 | 8.3 Salvar na conta | [#56](https://github.com/Geracao-Zine/geracao-zine/issues/56) | M | 8.2 | Botão explícito "Salvar na conta" e salvamento automático para quem está logado. Anônimo continua em `localStorage`. |
 | 8.4 Migrar o rascunho local no primeiro login | [#59](https://github.com/Geracao-Zine/geracao-zine/issues/59) | P | 8.3 | Ao entrar, oferecer levar o rascunho de `localStorage` para a conta. Sem isso o autor perde o que escreveu antes de criar conta. |
 | 8.5 Meus zines | feito | M | 8.2 | Lista com título, data, dobra e miniatura; abrir e excluir com confirmação. Duplicar fica adiado para revisão póstuma. |
-| 8.6 Biblioteca pública | [#60](https://github.com/Geracao-Zine/geracao-zine/issues/60) | M | 8.1 | `/Library` deixa de ser placeholder: lista os zines `public`, com busca e filtro por dobra. |
+| 8.6 Biblioteca pública | [#60](https://github.com/Geracao-Zine/geracao-zine/issues/60) | M | 8.1 | `/Library` lista os zines `public` de outros autores, com busca por título/autor, filtro por dobra, miniatura e estado vazio. |
 | 8.7 Alternar público e privado | [#58](https://github.com/Geracao-Zine/geracao-zine/issues/58) | P | 8.3 | Interruptor no editor e na lista. Privado é o padrão; publicar é ação explícita. |
 | 8.8 Reaproveitar o zine de outra pessoa | [#61](https://github.com/Geracao-Zine/geracao-zine/issues/61) | P | 8.5, 8.6 | "Usar como base": copia o conteúdo para um zine novo do usuário, com atribuição ao autor original. Nunca edita o original. |
 | 8.9 Cota, moderação e remoção | [#63](https://github.com/Geracao-Zine/geracao-zine/issues/63) | M | 8.6 | Limite de zines e de armazenamento por conta, denúncia de conteúdo público e remoção pelo dono do espaço. |
@@ -356,8 +356,8 @@ O primeiro passo já está no código: `/Perfil/[id]` mostra avatar, nome e os z
 - [x] Testes automatizados do motor de diagramação (quebra de linha, ajuste de fonte, imposição por dobra). Feito: 340 testes em `node:test`, incluindo `templates`, `folds`, `print-marks`, `print-mode`, `panel-layout`, `font-fit` e `preview-parity`.
 - [ ] CI no GitHub Actions: lint, typecheck, build e testes em cada PR. É o item que mais barato fica agora: a suíte já roda sem banco, com 2 testes pulando quando falta `DATABASE_URL`.
 - [ ] `AGENTS.md` com as convenções do projeto para contribuições assistidas. Parcial: o arquivo existe, mas só com o bloco que o `next dev` gera. As convenções de produto estão no README e ainda não foram levadas para lá.
-- [ ] Biblioteca com zines reais publicados (hoje é placeholder). Depende da Fase 8.
-- [ ] Página de apoio com meios de contribuição (em implementação; ver “Apoio financeiro” abaixo).
+- [x] Biblioteca com zines reais publicados. Feito em #60: lista zines públicos de outros autores, com busca e filtro por dobra.
+- [x] Página de apoio com meios de contribuição. Feito: Pix e Apoia.se, com transparência de custos.
 - [ ] Internacionalização, se houver demanda.
 - [ ] Acessibilidade auditada com leitor de tela. A Fase 9 acrescenta o texto alternativo das imagens (7.9), que é pré-requisito.
 - [ ] Debounce na gravação do rascunho (era 4.5): hoje `localStorage` é escrito a cada tecla. Vira requisito de 8.3, quando a gravação passar a ir para o servidor.
@@ -368,13 +368,14 @@ O apoio precisa ser fácil de encontrar, barato de operar e transparente sobre
 taxas. A ordem abaixo é intencional: primeiro o canal imediato, depois o
 recorrente, depois a campanha e, por último, o complemento internacional.
 
-- [ ] **URGENTE: Pix na página `/Support`.** Publicar a chave Pix no CPF do
-      mantenedor, com nome do titular, Banco do Brasil, botão de copiar e aviso
-      de que é apoio voluntário. O Pix não cobra taxa da plataforma; eventual
-      tarifa do banco fica na conta receptora. Depende do CPF confirmado.
-- [ ] **URGENTE: Apoia.se.** Criar o perfil, publicar o link de apoio recorrente
-      na `/Support` e explicar que a plataforma desconta a taxa dela e a do meio
-      de pagamento antes do repasse. Depende da URL final do perfil.
+- [x] **URGENTE: Pix na página `/Support`.** Feito: chave no CPF do
+      mantenedor, nome do titular, Banco do Brasil, botão de copiar e aviso de
+      que é apoio voluntário. O Pix não cobra taxa da plataforma; eventual
+      tarifa do banco fica na conta receptora.
+- [ ] **URGENTE: Apoia.se.** A `/Support` já aponta para
+      `https://apoia.se/geracaozine`, com aviso de perfil em criação. Falta criar
+      o perfil real, confirmar a URL e trocar `emCriacao` para `false` em
+      `src/lib/apoio.ts`.
 - [ ] **URGENTE: comparar Apoia.se e Benfeitoria.** Se a taxa do Apoia.se pesar,
       comparar taxa, repasse, prazo, público e esforço de operação antes de
       fechar o canal recorrente. O Apoia.se é o primeiro teste por ser mais
@@ -388,10 +389,10 @@ recorrente, depois a campanha e, por último, o complemento internacional.
 - [ ] **COMPLEMENTO: GitHub Sponsors ou Open Collective.** Avaliar para
       desenvolvedores do exterior que chegam pelo repositório. Exige perfil
       fiscal, critérios de repasse e alguém para responder às doações.
-- [ ] **Transparência de custos na `/Support`.** Dizer o que o apoio cobre
+- [x] **Transparência de custos na `/Support`.** Feito: o que o apoio cobre
       (hospedagem, banco de dados, domínio, manutenção e novas funcionalidades),
-      quanto cada canal desconta e o que o projeto não financia. Revisar quando
-      os valores mudarem.
+      taxas de Pix, Apoia.se e campanhas, e o compromisso de publicar o resumo
+      mensal quando os custos fecharem.
 
 ### Pendências jurídicas para o MVP
 
@@ -445,10 +446,10 @@ Para pedir uma segunda tentativa em uma issue já processada, remova e reaplique
 | 5 — Padronização | #19, #20, #21 | fase concluída: #19, #20 e #21 entregues |
 | 6 — Fluxo e diagramação | #22 a #29 | fase concluída: #22 a #29 entregues |
 | 7 — Imagem | #46 a #54 | #46, #47 e #48 entregues; #49 a #54 bloqueadas |
-| 8 — Conta e biblioteca | #45, #55 a #63 | #45 entregue; #55 em revisão (PR #83); #56 a #63 bloqueadas |
+| 8 — Conta e biblioteca | #45, #55 a #63 | #45 e #60 entregues; #55 em revisão (PR #83); #56 a #59 e #61 a #63 bloqueadas |
 | 9 — Layout livre | #44, #64 a #75 | #44 e #64 entregues; #65 a #75 bloqueadas |
 
-Fechadas: #3 (lint), #4 (versão do Node), #5 (dependências e audit), #6 (`jspdf` removido), #7 (Dockerfile multi-stage), #8 (docker-compose e `.env.example`), #9 (deploy em VPS), #10 (navbar), #11 (modelo de dados do editor), #12 (quebra de palavra no PDF), #13 (imports mortos), #14 (data da capa), #15 (fonte do PDF), #16 (navbar e fonte do body), #17 (pdf-lib dinâmica), #18 (memoização — premissa inválida), #19 (regras de lint), #20 (camadas), #21 (constantes de diagramação), #22 (fluxo em etapas), #23 (modelo de página), #24 (auto-ajuste de fonte), #25 (templates T1 a T4), #26 (minizine e grampeado), #27 (trifold, Z, acordeão, gatefold e 16 páginas), #28 (frente e verso espelhado), #29 (marcas e margem de segurança), #44 (representação de página posicionada), #45 (modelo `Zine`), #46 (modelo de imagem), #47 (imagem no PDF), #48 (imagem de capa), #64 (blocos de texto posicionáveis).
+Fechadas: #3 (lint), #4 (versão do Node), #5 (dependências e audit), #6 (`jspdf` removido), #7 (Dockerfile multi-stage), #8 (docker-compose e `.env.example`), #9 (deploy em VPS), #10 (navbar), #11 (modelo de dados do editor), #12 (quebra de palavra no PDF), #13 (imports mortos), #14 (data da capa), #15 (fonte do PDF), #16 (navbar e fonte do body), #17 (pdf-lib dinâmica), #18 (memoização — premissa inválida), #19 (regras de lint), #20 (camadas), #21 (constantes de diagramação), #22 (fluxo em etapas), #23 (modelo de página), #24 (auto-ajuste de fonte), #25 (templates T1 a T4), #26 (minizine e grampeado), #27 (trifold, Z, acordeão, gatefold e 16 páginas), #28 (frente e verso espelhado), #29 (marcas e margem de segurança), #44 (representação de página posicionada), #45 (modelo `Zine`), #46 (modelo de imagem), #47 (imagem no PDF), #48 (imagem de capa), #60 (biblioteca pública com busca e filtro por dobra), #64 (blocos de texto posicionáveis).
 
 ### Fila de execução
 

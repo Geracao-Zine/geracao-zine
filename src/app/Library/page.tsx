@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import ZineCard from "@/components/ZineCard";
 import AvisoLogin from "@/components/AvisoLogin";
+import FiltrosDaBiblioteca from "@/components/FiltrosDaBiblioteca";
 import LibraryNav, { ehDaConta, isAba, type Aba } from "@/components/LibraryNav";
 import { useSecoesDaBarra } from "@/components/BarraInferior/secoes";
 import { useSession } from "@/hooks/useSession";
@@ -18,6 +19,7 @@ import {
 	listarZinesDaConta,
 	type ZineDaConta,
 } from "@/lib/zines/client";
+import { filtrarZines, TODAS_AS_DOBRAS, type FiltroDeDobra } from "@/lib/zines/filtro-biblioteca";
 
 const VAZIO: Record<Aba, string> = {
         biblioteca: "Ainda nao ha zines de outras pessoas na biblioteca. Os seus ficam em Meus.",
@@ -57,6 +59,8 @@ function LibraryPage(): JSX.Element {
                 [roteador]
         );
         const [zines, setZines] = useState<ZineDaConta[]>([]);
+        const [termo, setTermo] = useState("");
+        const [dobra, setDobra] = useState<FiltroDeDobra>(TODAS_AS_DOBRAS);
         const [erro, setErro] = useState<string | null>(null);
         const [ocupado, setOcupado] = useState<string | null>(null);
         // Visitante que clica no coracao nao pode receber "sua sessao expirou": ele
@@ -219,6 +223,15 @@ function LibraryPage(): JSX.Element {
                         ? "Ninguem divulgou um zine ainda. Seja a primeira pessoa."
                         : VAZIO[aba];
 
+        const visiveis = useMemo(
+                () => (aba === "biblioteca" ? filtrarZines(zines, termo, dobra) : zines),
+                [aba, zines, termo, dobra]
+        );
+        const limparFiltros = useCallback((): void => {
+                setTermo("");
+                setDobra(TODAS_AS_DOBRAS);
+        }, []);
+
         return (
                 <main className="min-h-[var(--altura-conteudo)] bg-[var(--background)] text-[var(--foreground)]">
                         {/* O padding do fim vem do layout: toda pagina reserva
@@ -234,6 +247,17 @@ function LibraryPage(): JSX.Element {
                                 <div className="mb-8 hidden md:block">
                                         <LibraryNav aba={aba} onSelect={setAba} autenticado={autenticado} />
                                 </div>
+
+                                {aba === "biblioteca" && !carregando && zines.length > 0 ? (
+                                        <FiltrosDaBiblioteca
+                                                termo={termo}
+                                                dobra={dobra}
+                                                total={visiveis.length}
+                                                onTermo={setTermo}
+                                                onDobra={setDobra}
+                                                onLimpar={limparFiltros}
+                                        />
+                                ) : null}
 
                                 {erro ? (
                                         <p
@@ -258,9 +282,22 @@ function LibraryPage(): JSX.Element {
                                                         </Link>
                                                 ) : null}
                                         </div>
+                                ) : visiveis.length === 0 ? (
+                                        <div className="text-center">
+                                                <p className="text-[var(--muted)]">
+                                                        Nenhum zine combina com a busca ou com a dobra escolhida.
+                                                </p>
+                                                <button
+                                                        type="button"
+                                                        onClick={limparFiltros}
+                                                        className="mt-4 rounded-full border border-[var(--purple-dark)] px-6 py-2.5 text-sm font-semibold text-[var(--purple-dark)] transition hover:bg-[var(--purple-dark)] hover:text-white dark:border-[var(--accent)] dark:text-[var(--accent)] dark:hover:bg-[var(--accent)] dark:hover:text-[#0D0D0D]"
+                                                >
+                                                        Limpar filtros
+                                                </button>
+                                        </div>
                                 ) : (
                                         <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-3">
-                                                {zines.map((zine) => (
+                                                {visiveis.map((zine) => (
                                                         <ZineCard
                                                                 key={zine.id}
                                                                 zine={zine}
