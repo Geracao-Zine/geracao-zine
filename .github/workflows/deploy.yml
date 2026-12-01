@@ -1,0 +1,177 @@
+name: Testes e deploy
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+# Um deploy por vez na master: dois pushes seguidos nao podem trocar a imagem no
+# servidor ao mesmo tempo. No PR o cancelamento e desejavel, porque o verde que
+# importa e o do commit mais recente.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  # O GHCR recusa nome com maiuscula, e `github.repository` preserva a caixa do
+  # dono ("Geracao-Zine/..."), entao o caminho da imagem e escrito a mao.
+  IMAGEM: ghcr.io/geracao-zine/geracao-zine
+
+jobs:
+  testes:
+    name: Testes
+    runs-on: ubuntu-latest
+
+    # Sem Postgres os testes de rota sao pulados: o job ficaria verde tendo
+    # rodado 76 testes a menos. O servico usa o mesmo major do docker-compose.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: zine
+          POSTGRES_PASSWORD: zine
+          POSTGRES_DB: geracao_zine
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U zine -d geracao_zine"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://zine:zine@localhost:5432/geracao_zine?schema=public
+      JWT_SECRET: segredo-de-ci-com-mais-de-32-caracteres!!
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instala as dependencias
+        run: npm ci
+
+      # As migrations criam o schema que os testes usam. O `postinstall` do
+      # `npm ci` ja rodou `prisma generate`.
+      - name: Aplica as migrations
+        run: npm run prisma:deploy
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tipos
+        run: npm run typecheck
+
+      - name: Testes
+        run: npm test
+
+  imagem:
+    name: Imagem
+    needs: testes
+    # Publica so o que ja passou nos testes, e so a partir da master: PR de
+    # fork nao tem permissao para escrever no registro.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    outputs:
+      ref: ${{ steps.tags.outputs.ref }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Duas tags: `latest` para quem puxa a mao e `sha-<curto>` para o deploy e
+      # o rollback apontarem uma versao exata, sem depender de quando foi o pull.
+      - id: tags
+        run: |
+          set -eu
+          curto="${GITHUB_SHA::7}"
+          echo "ref=${IMAGEM}:sha-${curto}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGEM }}:latest
+            ${{ steps.tags.outputs.ref }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploy
+    needs: imagem
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+
+    # Agrupa os segredos do servidor. Sem `environment` eles ficariam no escopo
+    # do repositorio inteiro, visiveis a qualquer job.
+    environment: production
+
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/geracao-zine' }}
+
+    steps:
+      # A chave vai por `env` e nao interpolada no script: `${{ }}` dentro do
+      # corpo do `run` transforma o segredo em codigo shell.
+      - name: Prepara a chave SSH
+        env:
+          CHAVE: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -eu
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$CHAVE" > "$HOME/.ssh/id_deploy"
+          chmod 600 "$HOME/.ssh/id_deploy"
+
+          if [ -n "$HOSTS" ]; then
+            printf '%s\n' "$HOSTS" > "$HOME/.ssh/known_hosts"
+          else
+            # Sem a chave do host fixada, o primeiro contato confia no que a
+            # rede entregar. Funciona, mas o ideal e preencher DEPLOY_KNOWN_HOSTS.
+            ssh-keyscan -p "$DEPLOY_PORT" -H "$DEPLOY_HOST" >> "$HOME/.ssh/known_hosts"
+          fi
+
+      - name: Aplica a imagem no servidor
+        env:
+          REF: ${{ needs.imagem.outputs.ref }}
+        run: |
+          set -eu
+          ssh -i "$HOME/.ssh/id_deploy" -p "$DEPLOY_PORT" \
+            -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            "cd '$DEPLOY_PATH' && git pull --ff-only origin master && ./scripts/deploy.sh '$REF'"
+
+      - name: Resumo
+        if: always()
+        env:
+          REF: ${{ needs.imagem.outputs.ref }}
+        run: |
+          {
+            echo "### Deploy"
+            echo ""
+            echo "- Imagem: \`$REF\`"
+            echo "- Servidor: \`$DEPLOY_HOST\`"
+            echo "- Commit: \`${GITHUB_SHA::7}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

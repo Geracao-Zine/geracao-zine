@@ -10,6 +10,22 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Deploy
 
+O deploy e automatico a partir da `master`: `.github/workflows/deploy.yml`
+encadeia `testes -> imagem -> deploy`. Os testes rodam contra um servico
+`postgres:17` do proprio workflow, porque sem banco 76 testes sao pulados e um
+deles falha — o job ficaria verde sem ter exercitado as rotas.
+
+O build acontece no runner do GitHub, nao na VPS. O requisito minimo da VPS e
+1 GB de RAM e o build do Next consome quase isso: compilar no servidor durante a
+atualizacao derruba o app. A VPS so baixa a imagem do GHCR e o `compose up` usa
+`--no-build`.
+
+`scripts/deploy.sh` roda no servidor e concentra a troca: guarda a imagem atual
+como `geracao-zine:anterior`, puxa a tag `sha-<curto>`, marca como
+`geracao-zine:latest` (que e o que o compose referencia) e sobe com
+`--force-recreate`. Se o healthcheck nao ficar `healthy`, volta a imagem
+anterior e sai com codigo 1.
+
 O `Dockerfile` tem quatro estagios: `deps`, `builder`, `migrator` e `runner`. O
 `migrator` existe porque o CLI do Prisma so e necessario para aplicar as
 migrations, mas nao pode entrar no `node_modules` do app: o standalone ja tem

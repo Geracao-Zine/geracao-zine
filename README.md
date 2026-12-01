@@ -14,6 +14,7 @@ Plataforma web para criadores independentes transformarem poesias e textos autor
 - [Fluxo do produto](#fluxo-do-produto)
 - [Convenções de código](#convenções-de-código)
 - [Deploy em VPS com Nginx e TLS](#deploy-em-vps-com-nginx-e-tls)
+- [Deploy automático](#deploy-automático)
 - [Roadmap](#roadmap)
 - [Contribuindo](#contribuindo)
 - [Licença](#licença)
@@ -404,6 +405,141 @@ O segundo caminho não recompila nada e volta em segundos; ele depende de a tag 
 | Certbot falha na validação | O DNS ainda não aponta para a VPS, ou a porta 80 está bloqueada. |
 | HTTPS funciona, HTTP não redireciona | O `--redirect` não foi aplicado; rode o certbot de novo. |
 | Site abre sem estilo | `/_next/static/` não está sendo servido; confira o `location` do proxy. |
+
+## Deploy automático
+
+Depois que o servidor está configurado como acima, o deploy passa a ser automático: cada push na `master` roda os testes e, se passarem, publica a imagem e atualiza a produção.
+
+O roteiro manual das seções anteriores continua valendo para a primeira instalação. Daí em diante, quem atualiza é o GitHub Actions.
+
+### O que acontece a cada push na `master`
+
+O workflow é `.github/workflows/deploy.yml` e tem três etapas encadeadas:
+
+| Etapa | O que faz | Onde roda |
+|---|---|---|
+| `testes` | `lint`, `typecheck` e a suíte completa, contra um Postgres real | Runner do GitHub |
+| `imagem` | Constrói a imagem Docker e publica no GHCR com duas tags | Runner do GitHub |
+| `deploy` | Puxa a imagem no servidor e troca o container | Sua VPS |
+
+Em pull request só a etapa de testes roda. Ela é obrigatória para o merge, mas não publica imagem nem toca na produção — e PR vindo de fork não teria permissão de escrita no registro de qualquer forma.
+
+Se os testes falharem, nada é publicado. A imagem e o deploy nem começam.
+
+### Por que o build não acontece na VPS
+
+O build do Next consome cerca de 1 GB de RAM, e o requisito mínimo da VPS é justamente 1 GB. Compilar no servidor durante a atualização é o caminho mais curto para o container morrer por falta de memória — e o app fica fora do ar no meio do processo.
+
+Por isso o build é feito no runner do GitHub e a VPS só baixa a imagem pronta. O `docker compose up` usa `--no-build`.
+
+### Configuração única
+
+Estes passos são feitos uma vez, no repositório e no servidor.
+
+**1. Permissão de leitura do pacote**
+
+A imagem vai para `ghcr.io/geracao-zine/geracao-zine`. O `GITHUB_TOKEN` do workflow já tem permissão de escrita (`packages: write`), mas o pacote nasce privado. Para a VPS poder puxá-lo, faça login uma vez com um token com escopo `read:packages`:
+
+```bash
+echo "$TOKEN" | docker login ghcr.io -u SEU_USUARIO --password-stdin
+```
+
+Alternativa: torne o pacote público em *Packages → geracao-zine → Package settings → Change visibility*. O repositório já é público, e a imagem não guarda segredo nenhum — os valores vêm por variável de ambiente no compose, não da imagem.
+
+**2. Chave SSH de deploy**
+
+Crie um par de chaves dedicado a isso, sem senha:
+
+```bash
+ssh-keygen -t ed25519 -C "deploy geracao-zine" -f ~/.ssh/deploy_zine -N ""
+```
+
+No servidor, autorize a chave pública:
+
+```bash
+mkdir -p ~/.ssh && chmod 700 ~/.ssh
+cat >> ~/.ssh/authorized_keys <<'FIM'
+cole aqui o conteúdo de ~/.ssh/deploy_zine.pub
+FIM
+chmod 600 ~/.ssh/authorized_keys
+```
+
+**3. Segredos e variáveis no GitHub**
+
+Em *Settings → Environments*, crie o environment `production`. É nele que ficam os segredos do servidor, e não no escopo do repositório: assim só o job de deploy os enxerga. Se quiser uma trava extra, adicione *Required reviewers* — o deploy passa a esperar uma aprovação manual.
+
+Segredos do environment:
+
+| Nome | Valor |
+|---|---|
+| `DEPLOY_HOST` | IP ou domínio da VPS |
+| `DEPLOY_USER` | usuário do SSH (não use `root` se puder) |
+| `DEPLOY_SSH_KEY` | conteúdo **completo** de `~/.ssh/deploy_zine`, incluindo as linhas `BEGIN` e `END` |
+| `DEPLOY_KNOWN_HOSTS` | saída de `ssh-keyscan -H seu.servidor` |
+| `DEPLOY_PORT` | opcional, padrão `22` |
+
+Variável do repositório (*Settings → Secrets and variables → Actions → Variables*):
+
+| Nome | Valor |
+|---|---|
+| `DEPLOY_PATH` | caminho do clone na VPS, padrão `/opt/geracao-zine` |
+
+`DEPLOY_KNOWN_HOSTS` é opcional, mas preencha. Sem ele o workflow roda `ssh-keyscan` e confia no que a rede entregar no primeiro contato — funciona, mas abre espaço para interceptação.
+
+**4. Usuário no grupo `docker`**
+
+O usuário do SSH precisa rodar `docker` sem `sudo`:
+
+```bash
+usermod -aG docker USUARIO
+```
+
+Saia e entre de novo na sessão para o grupo valer.
+
+### O que o servidor faz
+
+O workflow chama `scripts/deploy.sh` dentro do clone, passando a tag exata da imagem:
+
+```bash
+cd /opt/geracao-zine && git pull --ff-only origin master && ./scripts/deploy.sh ghcr.io/geracao-zine/geracao-zine:sha-1a2b3c4
+```
+
+O script:
+
+1. Guarda a imagem em uso como `geracao-zine:anterior`.
+2. Puxa a tag nova e a marca como `geracao-zine:latest`.
+3. Sobe o container com `--no-build --force-recreate`.
+4. Espera o healthcheck ficar `healthy`, por até 45 tentativas de 5 segundos. A folga cobre o `start_period` de 60s mais as 3 tentativas de 30s do healthcheck do compose — o entrypoint aplica as migrations antes de abrir a porta, e um banco lento não pode ser confundido com deploy quebrado.
+5. Se não ficar saudável, mostra as últimas 50 linhas do log, volta para `geracao-zine:anterior` e sai com código 1 — o job fica vermelho e o app não fica servindo a versão quebrada.
+
+O rollback é automático e não depende de o registro ainda ter a versão antiga, porque a imagem foi marcada localmente antes do pull.
+
+### Deploy manual
+
+Para publicar sem passar pelo GitHub, ou para testar o script:
+
+```bash
+cd /opt/geracao-zine
+git pull
+./scripts/deploy.sh ghcr.io/geracao-zine/geracao-zine:latest
+```
+
+Para reverter a um commit específico sem depender da tag `anterior`, use o roteiro da seção [Rollback](#9-rollback) — ele reconstrói a partir do código, que continua sendo o caminho quando a imagem antiga já saiu do registro.
+
+### Acompanhar e diagnosticar
+
+- *Actions → Testes e deploy* mostra cada etapa e o tempo de cada uma.
+- A etapa de deploy escreve um resumo com a imagem, o servidor e o commit aplicados.
+- Deploy que falhou no healthcheck: o log do container já sai no próprio job. Para olhar depois, `docker compose logs -f app` no servidor.
+
+| Sintoma | Causa provável |
+|---|---|
+| `denied: permission_denied` no `docker pull` | A VPS não está autenticada no GHCR, ou o pacote é privado e falta login. |
+| `Permission denied (publickey)` | `DEPLOY_SSH_KEY` sem as linhas `BEGIN`/`END`, ou a pública não está no `authorized_keys`. |
+| `Host key verification failed` | `DEPLOY_KNOWN_HOSTS` desatualizado depois de recriar a VPS. |
+| `permission denied while trying to connect to the Docker daemon` | O usuário do SSH não está no grupo `docker`. |
+| Deploy passa, mas o site não muda | O container não foi recriado: confira se o compose usa `image: geracao-zine:latest` e não `build: .`. |
+| `git pull` recusa por alteração local | Alguém editou o clone direto na VPS. Use `git status` e `git checkout -- .` antes. |
 
 ## Roadmap
 
