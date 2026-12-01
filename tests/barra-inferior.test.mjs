@@ -14,6 +14,7 @@ const barra = ler("src/components/BarraInferior/index.tsx");
 const secoes = ler("src/components/BarraInferior/secoes.tsx");
 const layout = ler("src/app/layout.tsx");
 const globals = ler("src/app/globals.css");
+const navLinks = ler("src/components/NavLinks/index.tsx");
 
 test("a barra inferior junta home, secoes e menu", () => {
 	assert.match(barra, /aria-label="Navegacao principal"/);
@@ -89,4 +90,13 @@ test("os tokens de layout batem entre si", () => {
 	// Sem navbar no celular, a altura dela e zero ate `md`.
 	assert.match(globals, /--navbar-height:\s*0rem/);
 	assert.match(globals, /@media \(min-width: 48rem\)/);
+});
+
+test("paginas sem secoes mostram o menu principal na barra", () => {
+        assert.match(barra, /secoes \?\? <NavLinks variante="barra" \/>/);
+        assert.match(navLinks, /aria-label="Menu principal"/);
+        for (const rotulo of ["Criar", "Biblioteca", "Apoie"]) {
+                assert.match(navLinks, new RegExp(`curto: "${rotulo}"`), `falta o destino ${rotulo}`);
+        }
+        assert.match(navLinks, /aria-current=\{selecionado \? "page" : undefined\}/);
 });

@@ -65,7 +65,7 @@ export default function BarraInferior(): JSX.Element {
 				</Link>
 
 				<div className="flex min-w-0 flex-1 items-center justify-center">
-					{secoes ?? <span className="sr-only">Sem secoes nesta pagina</span>}
+					{secoes ?? <NavLinks variante="barra" />}
 				</div>
 
 				<button
