@@ -43,6 +43,9 @@ model User {
 
   zines     Zine[]
   favorites Favorite[]
+  /// Relacoes de seguir: quem este usuario segue e quem o segue.
+  following Follow[] @relation("Following")
+  followers Follow[] @relation("Followers")
 
   @@map("users")
 }
@@ -100,4 +103,24 @@ model Favorite {
   @@unique([userId, zineId])
   @@index([zineId])
   @@map("favorites")
+}
+
+/// Relacao de seguir entre duas contas.
+///
+/// A chave e o par (`followerId`, `followingId`): seguir duas vezes nao pode
+/// criar duas linhas. Ninguem segue a si mesmo; a API recusa antes de gravar.
+model Follow {
+  id          String   @id @default(uuid()) @db.Uuid
+  /// Quem segue.
+  followerId  String   @db.Uuid
+  /// Quem e seguido.
+  followingId String   @db.Uuid
+  createdAt   DateTime @default(now())
+
+  follower  User @relation("Following", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("Followers", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+  @@index([followingId])
+  @@map("follows")
 }

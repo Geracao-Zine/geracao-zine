@@ -4,6 +4,8 @@ import { after, before, beforeEach, test } from "node:test";
 process.env.JWT_SECRET = "segredo-de-teste-com-mais-de-32-caracteres!!";
 
 const autores = await import("../src/app/api/autores/[id]/route.ts");
+const seguir = await import("../src/app/api/autores/[id]/follow/route.ts");
+const seguidores = await import("../src/app/api/autores/[id]/followers/route.ts");
 const zines = await import("../src/app/api/zines/route.ts");
 const { SESSION_COOKIE, signSessionToken } = await import("../src/lib/session.ts");
 
@@ -70,6 +72,14 @@ if (semBanco) {
 
 	beforeEach(async () => {
 		await db.zine.deleteMany({ where: { owner: { email: { endsWith: "@teste-perfil.local" } } } });
+		await db.follow.deleteMany({
+			where: {
+				OR: [
+					{ followerId: { in: [autora.id, leitor.id] } },
+					{ followingId: { in: [autora.id, leitor.id] } },
+				],
+			},
+		});
 		// Os campos de perfil mudam de teste para teste; a limpeza evita que um
 		// handle ou um perfil desligado de um caso vaze para o seguinte.
 		await db.user.updateMany({
@@ -80,6 +90,14 @@ if (semBanco) {
 
 	after(async () => {
 		await db.zine.deleteMany({ where: { owner: { email: { endsWith: "@teste-perfil.local" } } } });
+		await db.follow.deleteMany({
+			where: {
+				OR: [
+					{ followerId: { in: [autora.id, leitor.id] } },
+					{ followingId: { in: [autora.id, leitor.id] } },
+				],
+			},
+		});
 		await db.user.deleteMany({ where: { email: { endsWith: "@teste-perfil.local" } } });
 		await db.$disconnect();
 	});
@@ -259,5 +277,58 @@ if (semBanco) {
 			"o dono ve os rascunhos na propria visita"
 		);
 		assert.deepEqual(outro.corpo.autor.zines.map((z) => z.title), ["Publicado"]);
+	});
+
+	test("seguir atualiza as contagens e a lista de seguidores", async () => {
+		await db.zine.create({
+			data: {
+				ownerId: leitor.id,
+				title: "Arte do leitor",
+				visibility: "public",
+				content: CONTEUDO,
+				contentVersion: 1,
+			},
+		});
+
+		const resposta = await seguir.POST(
+			new Request(`${BASE}/api/autores/${autora.id}/follow`, {
+				method: "POST",
+				headers: { host: "localhost:3000", cookie: cookieLeitor },
+			}),
+			contexto(autora.id)
+		);
+		const estado = await resposta.json();
+
+		assert.equal(resposta.status, 200);
+		assert.deepEqual(estado, { following: true, followersCount: 1, followingCount: 0 });
+
+		const semSessao = await pedirPerfil(autora.id, null);
+		const doLeitor = await pedirPerfil(autora.id, cookieLeitor);
+
+		assert.equal(semSessao.corpo.autor.followersCount, 1);
+		assert.equal(semSessao.corpo.autor.following, false, "visita anonima nao segue");
+		assert.equal(doLeitor.corpo.autor.following, true);
+
+		const lista = await seguidores.GET(
+			new Request(`${BASE}/api/autores/${autora.id}/followers`, {
+				headers: { host: "localhost:3000" },
+			}),
+			contexto(autora.id)
+		);
+		const conexoes = (await lista.json()).conexoes;
+
+		assert.equal(lista.status, 200);
+		assert.equal(conexoes[0].name, "Leitor Teste");
+		assert.equal(conexoes[0].zinesCount, 1);
+
+		const desfazer = await seguir.DELETE(
+			new Request(`${BASE}/api/autores/${autora.id}/follow`, {
+				method: "DELETE",
+				headers: { host: "localhost:3000", cookie: cookieLeitor },
+			}),
+			contexto(autora.id)
+		);
+
+		assert.deepEqual(await desfazer.json(), { following: false, followersCount: 0, followingCount: 0 });
 	});
 }

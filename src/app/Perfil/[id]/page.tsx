@@ -4,9 +4,13 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import type { JSX } from "react";
 import { useEffect, useState } from "react";
+import AvisoLogin from "@/components/AvisoLogin";
+import BotaoSeguir from "@/components/BotaoSeguir";
 import BotaoVoltar from "@/components/BotaoVoltar";
+import ListaDeConexoes from "@/components/ListaDeConexoes";
 import ZineCard from "@/components/ZineCard";
-import { obterPerfil, type PerfilDoAutor } from "@/lib/zines/client";
+import { useSession } from "@/hooks/useSession";
+import { alternarSeguir, obterPerfil, type PerfilDoAutor, type TipoConexao } from "@/lib/zines/client";
 
 type Estado =
 	| { fase: "carregando" }
@@ -25,7 +29,18 @@ type Estado =
  */
 export default function PerfilPage(): JSX.Element {
 	const { id } = useParams<{ id: string }>();
+	const { sessao } = useSession();
 	const [estado, setEstado] = useState<Estado>({ fase: "carregando" });
+	const [pedindoLogin, setPedindoLogin] = useState(false);
+	const [listaAberta, setListaAberta] = useState<TipoConexao | null>(null);
+	const [ajusteSeguir, setAjusteSeguir] = useState<{
+		autorId: string;
+		following: boolean;
+		followersCount: number;
+		followingCount: number;
+	} | null>(null);
+	const [salvandoSeguir, setSalvandoSeguir] = useState(false);
+	const [erroSeguir, setErroSeguir] = useState<string | null>(null);
 
 	useEffect(() => {
 		let vivo = true;
@@ -69,6 +84,43 @@ export default function PerfilPage(): JSX.Element {
 	}
 
 	const { perfil, eu } = estado;
+	const ajuste = ajusteSeguir?.autorId === perfil.id ? ajusteSeguir : null;
+	const seguindo = ajuste?.following ?? perfil.following;
+	const seguidores = ajuste?.followersCount ?? perfil.followersCount;
+	const seguindoCount = ajuste?.followingCount ?? perfil.followingCount;
+	const alternar = async (): Promise<void> => {
+		if (sessao.status !== "autenticado") {
+			setPedindoLogin(true);
+			return;
+		}
+
+		if (salvandoSeguir) {
+			return;
+		}
+
+		setSalvandoSeguir(true);
+		setErroSeguir(null);
+
+		const resultado = await alternarSeguir(perfil.id, !seguindo);
+
+		if (resultado.ok) {
+			setAjusteSeguir({
+				autorId: perfil.id,
+				following: resultado.following,
+				followersCount: resultado.followersCount,
+				followingCount: resultado.followingCount,
+			});
+		} else if (
+			resultado.codigo === "nao_autenticado" ||
+			resultado.codigo === "sessao_invalida"
+		) {
+			setPedindoLogin(true);
+		} else {
+			setErroSeguir(resultado.motivo);
+		}
+
+		setSalvandoSeguir(false);
+	};
 	const nome = perfil.name?.trim() || "Autor sem nome";
 	const inicial = nome.slice(0, 1).toUpperCase();
 	const handle = perfil.username?.trim() || null;
@@ -119,6 +171,29 @@ export default function PerfilPage(): JSX.Element {
 									? "1 zine publico"
 									: `${perfil.zines.length} zines publicos`}
 						</p>
+						<div
+							className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--muted)]"
+							data-testid="contagens-de-conexoes"
+						>
+							<button
+								type="button"
+								onClick={() => setListaAberta("followers")}
+								className="transition hover:text-[var(--purple-dark)] hover:underline"
+								aria-label="Ver seguidores"
+							>
+								<strong className="text-[var(--foreground)]">{seguidores}</strong>{" "}
+								{seguidores === 1 ? "seguidor" : "seguidores"}
+							</button>
+							<button
+								type="button"
+								onClick={() => setListaAberta("following")}
+								className="transition hover:text-[var(--purple-dark)] hover:underline"
+								aria-label="Ver quem este autor segue"
+							>
+								<strong className="text-[var(--foreground)]">{seguindoCount}</strong>{" "}
+								seguindo
+							</button>
+						</div>
 					</div>
 
 					{eu ? (
@@ -131,8 +206,32 @@ export default function PerfilPage(): JSX.Element {
 						>
 							Editar perfil
 						</Link>
-					) : null}
+					) : (
+						<div className="ml-auto shrink-0">
+							{sessao.status === "autenticado" ? (
+								<BotaoSeguir
+									seguindo={seguindo}
+									onToggle={() => void alternar()}
+									carregando={salvandoSeguir}
+								/>
+							) : sessao.status === "anonimo" ? (
+								<button
+									type="button"
+									onClick={() => setPedindoLogin(true)}
+									className="rounded-full border border-[var(--purple-dark)] px-4 py-1.5 text-sm font-semibold text-[var(--purple-dark)] transition hover:bg-[var(--purple-dark)] hover:text-white"
+								>
+									Entrar para seguir
+								</button>
+							) : null}
+						</div>
+					)}
 				</div>
+
+				{erroSeguir ? (
+					<p role="alert" className="mb-6 text-sm text-red-600 dark:text-red-400">
+						{erroSeguir}
+					</p>
+				) : null}
 
 				{bio ? (
 					// `whitespace-pre-line` respeita as quebras que o autor digitou; o texto
@@ -156,6 +255,24 @@ export default function PerfilPage(): JSX.Element {
 					</div>
 				)}
 			</div>
+
+			{listaAberta ? (
+				<ListaDeConexoes
+					autorId={perfil.id}
+					autorNome={nome}
+					tipoInicial={listaAberta}
+					followersCount={seguidores}
+					followingCount={seguindoCount}
+					onFechar={() => setListaAberta(null)}
+				/>
+			) : null}
+
+			{pedindoLogin ? (
+				<AvisoLogin
+					onFechar={() => setPedindoLogin(false)}
+					descricao="Entre com sua conta Google para seguir este autor. Quem você segue aparece na sua conta em qualquer navegador."
+				/>
+			) : null}
 		</main>
 	);
 }

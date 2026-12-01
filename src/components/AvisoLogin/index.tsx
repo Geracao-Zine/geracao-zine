@@ -7,10 +7,12 @@ import BotaoEntrar from "@/components/BotaoEntrar";
 type Props = {
 	/** Fecha o modal. Chamado pelo X, pelo Esc e pelo clique fora do cartao. */
 	onFechar: () => void;
+	/** Texto da acao que pediu login; o padrao continua sendo favoritar. */
+	descricao?: string;
 };
 
 /**
- * Aviso de que favoritar exige conta, com o botao de entrar.
+ * Aviso de que a acao exige conta, com o botao de entrar.
  *
  * Reaproveita `BotaoEntrar` em vez de repetir o fluxo do Google: ele ja cuida do
  * carregamento do script, do prazo e das mensagens de falha. Ao entrar, o
@@ -19,7 +21,7 @@ type Props = {
  * O foco vai para o cartao ao abrir e volta para o gatilho ao fechar, senao o
  * teclado ficaria perdido no fim do documento depois do Esc.
  */
-export default function AvisoLogin({ onFechar }: Props): JSX.Element {
+export default function AvisoLogin({ onFechar, descricao }: Props): JSX.Element {
 	const cartao = useRef<HTMLDivElement>(null);
 	const anterior = useRef<HTMLElement | null>(null);
 
@@ -100,8 +102,8 @@ export default function AvisoLogin({ onFechar }: Props): JSX.Element {
 				</div>
 
 				<p id="aviso-login-descricao" className="mb-5 text-sm text-[var(--muted)]">
-					Entre com sua conta Google para favoritar este zine. Seus favoritos ficam salvos
-					na sua conta e aparecem em qualquer navegador.
+					{descricao ??
+						"Entre com sua conta Google para favoritar este zine. Seus favoritos ficam salvos na sua conta e aparecem em qualquer navegador."}
 				</p>
 
 				<BotaoEntrar onNavegar={onFechar} />

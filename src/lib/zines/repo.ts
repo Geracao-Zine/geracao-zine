@@ -4,6 +4,7 @@ import type { ZineModel } from "../../generated/prisma/models/Zine.ts";
 import type { Visibility, ZinePatch } from "./input.ts";
 import { ZineError } from "./errors.ts";
 import { slugWithSuffix, slugify } from "./slug.ts";
+import { isFollowing } from "../perfil/follows.ts";
 
 export type ZineAuthor = {
         /**
@@ -412,6 +413,12 @@ export type PerfilDoAutor = {
         username: string | null;
         bio: string | null;
         profilePublic: boolean;
+        /** Quantidade total de contas que seguem este autor. */
+        followersCount: number;
+        /** Quantidade total de contas que este autor segue. */
+        followingCount: number;
+        /** Verdadeiro quando quem pediu ja segue este autor. */
+        following: boolean;
         /** Zines do autor, do mais recente para o mais antigo. */
         zines: PublicZine[];
 };
@@ -453,11 +460,16 @@ export async function getPublicProfile(
         // nunca um parametro da URL.
         const proprio = viewerId !== null && viewerId === autorId;
 
-        const zines = await db.zine.findMany({
-                where: proprio ? { ownerId: autorId } : { ownerId: autorId, visibility: "public" },
-                orderBy: { updatedAt: "desc" },
-                include: { owner: AUTOR },
-        });
+        const [zines, followersCount, followingCount, following] = await Promise.all([
+                db.zine.findMany({
+                        where: proprio ? { ownerId: autorId } : { ownerId: autorId, visibility: "public" },
+                        orderBy: { updatedAt: "desc" },
+                        include: { owner: AUTOR },
+                }),
+                db.follow.count({ where: { followingId: autorId } }),
+                db.follow.count({ where: { followerId: autorId } }),
+                isFollowing(db, viewerId, autorId),
+        ]);
 
         const favoritos = await favoritedIds(db, viewerId);
 
@@ -468,6 +480,9 @@ export async function getPublicProfile(
                 username: autor.username,
                 bio: autor.bio,
                 profilePublic: autor.profilePublic,
+                followersCount,
+                followingCount,
+                following,
                 zines: zines.map((zine) => toPublicZine(zine, viewerId, favoritos.has(zine.id))),
         };
 }

@@ -427,6 +427,12 @@ export type PerfilDoAutor = {
     username: string | null;
     bio: string | null;
     profilePublic: boolean;
+    /** Quantidade de contas que seguem este autor. */
+    followersCount: number;
+    /** Quantidade de contas que este autor segue. */
+    followingCount: number;
+    /** Verdadeiro quando quem pediu ja segue este autor. */
+    following: boolean;
     zines: ZineDaConta[];
 };
 
@@ -436,6 +442,7 @@ export type ResultadoPerfil =
 
 const MENSAGENS_PERFIL: Record<string, string> = {
     autor_nao_encontrado: "Este perfil nao existe ou foi removido.",
+    nao_pode_seguir_a_si: "Voce nao pode seguir a si mesmo.",
     nao_autenticado: "Sua sessao expirou. Entre de novo.",
     sessao_invalida: "Sua sessao expirou. Entre de novo.",
     usuario_nao_encontrado: "Sua sessao expirou. Entre de novo.",
@@ -485,6 +492,11 @@ function perfilDe(corpo: unknown): { perfil: PerfilDoAutor; eu: boolean } | null
             // Perfil antigo nao manda a flag; ausente vale "ligado", que e o
             // padrao do banco.
             profilePublic: candidato.profilePublic !== false,
+            followersCount:
+                typeof candidato.followersCount === "number" ? candidato.followersCount : 0,
+            followingCount:
+                typeof candidato.followingCount === "number" ? candidato.followingCount : 0,
+            following: candidato.following === true,
             zines,
         },
         eu: (corpo as { eu?: unknown }).eu === true,
@@ -514,6 +526,134 @@ export async function obterPerfil(id: string, fetcher: Fetcher = fetch): Promise
         const dados = perfilDe(await resposta.json());
 
         return dados ? { ok: true, ...dados } : { ok: false, motivo: MENSAGEM_FALHA_GENERICA };
+    } catch {
+        return { ok: false, motivo: MENSAGEM_FALHA_GENERICA };
+    }
+}
+
+export type EstadoDeSeguir = {
+    following: boolean;
+    followersCount: number;
+    followingCount: number;
+};
+
+export type ResultadoSeguir =
+    | ({ ok: true } & EstadoDeSeguir)
+    | { ok: false; motivo: string; codigo: string };
+
+/**
+ * Segue ou deixa de seguir um autor.
+ *
+ * A tela precisa dos dois estados e da contagem nova no mesmo retorno: sem
+ * isso, cada clique exigiria um GET do perfil so para atualizar o numero.
+ */
+export async function alternarSeguir(
+    id: string,
+    seguir: boolean,
+    fetcher: Fetcher = fetch
+): Promise<ResultadoSeguir> {
+    try {
+        const resposta = await fetcher(`/api/autores/${id}/follow`, {
+            method: seguir ? "POST" : "DELETE",
+            credentials: "same-origin",
+            headers: { accept: "application/json" },
+        });
+
+        if (!resposta.ok) {
+            const codigo = await codigoDeErro(resposta);
+
+            return {
+                ok: false,
+                motivo: MENSAGENS_PERFIL[codigo] ?? MENSAGEM_FALHA_GENERICA,
+                codigo,
+            };
+        }
+
+        const corpo: unknown = await resposta.json();
+        const dados = typeof corpo === "object" && corpo !== null ? corpo as Record<string, unknown> : {};
+
+        if (
+            typeof dados.following !== "boolean" ||
+            typeof dados.followersCount !== "number" ||
+            typeof dados.followingCount !== "number"
+        ) {
+            return { ok: false, motivo: MENSAGEM_FALHA_GENERICA, codigo: "resposta_invalida" };
+        }
+
+        return {
+            ok: true,
+            following: dados.following,
+            followersCount: dados.followersCount,
+            followingCount: dados.followingCount,
+        };
+    } catch {
+        return { ok: false, motivo: MENSAGEM_FALHA_GENERICA, codigo: "rede" };
+    }
+}
+
+export type ConexaoDoAutor = {
+    /** Nulo quando o perfil esta desligado: a linha nao vira link. */
+    id: string | null;
+    name: string | null;
+    avatarUrl: string | null;
+    username: string | null;
+    zinesCount: number;
+};
+
+export type TipoConexao = "followers" | "following";
+
+export type ResultadoConexoes =
+    | { ok: true; conexoes: ConexaoDoAutor[] }
+    | { ok: false; motivo: string };
+
+function conexaoDe(item: unknown): ConexaoDoAutor | null {
+    if (typeof item !== "object" || item === null) {
+        return null;
+    }
+
+    const bruto = item as Partial<ConexaoDoAutor>;
+
+    return {
+        id: typeof bruto.id === "string" ? bruto.id : null,
+        name: typeof bruto.name === "string" ? bruto.name : null,
+        avatarUrl: typeof bruto.avatarUrl === "string" ? bruto.avatarUrl : null,
+        username: typeof bruto.username === "string" ? bruto.username : null,
+        zinesCount: typeof bruto.zinesCount === "number" ? bruto.zinesCount : 0,
+    };
+}
+
+/** Lista publica de seguidores ou de seguindo. */
+export async function listarConexoes(
+    id: string,
+    tipo: TipoConexao,
+    fetcher: Fetcher = fetch
+): Promise<ResultadoConexoes> {
+    try {
+        const resposta = await fetcher(`/api/autores/${id}/${tipo}`, {
+            method: "GET",
+            credentials: "same-origin",
+            headers: { accept: "application/json" },
+        });
+
+        if (!resposta.ok) {
+            const codigo = await codigoDeErro(resposta);
+
+            return { ok: false, motivo: MENSAGENS_PERFIL[codigo] ?? MENSAGEM_FALHA_GENERICA };
+        }
+
+        const corpo: unknown = await resposta.json();
+        const lista = typeof corpo === "object" && corpo !== null ? (corpo as { conexoes?: unknown }).conexoes : null;
+
+        if (!Array.isArray(lista)) {
+            return { ok: false, motivo: MENSAGEM_FALHA_GENERICA };
+        }
+
+        return {
+            ok: true,
+            conexoes: lista
+                .map(conexaoDe)
+                .filter((conexao): conexao is ConexaoDoAutor => conexao !== null),
+        };
     } catch {
         return { ok: false, motivo: MENSAGEM_FALHA_GENERICA };
     }
