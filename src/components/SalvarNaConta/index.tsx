@@ -1,7 +1,8 @@
 "use client";
 
 import type { JSX } from "react";
-import { HiCheckCircle } from "react-icons/hi2";
+import type { IconType } from "react-icons";
+import { HiArrowPath, HiCheckCircle, HiClock, HiExclamationCircle } from "react-icons/hi2";
 import type { SalvarNaConta } from "@/hooks/useSalvarNaConta";
 
 const ROTULOS: Record<SalvarNaConta["estado"], string> = {
@@ -10,6 +11,22 @@ const ROTULOS: Record<SalvarNaConta["estado"], string> = {
 	salvando: "Salvando…",
 	salvo: "Salvo na conta",
 	erro: "Não foi possível salvar",
+};
+
+const ICONE_POR_ESTADO: Record<SalvarNaConta["estado"], IconType> = {
+	inativo: HiCheckCircle,
+	pendente: HiClock,
+	salvando: HiArrowPath,
+	salvo: HiCheckCircle,
+	erro: HiExclamationCircle,
+};
+
+const ESTILO_ICONE: Record<SalvarNaConta["estado"], string> = {
+	inativo: "h-4 w-4 shrink-0 text-white/80",
+	pendente: "h-4 w-4 shrink-0 text-amber-300 animate-pulse",
+	salvando: "h-4 w-4 shrink-0 animate-spin",
+	salvo: "h-4 w-4 shrink-0 text-green-400",
+	erro: "h-4 w-4 shrink-0 text-red-300",
 };
 
 type Props = {
@@ -36,6 +53,8 @@ export default function SalvarNaContaBotao({ conta, autenticado }: Props): JSX.E
 
 	const salvando = conta.estado === "salvando";
 	const publico = conta.visibility === "public";
+	const Icone = ICONE_POR_ESTADO[conta.estado];
+	const rotuloBotao = conta.estado === "salvo" ? "Salvo na conta" : "Salvar na conta";
 
 	const alternarVisibilidade = (): void => {
 		if (
@@ -76,18 +95,26 @@ export default function SalvarNaContaBotao({ conta, autenticado }: Props): JSX.E
 					}}
 					disabled={salvando || !conta.podeSalvar}
 					title={
-						conta.podeSalvar
-							? "Salvar este zine na sua conta"
-							: "Dê um título ao zine para salvar na conta"
+						conta.estado === "salvo"
+							? "Zine salvo na conta"
+							: conta.podeSalvar
+								? "Salvar este zine na sua conta"
+								: "Dê um título ao zine para salvar na conta"
 					}
 					className="ml-auto flex items-center gap-2 rounded-md bg-[var(--purple-dark)] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
 				>
-					<HiCheckCircle aria-hidden className="h-4 w-4 shrink-0" />
-					Salvar na conta
+					<Icone aria-hidden className={ESTILO_ICONE[conta.estado]} />
+					{rotuloBotao}
 				</button>
 			</div>
 
-			<div className="flex flex-wrap items-center justify-center gap-2">
+			<div
+				className={
+					conta.estado === "salvo" && !conta.erro
+						? "sr-only"
+						: "flex flex-wrap items-center justify-center gap-2"
+				}
+			>
 				<span
 					role="status"
 					aria-live="polite"
