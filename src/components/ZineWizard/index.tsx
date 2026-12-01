@@ -48,14 +48,21 @@ export default function ZineWizard({
 	const last = editor.stepNumber >= editor.totalSteps;
 	const first = editor.stepNumber <= 1;
 	const step = STEPS[stepIndex(editor.step)];
+	const tituloDaCapa = editor.cover.title.trim();
 
 	return (
 		<main className="min-h-[var(--altura-conteudo)] bg-[var(--background)] text-[var(--foreground)]">
 			<section className="max-w-5xl mx-auto px-6 py-6 space-y-5">
 				<header className="text-center space-y-1">
-					<h1 className="text-3xl font-bold">
-						Configure seu{" "}
-						<span className="text-[var(--accent)]">Zine</span>
+					<h1 className="text-3xl font-bold break-words">
+						{tituloDaCapa ? (
+							tituloDaCapa
+						) : (
+							<>
+								Configure seu{" "}
+								<span className="text-[var(--accent)]">Zine</span>
+							</>
+						)}
 					</h1>
 					<p className="text-[var(--muted)]">
 						Etapa {editor.stepNumber} de {editor.totalSteps} — {step.label}
