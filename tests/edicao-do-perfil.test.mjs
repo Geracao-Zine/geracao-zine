@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { aceiteLegal } from "./helpers/aceite-legal.mjs";
 import { after, before, beforeEach, test } from "node:test";
 
 process.env.JWT_SECRET = "segredo-de-teste-com-mais-de-32-caracteres!!";
@@ -78,7 +79,7 @@ if (semBanco) {
 	before(async () => {
 		await db.user.deleteMany({ where: { email: { endsWith: "@teste-edicao.local" } } });
 		dona = await db.user.create({
-			data: { email: DONA, name: "Nome do Google", googleId: `sub-${DONA}` },
+			data: { email: DONA, name: "Nome do Google", googleId: `sub-${DONA}`, ...aceiteLegal() },
 		});
 		cookieDona = `${SESSION_COOKIE}=${await signSessionToken({ userId: dona.id, email: DONA })}`;
 	});
@@ -177,7 +178,7 @@ if (semBanco) {
 
 		const OUTRA = "outra@teste-edicao.local";
 		const outra = await db.user.create({
-			data: { email: OUTRA, name: "Outra", googleId: `sub-${OUTRA}` },
+			data: { email: OUTRA, name: "Outra", googleId: `sub-${OUTRA}`, ...aceiteLegal() },
 		});
 		const cookieOutra = `${SESSION_COOKIE}=${await signSessionToken({ userId: outra.id, email: OUTRA })}`;
 

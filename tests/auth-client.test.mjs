@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 const {
 	LOGIN_TIMEOUT_MS,
 	SESSION_INICIAL,
+	aceitarDocumentosLegais,
 	buscarConfig,
 	buscarSessao,
 	entrarComCode,
@@ -17,6 +18,7 @@ const usuario = {
 	name: "Poeta",
 	avatarUrl: "https://exemplo.com/a.png",
 	emailVerified: true,
+	legalAccepted: true,
 };
 
 function resposta(corpo, status = 200) {
@@ -112,6 +114,7 @@ test("buscarSessao normaliza campos opcionais ausentes", async () => {
 	assert.equal(estado.user.name, null);
 	assert.equal(estado.user.avatarUrl, null);
 	assert.equal(estado.user.emailVerified, false);
+	assert.equal(estado.user.legalAccepted, false);
 });
 
 test("entrarComCode envia o code em POST e devolve o usuario", async () => {
@@ -309,4 +312,24 @@ test("sem AbortSignal.timeout o login ainda funciona, so sem prazo", async () =>
 	} finally {
 		AbortSignal.timeout = original;
 	}
+});
+
+test("aceitarDocumentosLegais envia POST e devolve o usuario atualizado", async () => {
+	const { fetcher, chamadas } = espiao(resposta({ user: usuario }));
+
+	const resultado = await aceitarDocumentosLegais(fetcher);
+
+	assert.deepEqual(resultado, { ok: true, user: usuario });
+	assert.equal(chamadas[0].url, "/api/legal/accept");
+	assert.equal(chamadas[0].init.method, "POST");
+	assert.equal(chamadas[0].init.credentials, "same-origin");
+});
+
+test("aceitarDocumentosLegais traduz a falha do servidor", async () => {
+	const { fetcher } = espiao(resposta({ error: "nao_autenticado" }, 401));
+
+	assert.deepEqual(await aceitarDocumentosLegais(fetcher), {
+		ok: false,
+		motivo: "Voce nao esta conectado.",
+	});
 });

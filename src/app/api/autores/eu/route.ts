@@ -24,7 +24,9 @@ function falha(error: unknown): Response {
  */
 export async function GET(request: Request): Promise<Response> {
 	try {
-		const userId = await ownerIdFromSession(request);
+		// Ler o proprio perfil nao escreve nada: a conta pendente precisa
+		// enxergar a tela atras do modal de aceite.
+		const userId = await ownerIdFromSession(request, { exigirAceite: false });
 
 		return json({ autor: await perfilProprio(prisma, userId), eu: true }, 200);
 	} catch (error) {

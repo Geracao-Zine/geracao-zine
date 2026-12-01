@@ -28,6 +28,9 @@ const MENSAGENS: Record<string, string> = {
 	falha_no_login: "Nao foi possivel entrar agora. Tente de novo.",
 	conta_em_conflito: "Este email ja esta ligado a outra conta Google.",
 	email_nao_verificado: "Confirme seu email no Google antes de entrar.",
+	termos_pendentes: "Aceite os Termos de Uso e a Politica de Privacidade para continuar.",
+	falha_ao_aceitar: "Nao foi possivel registrar o aceite agora. Tente de novo.",
+	usuario_nao_encontrado: "Sua conta nao foi encontrada. Entre de novo.",
 };
 
 export function mensagemDeErro(codigo: string): string {
@@ -81,6 +84,7 @@ function usuarioDe(corpo: unknown): PublicUser | null {
 		name: typeof candidato.name === "string" ? candidato.name : null,
 		avatarUrl: typeof candidato.avatarUrl === "string" ? candidato.avatarUrl : null,
 		emailVerified: candidato.emailVerified === true,
+		legalAccepted: candidato.legalAccepted === true,
 	};
 }
 
@@ -193,5 +197,44 @@ export async function sair(fetcher: Fetcher = fetch): Promise<void> {
 		});
 	} catch {
 		return;
+	}
+}
+
+export type ResultadoAceiteLegal =
+	| { ok: true; user: PublicUser }
+	| { ok: false; motivo: string };
+
+export async function aceitarDocumentosLegais(
+	fetcher: Fetcher = fetch,
+): Promise<ResultadoAceiteLegal> {
+	try {
+		const resposta = await fetcher("/api/legal/accept", {
+			method: "POST",
+			credentials: "same-origin",
+			headers: { accept: "application/json" },
+			signal: comPrazo(),
+		});
+		const corpo: unknown = await resposta.json().catch(() => null);
+
+		if (!resposta.ok) {
+			const codigo =
+				typeof corpo === "object" && corpo !== null && typeof (corpo as { error?: unknown }).error === "string"
+					? (corpo as { error: string }).error
+					: "falha_ao_aceitar";
+
+			return { ok: false, motivo: mensagemDeErro(codigo) };
+		}
+
+		const user = usuarioDe(corpo);
+
+		return user
+			? { ok: true, user }
+			: { ok: false, motivo: mensagemDeErro("falha_ao_aceitar") };
+	} catch (erro) {
+		if (ehTimeout(erro)) {
+			return { ok: false, motivo: "O servidor demorou demais para responder. Tente de novo." };
+		}
+
+		return { ok: false, motivo: "Sem conexao com o servidor. Verifique sua rede." };
 	}
 }

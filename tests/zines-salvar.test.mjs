@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { aceiteLegal } from "./helpers/aceite-legal.mjs";
 import { after, before, beforeEach, test } from "node:test";
 
 process.env.JWT_SECRET = "segredo-de-teste-com-mais-de-32-caracteres!!";
@@ -71,7 +72,7 @@ if (semBanco) {
 	before(async () => {
 		await db.user.deleteMany({ where: { email: EMAIL } });
 
-		const user = await db.user.create({ data: { email: EMAIL, name: "Autora", googleId: `sub-${EMAIL}` } });
+		const user = await db.user.create({ data: { email: EMAIL, name: "Autora", googleId: `sub-${EMAIL}`, ...aceiteLegal() } });
 
 		userId = user.id;
 		cookie = `${SESSION_COOKIE}=${await signSessionToken({ userId: user.id, email: EMAIL })}`;

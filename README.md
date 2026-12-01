@@ -5,6 +5,7 @@ Plataforma web para criadores independentes transformarem poesias e textos autor
 ## Sumário
 
 - [O que é um zine](#o-que-é-um-zine)
+- [Documentos legais](#documentos-legais)
 - [Estado do projeto](#estado-do-projeto)
 - [Stack](#stack)
 - [Requisitos](#requisitos)
@@ -47,6 +48,15 @@ O projeto está em desenvolvimento ativo. O roadmap completo, com fases, tarefas
 - Editor de layout livre por componentes, no estilo Canva.
 
 Telas de Biblioteca (`/Library`) e Apoio (`/Support`) são placeholders.
+
+## Documentos legais
+
+- [Termos de Uso](./TERMOS_DE_USO.md)
+- [Política de Privacidade](./POLITICA_DE_PRIVACIDADE.md)
+
+As versões web ficam em `/termos` e `/privacidade`. O aceite é obrigatório
+depois do login: sem ele, as ações da conta ficam bloqueadas e a recusa encerra
+a sessão. A data e a versão aceitas ficam registradas na tabela `users`.
 
 ## Stack
 

@@ -237,7 +237,7 @@ if (semBanco) {
                 const user = await upsertGoogleUser(db, perfil());
                 const publico = toPublicUser(user);
 
-                assert.deepEqual(Object.keys(publico).sort(), ["avatarUrl", "email", "emailVerified", "id", "name"]);
+                assert.deepEqual(Object.keys(publico).sort(), ["avatarUrl", "email", "emailVerified", "id", "legalAccepted", "name"]);
                 assert.equal(publico.googleId, undefined);
                 assert.equal(publico.createdAt, undefined);
         });

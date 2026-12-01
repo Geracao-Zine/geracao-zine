@@ -172,6 +172,7 @@ if (semBanco) {
                         name: "Sessao",
                         avatarUrl: null,
                         emailVerified: false,
+                        legalAccepted: false,
                 });
                 assert.equal(corpo.user.googleId, undefined);
         });

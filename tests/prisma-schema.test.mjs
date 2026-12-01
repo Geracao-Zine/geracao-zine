@@ -145,3 +145,21 @@ test("a migration do model Zine cria a tabela, o enum e os indices", async () =>
   assert.match(sql, /CREATE INDEX "zines_visibility_updatedAt_idx"/);
   assert.match(sql, /ON DELETE CASCADE/);
 });
+
+// --- Aceite dos documentos legais ------------------------------------------
+
+test("User guarda data e versao do aceite de cada documento", () => {
+        const bloco = schema.slice(schema.indexOf("model User"), schema.indexOf("enum ZineVisibility"));
+
+        for (const campo of ["termsAcceptedAt", "termsVersion", "privacyAcceptedAt", "privacyVersion"]) {
+                assert.match(bloco, new RegExp(`^\\s*${campo}\\s+`, "m"), `falta o campo ${campo}`);
+        }
+});
+
+test("a migration do aceite adiciona as quatro colunas", async () => {
+        const sql = await ler("prisma/migrations/20261202130000_add_legal_acceptance/migration.sql");
+
+        for (const coluna of ["termsAcceptedAt", "termsVersion", "privacyAcceptedAt", "privacyVersion"]) {
+                assert.match(sql, new RegExp(`ADD COLUMN\\s+"${coluna}"`));
+        }
+});

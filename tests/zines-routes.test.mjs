@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { aceiteLegal } from "./helpers/aceite-legal.mjs";
 import { after, before, beforeEach, test } from "node:test";
 
 process.env.JWT_SECRET = "segredo-de-teste-com-mais-de-32-caracteres!!";
@@ -101,7 +102,7 @@ if (semBanco) {
         const limpar = () => db.user.deleteMany({ where: { email: { endsWith: "@teste-zine.local" } } });
 
         async function criarUsuario(email) {
-                return db.user.create({ data: { email, name: email, googleId: `sub-${email}` } });
+                return db.user.create({ data: { email, name: email, googleId: `sub-${email}`, ...aceiteLegal() } });
         }
 
         let dono;

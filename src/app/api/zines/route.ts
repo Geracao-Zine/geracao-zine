@@ -39,7 +39,7 @@ export async function GET(request: Request): Promise<Response> {
                 // Sessao opcional: um visitante ve a biblioteca, so nao ve favoritos.
                 // Token forjado, porem, continua sendo erro: engoli-lo faria um
                 // cookie invalido passar por visitante.
-                const viewerId = await ownerIdFromSession(request).catch((error: unknown) => {
+                const viewerId = await ownerIdFromSession(request, { exigirAceite: escopo !== "public" }).catch((error: unknown) => {
                         if (error instanceof ZineError && error.code === "nao_autenticado") {
                                 return null;
                         }

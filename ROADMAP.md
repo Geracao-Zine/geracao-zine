@@ -362,6 +362,12 @@ O primeiro passo já está no código: `/Perfil/[id]` mostra avatar, nome e os z
 - [ ] Acessibilidade auditada com leitor de tela. A Fase 9 acrescenta o texto alternativo das imagens (7.9), que é pré-requisito.
 - [ ] Debounce na gravação do rascunho (era 4.5): hoje `localStorage` é escrito a cada tecla. Vira requisito de 8.3, quando a gravação passar a ir para o servidor.
 
+### Pendências jurídicas para o MVP
+
+- [ ] Revisar os Termos de Uso e a Política de Privacidade com profissional jurídico antes do lançamento oficial.
+- [ ] Definir se a marca Geração Zine será registrada antes da divulgação oficial. O registro não é requisito para publicar os documentos, mas é recomendável para exclusividade do nome.
+- [ ] Confirmar com jurídico/contábil os prazos de retenção adotados na Política: até 30 dias para dados da conta após exclusão e até 12 meses para mensagens de contato.
+
 ## Convenções de código
 
 - TypeScript estrito, sem `any`, com tipos de retorno explícitos em funções exportadas.

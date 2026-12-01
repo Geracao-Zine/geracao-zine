@@ -11,10 +11,12 @@ import {
 	type JSX,
 	type ReactNode,
 } from "react";
+import dynamic from "next/dynamic";
 import type { PublicUser } from "@/lib/auth/users";
 import {
 	SESSION_INICIAL,
 	buscarConfig,
+	aceitarDocumentosLegais,
 	buscarSessao,
 	entrarComCode,
 	sair,
@@ -27,8 +29,13 @@ export type UseSession = {
 	config: ConfigPublica;
 	entrar: (code: string) => Promise<string | null>;
 	desconectar: () => Promise<void>;
+	aceitarLegal: () => Promise<string | null>;
 	recarregar: () => void;
 };
+
+const ModalAceiteLegal = dynamic(() => import("@/components/ModalAceiteLegal"), {
+        ssr: false,
+});
 
 const Contexto = createContext<UseSession | null>(null);
 
@@ -127,17 +134,40 @@ export function ProvedorDeSessao({ children }: Props): JSX.Element {
 		}
 	}, []);
 
+	const aceitarLegal = useCallback(async (): Promise<string | null> => {
+		const resultado = await aceitarDocumentosLegais();
+
+		if (!resultado.ok) {
+			return resultado.motivo;
+		}
+
+		if (montado.current) {
+			setSessao({ status: "autenticado", user: resultado.user });
+		}
+
+		return null;
+	}, []);
+
 	const recarregar = useCallback((): void => {
 		setSessao(SESSION_INICIAL);
 		setTentativa((n) => n + 1);
 	}, []);
 
 	const valor = useMemo(
-		() => ({ sessao, config, entrar, desconectar, recarregar }),
-		[sessao, config, entrar, desconectar, recarregar]
+		() => ({ sessao, config, entrar, desconectar, aceitarLegal, recarregar }),
+		[sessao, config, entrar, desconectar, aceitarLegal, recarregar]
 	);
 
-	return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
+	const aceitePendente = sessao.status === "autenticado" && !sessao.user.legalAccepted;
+
+	return (
+		<Contexto.Provider value={valor}>
+			{children}
+			{aceitePendente && (
+				<ModalAceiteLegal onAceitar={aceitarLegal} onRecusar={desconectar} />
+			)}
+		</Contexto.Provider>
+	);
 }
 
 /** Sessao da aplicacao. Precisa estar sob `ProvedorDeSessao` (ver o layout). */

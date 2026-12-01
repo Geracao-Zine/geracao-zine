@@ -29,7 +29,7 @@ type Contexto = { params: Promise<{ id: string }> };
 export async function GET(request: Request, contexto: Contexto): Promise<Response> {
 	try {
 		const { id } = await contexto.params;
-		const viewerId = await ownerIdFromSession(request).catch((error: unknown) => {
+		const viewerId = await ownerIdFromSession(request, { exigirAceite: false }).catch((error: unknown) => {
 			if (error instanceof ZineError && error.code === "nao_autenticado") {
 				return null;
 			}

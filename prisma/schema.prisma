@@ -16,36 +16,43 @@ datasource db {
 /// pode mudar de dono na Google, entao ele identifica a conta apenas na primeira
 /// entrada, quando ainda nao existe `googleId` vinculado.
 model User {
-  id            String   @id @default(uuid()) @db.Uuid
-  email         String   @unique
+  id                String    @id @default(uuid()) @db.Uuid
+  email             String    @unique
   /// Nome que veio do Google. O login reescreve este campo a cada entrada.
-  name          String?
-  avatarUrl     String?
-  googleId      String?  @unique
-  emailVerified Boolean  @default(false)
+  name              String?
+  avatarUrl         String?
+  googleId          String?   @unique
+  emailVerified     Boolean   @default(false)
   /// Nome escolhido no perfil. Vence `name` na exibicao.
   ///
   /// Campo separado de proposito: `upsertGoogleUser` reescreve `name` a cada
   /// login, entao guardar a escolha do autor la apagaria a edicao na entrada
   /// seguinte. Vazio significa "use o nome do Google".
-  displayName   String?
+  displayName       String?
   /// Texto curto do perfil. Nulo ou vazio nao desenha a secao.
-  bio           String?
+  bio               String?
   /// Handle publico, sem o `@`. Sempre minusculo: a unicidade do Postgres
   /// diferencia maiuscula, entao normalizar na escrita evita `Ana` e `ana`
   /// conviverem como handles diferentes.
-  username      String?  @unique
+  username          String?   @unique
   /// Desligado, o perfil responde 404 para terceiros. O zine continua publico:
   /// some o perfil, nao o credito de quem publicou.
-  profilePublic Boolean  @default(true)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  profilePublic     Boolean   @default(true)
+  /// Aceite dos documentos legais. As versoes ficam ao lado da data para que
+  /// uma mudanca nos Termos ou na Politica exija um novo aceite sem apagar o
+  /// historico de quando o usuario aceitou a versao anterior.
+  termsAcceptedAt   DateTime?
+  termsVersion      String?
+  privacyAcceptedAt DateTime?
+  privacyVersion    String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
   zines     Zine[]
   favorites Favorite[]
   /// Relacoes de seguir: quem este usuario segue e quem o segue.
-  following Follow[] @relation("Following")
-  followers Follow[] @relation("Followers")
+  following Follow[]   @relation("Following")
+  followers Follow[]   @relation("Followers")
 
   @@map("users")
 }

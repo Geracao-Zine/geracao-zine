@@ -38,7 +38,7 @@ async function idDoPedido(contexto: Contexto): Promise<string> {
 export async function GET(request: Request, contexto: Contexto): Promise<Response> {
         try {
                 const id = await idDoPedido(contexto);
-                const dono = await ownerIdFromSession(request).catch(() => null);
+                const dono = await ownerIdFromSession(request, { exigirAceite: false }).catch(() => null);
 
                 if (dono) {
                         try {

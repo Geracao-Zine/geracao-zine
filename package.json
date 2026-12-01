@@ -24,6 +24,7 @@
     "@prisma/client": "^7.10.1",
     "google-auth-library": "^11.3.4",
     "jose": "^6.2.18",
+    "marked": "^16.4.2",
     "next": "16.4.6",
     "pdf-lib": "^1.17.1",
     "react": "19.3.1",

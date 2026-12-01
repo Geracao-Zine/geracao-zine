@@ -360,3 +360,27 @@ invalido respondendo "zine nao encontrado" confunde quem depura — por isso
 
 O card do dono nao recebe a camada: convivem ali "Editar" e o seletor de
 visibilidade, que um link por cima engoliria.
+
+## Termos de Uso e Política de Privacidade
+
+Os documentos vivem na raiz (`TERMOS_DE_USO.md` e `POLITICA_DE_PRIVACIDADE.md`)
+e são a fonte única do texto. `src/lib/legal/docs.ts` importa os dois com
+`?raw`, converte com `marked` e troca os links relativos do GitHub pelas rotas
+`/termos` e `/privacidade`. O mesmo HTML alimenta as páginas públicas e o modal
+de aceite. O `next.config.ts` precisa manter a regra do Turbopack para `.md`.
+
+`src/lib/legal.ts` contém só as versões e `aceitouDocumentosAtuais`, sem importar
+Markdown: os testes de Node e as rotas de autenticação importam esse módulo, e um
+`.md?raw` ali quebraria o runner com `ERR_UNKNOWN_FILE_EXTENSION`.
+
+O aceite é conferido no banco, não no cookie. `ownerIdFromSession` exige as
+versões atuais por padrão e responde `403 termos_pendentes`; leituras públicas
+passam `{ exigirAceite: false }`. `POST /api/legal/accept` grava data e versão, e
+`toPublicUser` devolve `legalAccepted`. No cliente, o `ProvedorDeSessao` monta o
+`ModalAceiteLegal` (carregado com `next/dynamic`) quando o usuário está logado e
+sem aceite; recusar chama o logout.
+
+Ao publicar uma mudança relevante, atualize a data nos dois `.md` e incremente
+`TERMS_VERSION`/`PRIVACY_VERSION` em `src/lib/legal.ts`. O novo aceite invalida
+os anteriores automaticamente. `tests/aceite-legal.test.mjs` cobre a regra, os
+dados reais dos documentos e o bloqueio/liberação com Postgres.

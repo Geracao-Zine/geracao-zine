@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function SupportPage() {
   return (
     <main className="min-h-[var(--altura-conteudo)] bg-[var(--background)] text-[var(--foreground)]">
@@ -23,6 +25,18 @@ export default function SupportPage() {
           </button>
 
         </div>
+
+        <p className="mt-8 text-sm text-[var(--muted)]">
+          Ao usar o Geração Zine, você concorda com os{" "}
+          <Link href="/termos" className="font-semibold text-[var(--accent)] underline-offset-2 hover:underline">
+            Termos de Uso
+          </Link>{" "}
+          e com a{" "}
+          <Link href="/privacidade" className="font-semibold text-[var(--accent)] underline-offset-2 hover:underline">
+            Política de Privacidade
+          </Link>
+          .
+        </p>
 
       </section>
     </main>

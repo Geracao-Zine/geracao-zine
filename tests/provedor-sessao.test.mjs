@@ -13,6 +13,7 @@ function ler(rel) {
 const provedor = ler("src/components/ProvedorDeSessao/index.tsx");
 const layout = ler("src/app/layout.tsx");
 const hook = ler("src/hooks/useSession.ts");
+const modalLegal = ler("src/components/ModalAceiteLegal/index.tsx");
 
 test("a sessao tem um dono unico no layout", () => {
         // Sem provedor, cada `useSession` fazia sua propria requisicao e guardava
@@ -64,5 +65,13 @@ test("entrar e sair atualizam o mesmo estado que o resto da tela le", () => {
 test("o valor do contexto nao e recriado a cada render", () => {
         // Identidade nova a cada render faria todo consumidor re-renderizar junto,
         // e o efeito do login recriaria o cliente do Google sem necessidade.
-        assert.match(provedor, /\[sessao, config, entrar, desconectar, recarregar\]/);
+        assert.match(provedor, /\[sessao, config, entrar, desconectar, aceitarLegal, recarregar\]/);
+});
+
+test("o aceite legal bloqueia a interface e a recusa encerra a sessao", () => {
+        assert.match(provedor, /sessao\.status === "autenticado" && !sessao\.user\.legalAccepted/);
+        assert.match(provedor, /<ModalAceiteLegal onAceitar=\{aceitarLegal\} onRecusar=\{desconectar\} \/>/);
+        assert.match(modalLegal, /onCancel=\{\(event\) => \{\s*event\.preventDefault\(\);/);
+        assert.match(modalLegal, /await onRecusar\(\);/);
+        assert.match(modalLegal, /router\.replace\("\/"\)/);
 });
