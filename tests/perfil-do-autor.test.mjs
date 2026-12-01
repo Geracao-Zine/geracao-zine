@@ -70,6 +70,12 @@ if (semBanco) {
 
 	beforeEach(async () => {
 		await db.zine.deleteMany({ where: { owner: { email: { endsWith: "@teste-perfil.local" } } } });
+		// Os campos de perfil mudam de teste para teste; a limpeza evita que um
+		// handle ou um perfil desligado de um caso vaze para o seguinte.
+		await db.user.updateMany({
+			where: { email: { endsWith: "@teste-perfil.local" } },
+			data: { displayName: null, bio: null, username: null, profilePublic: true },
+		});
 	});
 
 	after(async () => {
@@ -160,5 +166,98 @@ if (semBanco) {
 		const corpo = await (await zines.GET(new Request(`${BASE}/api/zines?scope=public`))).json();
 
 		assert.equal(corpo.zines[0].author.id, autora.id);
+	});
+
+	// --- Fase 10: handle, bio e perfil desligado -------------------------
+
+	test("perfil responde pelo handle e pelo uuid", async () => {
+		await db.user.update({ where: { id: autora.id }, data: { username: "autora-teste" } });
+
+		const porHandle = await pedirPerfil("@autora-teste", null);
+		const porUuid = await pedirPerfil(autora.id, null);
+
+		assert.equal(porHandle.response.status, 200);
+		assert.equal(porHandle.corpo.autor.id, autora.id);
+		assert.equal(porUuid.corpo.autor.id, autora.id, "link antigo por uuid continua valendo");
+	});
+
+	test("o handle sai no payload do perfil e na tag do zine", async () => {
+		await db.user.update({ where: { id: autora.id }, data: { username: "autora-teste" } });
+		await criarZine("Publicado", "public");
+
+		const { corpo } = await pedirPerfil("@autora-teste", null);
+
+		assert.equal(corpo.autor.username, "autora-teste");
+		assert.equal(corpo.autor.zines[0].author.username, "autora-teste");
+	});
+
+	test("handle que nao existe responde 404", async () => {
+		const { response } = await pedirPerfil("@ninguem-aqui", null);
+
+		assert.equal(response.status, 404);
+	});
+
+	test("o nome escolhido no perfil vence o nome da conta", async () => {
+		await db.user.update({ where: { id: autora.id }, data: { displayName: "Nome Escolhido" } });
+
+		const { corpo } = await pedirPerfil(autora.id, null);
+
+		assert.equal(corpo.autor.name, "Nome Escolhido");
+	});
+
+	test("a bio aparece no perfil publico", async () => {
+		await db.user.update({ where: { id: autora.id }, data: { bio: "Faco zines de rua." } });
+
+		const { corpo } = await pedirPerfil(autora.id, null);
+
+		assert.equal(corpo.autor.bio, "Faco zines de rua.");
+	});
+
+	test("perfil desligado responde 404 para terceiros", async () => {
+		await db.user.update({ where: { id: autora.id }, data: { profilePublic: false } });
+
+		const semSessao = await pedirPerfil(autora.id, null);
+		const outroLeitor = await pedirPerfil(autora.id, cookieLeitor);
+
+		assert.equal(semSessao.response.status, 404);
+		assert.equal(outroLeitor.response.status, 404, "desligado some para todo mundo menos o dono");
+	});
+
+	test("o dono continua vendo o proprio perfil desligado", async () => {
+		await db.user.update({ where: { id: autora.id }, data: { profilePublic: false } });
+
+		const { response, corpo } = await pedirPerfil(autora.id, cookieAutora);
+
+		// Sem isto, desligar trancaria a unica tela onde da para religar.
+		assert.equal(response.status, 200);
+		assert.equal(corpo.eu, true);
+	});
+
+	test("perfil desligado tira o link da tag, mas mantem o credito", async () => {
+		await db.user.update({ where: { id: autora.id }, data: { profilePublic: false } });
+		await criarZine("Publicado", "public");
+
+		const corpo = await (await zines.GET(new Request(`${BASE}/api/zines?scope=public`))).json();
+		const autor = corpo.zines[0].author;
+
+		// Some o perfil, nao o zine: o nome continua creditando a autoria.
+		assert.equal(autor.id, null, "sem id a tag do card vira texto");
+		assert.equal(autor.username, null, "sem handle a tag nao tem endereco");
+		assert.equal(autor.name, "Autora Teste");
+	});
+
+	test("o dono ve os proprios rascunhos no seu perfil", async () => {
+		await criarZine("Publicado", "public");
+		await criarZine("Rascunho", "private");
+
+		const proprio = await pedirPerfil(autora.id, cookieAutora);
+		const outro = await pedirPerfil(autora.id, cookieLeitor);
+
+		assert.deepEqual(
+			proprio.corpo.autor.zines.map((z) => z.title).sort(),
+			["Publicado", "Rascunho"],
+			"o dono ve os rascunhos na propria visita"
+		);
+		assert.deepEqual(outro.corpo.autor.zines.map((z) => z.title), ["Publicado"]);
 	});
 }

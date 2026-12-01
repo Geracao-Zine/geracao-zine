@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import type { JSX } from "react";
 import { useEffect, useState } from "react";
@@ -15,12 +16,12 @@ type Estado =
 /**
  * Perfil publico de quem publica zines.
  *
- * A tela e a mesma para todo mundo: uma vitrine dos zines publicos do autor.
- * O `eu` que a API calcula pela sessao so muda o texto de perfil vazio — a
- * acao de editar perfil ainda nao existe, e o plano dela esta no ROADMAP.
+ * A tela e a mesma para todo mundo: uma vitrine do que o autor publicou. O
+ * `eu` que a API calcula pela sessao muda duas coisas — o botao de editar e o
+ * fato de o dono ver tambem os proprios rascunhos.
  *
- * Nada aqui decide permissao: a lista ja vem filtrada por `visibility`
- * publica no servidor, entao zine privado nao chega a esta tela.
+ * Nada aqui decide permissao: quem filtra `visibility` e o servidor, e a lista
+ * de rascunhos so vem quando o pedido traz a sessao do dono.
  */
 export default function PerfilPage(): JSX.Element {
 	const { id } = useParams<{ id: string }>();
@@ -70,6 +71,8 @@ export default function PerfilPage(): JSX.Element {
 	const { perfil, eu } = estado;
 	const nome = perfil.name?.trim() || "Autor sem nome";
 	const inicial = nome.slice(0, 1).toUpperCase();
+	const handle = perfil.username?.trim() || null;
+	const bio = perfil.bio?.trim() || null;
 
 	return (
 		<main className="min-h-[var(--altura-conteudo)] bg-[var(--background)] px-6 py-16 text-[var(--foreground)]">
@@ -100,11 +103,44 @@ export default function PerfilPage(): JSX.Element {
 
 					<div className="min-w-0">
 						<h1 className="text-3xl font-bold" data-testid="nome-do-autor">{nome}</h1>
+						{handle ? (
+							// O handle e o endereco publico do autor: mostrar deixa a pessoa
+							// saber o que divulgar. Vem sem `@` da API e o desenho o poe.
+							<p className="text-sm text-[var(--muted)]" data-testid="handle-do-autor">
+								@{handle}
+							</p>
+						) : null}
 						<p className="text-sm text-[var(--muted)]" data-testid="total-de-zines">
-							{perfil.zines.length === 1 ? "1 zine publico" : `${perfil.zines.length} zines publicos`}
+							{eu
+								? perfil.zines.length === 1
+									? "1 zine seu"
+									: `${perfil.zines.length} zines seus`
+								: perfil.zines.length === 1
+									? "1 zine publico"
+									: `${perfil.zines.length} zines publicos`}
 						</p>
 					</div>
+
+					{eu ? (
+						// So aparece para o dono. A permissao nao depende disto: a API de
+						// edicao nem aceita id, entao esconder o botao e conveniencia.
+						<Link
+							href="/Perfil/editar"
+							className="ml-auto shrink-0 rounded-full border border-zinc-400 px-4 py-1.5 text-sm font-semibold text-[var(--foreground)] transition hover:border-[var(--purple-dark)] hover:text-[var(--purple-dark)] dark:border-zinc-600"
+							data-testid="botao-editar-perfil"
+						>
+							Editar perfil
+						</Link>
+					) : null}
 				</div>
+
+				{bio ? (
+					// `whitespace-pre-line` respeita as quebras que o autor digitou; o texto
+					// sai como texto, nunca como HTML, entao nao ha o que escapar na tela.
+					<p className="mb-10 max-w-2xl whitespace-pre-line text-[var(--muted)]" data-testid="bio-do-autor">
+						{bio}
+					</p>
+				) : null}
 
 				{perfil.zines.length === 0 ? (
 					<p className="rounded-xl border border-dashed border-zinc-300 px-6 py-12 text-center text-[var(--muted)] dark:border-zinc-700">

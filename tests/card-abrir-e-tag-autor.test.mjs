@@ -67,13 +67,14 @@ test("o nome do autor aparece como tag arredondada com arroba", () => {
 	// autor, e nao mais uma linha qualquer.
 	assert.match(card, /data-testid="tag-autor"/);
 	assert.match(card, /rounded-full border border-zinc-300/);
-	assert.match(card, /\{nomeDoAutor \? `@\$\{autor\}` : autor\}/);
+	assert.match(card, /\{handle \|\| nomeDoAutor \? `@\$\{autor\}` : autor\}/);
 });
 
-test("sem nome, a tag nao inventa um arroba vazio", () => {
+test("sem nome nem handle, a tag nao inventa um arroba vazio", () => {
 	// "@Autor sem nome" seria pior que o texto puro.
 	assert.match(card, /const nomeDoAutor = zine\.author\.name\?\.trim\(\) \|\| null;/);
-	assert.match(card, /const autor = nomeDoAutor \?\? "Autor sem nome";/);
+	assert.match(card, /const handle = zine\.author\.username\?\.trim\(\) \|\| null;/);
+	assert.match(card, /const autor = handle \?\? nomeDoAutor \?\? "Autor sem nome";/);
 });
 
 test("a tag nao estoura o card com nome comprido", () => {
@@ -92,8 +93,11 @@ test("a tag do autor nao e o unico lugar com o nome", () => {
 });
 
 test("a tag leva ao perfil do autor", () => {
-        // O "@" sozinho promete um perfil; sem link seria enfeite.
-        assert.match(card, /href=\{`\/Perfil\/\$\{zine\.author\.id\}`\}/);
+	// O "@" sozinho promete um perfil; sem link seria enfeite. O handle e o
+	// endereco preferido; sem ele, o uuid segue valendo.
+	assert.match(card, /const enderecoDoPerfil = handle/);
+	assert.match(card, /\/Perfil\/@\$\{handle\}/);
+	assert.match(card, /href=\{enderecoDoPerfil\}/);
 });
 
 test("a tag fica acima da camada que abre o zine", () => {
@@ -102,9 +106,10 @@ test("a tag fica acima da camada que abre o zine", () => {
         assert.match(card, /relative z-10 mb-2 inline-flex w-fit max-w-full items-center truncate rounded-full/);
 });
 
-test("sem id do autor a tag continua texto", () => {
-        // Link para lugar nenhum e pior do que nenhum link.
-        assert.match(card, /\{zine\.author\.id \? \(/);
+test("sem endereco do autor a tag continua texto", () => {
+        // Link para lugar nenhum e pior do que nenhum link. Perfil desligado
+        // chega aqui sem id e sem handle, e entao cai no texto.
+        assert.match(card, /\{enderecoDoPerfil \? \(/);
 });
 
 test("a capa deixa o clique passar para o link do card", () => {

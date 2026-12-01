@@ -317,28 +317,29 @@ O primeiro passo já está no código: `/Perfil/[id]` mostra avatar, nome e os z
 
 ### O que já existe
 
-- `GET /api/autores/[id]` devolve `{ autor: { id, name, avatarUrl, zines }, eu }`. Sem sessão também responde; `eu` vem da sessão, nunca do cliente.
-- `author.id` passou a sair na API de zines (dentro de `author`, não como `ownerId` de topo) — é o que dá à tag um endereço.
-- A tela é somente leitura para todos, inclusive para o dono.
+- `GET /api/autores/[id]` responde por uuid **ou** `@handle` e devolve `{ autor: { id, name, avatarUrl, username, bio, profilePublic, zines }, eu }`. Sem sessão também responde; `eu` vem da sessão, nunca do cliente.
+- `author.id` sai na API de zines (dentro de `author`, não como `ownerId` de topo) — é o que dá à tag um endereço. `author.username` acompanha, e a tag prefere o handle.
+- `GET` e `PATCH /api/autores/eu` são as rotas do dono. O id vem sempre da sessão: a rota não tem `[id]`, então não há como apontar para outra conta.
+- `/Perfil/editar` é o formulário: nome de exibição, `@`, bio e o interruptor de perfil público.
 
 ### Itens
 
 | Item | Esforço | Depende de | Entrega |
 |---|---|---|---|
-| 10.1 Editar perfil (dono) | M | 10.2 | Rota `/Perfil/editar` e `PATCH /api/autores/eu`. Só o dono da sessão edita o próprio perfil; id na URL nunca decide permissão. Campos: nome de exibição, avatar, bio curta. |
+| 10.1 Editar perfil (dono) | feito | — | Rota `/Perfil/editar` e `PATCH /api/autores/eu`. Só o dono da sessão edita o próprio perfil; id na URL nunca decide permissão. Campos: nome de exibição, bio curta. O avatar segue o do Google (10.2 continua aberto). |
 | 10.2 Upload de avatar | M | 7.3 | Reaproveita a decisão de onde ficam os bytes das imagens. Sem isso, só resta colar uma URL — que é o que a conta do Google já entrega. |
-| 10.3 Handle público (`@nome`) | M | 10.1 | Coluna `username` única no `User`, com regra de formato e lista de reservados. Troca `/Perfil/<uuid>` por `/Perfil/@handle`, mantendo o uuid como redirecionamento para não quebrar link antigo. Sem isso o `@` da tag é só enfeite. |
-| 10.4 Bio e links | P | 10.1 | Texto curto com limite e links (site, rede social) com validação de esquema. Texto de terceiro em página pública pede escape e limite de tamanho. |
-| 10.5 Perfil desligado | P | 10.1 | Interruptor "não quero perfil público". Desligado, `/Perfil/<id>` responde 404 e a tag do card volta a ser texto — não some o zine, some o perfil. |
-| 10.6 Zines privados no próprio perfil | P | 10.1 | O dono vê os próprios rascunhos na sua visita; os demais continuam vendo só os públicos. Hoje o dono vê a mesma lista de todo mundo. |
+| 10.3 Handle público (`@nome`) | feito | 10.1 | Coluna `username` única no `User`, com regra de formato e lista de reservados. `/Perfil/@handle` funciona e o `/Perfil/<uuid>` continua valendo, sem redirecionamento: os dois resolvem o mesmo perfil, então link antigo não quebra. |
+| 10.4 Bio e links | P | 10.1 | Texto curto com limite e links (site, rede social) com validação de esquema. A bio entrou em 10.1 com limite de tamanho; os links continuam pendentes. |
+| 10.5 Perfil desligado | feito | 10.1 | Interruptor "não quero perfil público". Desligado, `/Perfil/<id>` responde 404 para terceiros e a tag do card volta a ser texto — não some o zine, some o perfil. O dono continua vendo o próprio. |
+| 10.6 Zines privados no próprio perfil | feito | 10.1 | O dono vê os próprios rascunhos na sua visita; os demais continuam vendo só os públicos. Quem decide é a sessão, nunca um parâmetro da URL. |
 | 10.7 Ordem e destaque | P | 10.6 | O autor escolhe o que fica no topo. Sem isso, o perfil ordena por `updatedAt` e um rascunho mexido hoje sobe por cima da obra acabada. |
 | 10.8 Moderação do perfil | M | 8.9, 10.4 | Denúncia de bio e avatar, remoção pelo dono do espaço. Mesma obrigação que 8.9 cria para zine público, agora sobre texto de perfil. |
 
-### Decisões pendentes
+### Decisões tomadas na implementação
 
-1. **Handle ou uuid na URL** (10.3): handle é o que as pessoas esperam de um `@`, mas exige coluna única, regra de formato e reservados (`api`, `admin`, `Library`, `Perfil`). O uuid funciona hoje e é feio.
-2. **Avatar próprio ou só o do Google** (10.2): aceitar upload abre moderação de imagem e custo de storage. Manter só o do Google é honesto e limita o autor.
-3. **Perfil desligado some com o quê** (10.5): desligar esconde o perfil ou também tira o crédito de autoria nos zines? Tirar o crédito prejudica quem publicou; esconder só o perfil é o mínimo.
+1. **Handle ou uuid na URL** (10.3): os dois. O handle é o endereço curto e é o que a tag usa quando existe; o uuid continua respondendo para não quebrar link já divulgado. Não há redirecionamento porque não há endereço canônico a impor — quem não escolheu handle não pode ficar sem link.
+2. **Perfil desligado some com o quê** (10.5): só o perfil. O crédito de autoria nos zines permanece com nome e foto; tiram-se apenas `id` e `username` do `author`, e é isso que faz a tag voltar a ser texto.
+3. **Onde mora o nome escolhido** (10.1): em `displayName`, e não em `name`. O login do Google sobrescreve `name` e `avatarUrl` a cada entrada — gravar a escolha em `name` faria o próximo login apagá-la. `profilePublic` segue a mesma lógica: a privacidade escolhida não é do Google.
 
 ### Riscos
 

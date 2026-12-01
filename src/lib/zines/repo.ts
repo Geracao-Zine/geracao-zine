@@ -6,10 +6,16 @@ import { ZineError } from "./errors.ts";
 import { slugWithSuffix, slugify } from "./slug.ts";
 
 export type ZineAuthor = {
-        /** Id da conta. E o endereco do perfil publico do autor. */
-        id: string;
+        /**
+         * Id da conta. E o endereco do perfil publico quando o autor nao tem
+         * handle. Nulo quando o perfil foi desligado: sem id, a tag do card
+         * volta a ser texto, porque o perfil nao existe mais para quem le.
+         */
+        id: string | null;
         name: string | null;
         avatarUrl: string | null;
+        /** Handle sem o `@`. Quando existe, e o endereco preferido do perfil. */
+        username: string | null;
 };
 
 /**
@@ -33,7 +39,21 @@ export type PublicZine = {
         favorited: boolean;
 };
 
-type ZineComAutor = ZineModel & { owner?: ZineAuthor | null };
+/**
+ * O autor como vem do banco (select `AUTOR`). Separado de `ZineAuthor`, que e o
+ * que sai para o cliente: `displayName` e `profilePublic` existem so aqui e
+ * decidem o que o `author` publico vai mostrar.
+ */
+type AutorDoBanco = {
+        id: string;
+        name: string | null;
+        displayName: string | null;
+        avatarUrl: string | null;
+        username: string | null;
+        profilePublic: boolean;
+};
+
+type ZineComAutor = ZineModel & { owner?: AutorDoBanco | null };
 
 /**
  * `viewerId` decide `mine`; `favorited` vem de quem consultou, porque depende
@@ -54,16 +74,43 @@ export function toPublicZine(
                 createdAt: zine.createdAt.toISOString(),
                 updatedAt: zine.updatedAt.toISOString(),
                 author: {
-                        id: zine.owner?.id ?? zine.ownerId,
-                        name: zine.owner?.name ?? null,
+                        // Perfil desligado nao tem endereco publico: o credito de autoria
+                        // continua (nome e foto), mas a tag deixa de ser link. O item 10.5
+                        // pede exatamente isso — some o perfil, nao o zine.
+                        id:
+                                zine.owner?.profilePublic === false
+                                        ? null
+                                        : (zine.owner?.id ?? zine.ownerId),
+                        name: nomeExibido(zine.owner),
                         avatarUrl: zine.owner?.avatarUrl ?? null,
+                        username:
+                                zine.owner?.profilePublic === false ? null : (zine.owner?.username ?? null),
                 },
                 mine: viewerId !== null && zine.ownerId === viewerId,
                 favorited,
         };
 }
 
-const AUTOR = { select: { id: true, name: true, avatarUrl: true } } as const;
+const AUTOR = {
+        select: {
+                id: true,
+                name: true,
+                displayName: true,
+                avatarUrl: true,
+                username: true,
+                profilePublic: true,
+        },
+} as const;
+
+// O nome escolhido no perfil vence o do Google. Sem `displayName`, o `name` da
+// conta e o melhor palpite: e o nome que a pessoa ja usa ao entrar.
+function nomeExibido(
+        owner: { name: string | null; displayName?: string | null } | null | undefined
+): string | null {
+        const escolhido = owner?.displayName?.trim();
+
+        return escolhido && escolhido.length > 0 ? escolhido : (owner?.name ?? null);
+}
 
 function isUniqueViolation(error: unknown): boolean {
         return typeof error === "object" && error !== null && (error as { code?: unknown }).code === "P2002";
@@ -358,9 +405,14 @@ export async function unfavoriteZine(db: PrismaClient, userId: string, zineId: s
 /** Perfil publico de quem escreve. O email fica de fora: nao e dado publico. */
 export type PerfilDoAutor = {
         id: string;
+        /** Nome de exibicao: o escolhido no perfil, ou o do Google. */
         name: string | null;
         avatarUrl: string | null;
-        /** Zines publicos do autor, do mais recente para o mais antigo. */
+        /** Handle sem o `@`. Nulo enquanto o autor nao escolheu um. */
+        username: string | null;
+        bio: string | null;
+        profilePublic: boolean;
+        /** Zines do autor, do mais recente para o mais antigo. */
         zines: PublicZine[];
 };
 
@@ -381,15 +433,28 @@ export async function getPublicProfile(
 
         const autor = await db.user.findUnique({
                 where: { id: autorId },
-                select: { id: true, name: true, avatarUrl: true },
+                select: {
+                        id: true,
+                        name: true,
+                        displayName: true,
+                        avatarUrl: true,
+                        username: true,
+                        bio: true,
+                        profilePublic: true,
+                },
         });
 
         if (!autor) {
                 throw new ZineError("autor_nao_encontrado", 404);
         }
 
+        // O dono ve os proprios rascunhos na sua visita (10.6). Para os demais a
+        // lista continua sendo so o que foi publicado: quem decide e a sessao,
+        // nunca um parametro da URL.
+        const proprio = viewerId !== null && viewerId === autorId;
+
         const zines = await db.zine.findMany({
-                where: { ownerId: autorId, visibility: "public" },
+                where: proprio ? { ownerId: autorId } : { ownerId: autorId, visibility: "public" },
                 orderBy: { updatedAt: "desc" },
                 include: { owner: AUTOR },
         });
@@ -398,8 +463,11 @@ export async function getPublicProfile(
 
         return {
                 id: autor.id,
-                name: autor.name,
+                name: nomeExibido(autor),
                 avatarUrl: autor.avatarUrl,
+                username: autor.username,
+                bio: autor.bio,
+                profilePublic: autor.profilePublic,
                 zines: zines.map((zine) => toPublicZine(zine, viewerId, favoritos.has(zine.id))),
         };
 }

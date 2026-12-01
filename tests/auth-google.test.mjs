@@ -241,4 +241,34 @@ if (semBanco) {
                 assert.equal(publico.googleId, undefined);
                 assert.equal(publico.createdAt, undefined);
         });
+
+        test("um novo login nao apaga o nome escolhido no perfil", async () => {
+                const primeira = await upsertGoogleUser(db, perfil());
+
+                await db.user.update({
+                        where: { id: primeira.id },
+                        data: { displayName: "Ana Zine", username: "ana-zine", bio: "Faco zines." },
+                });
+
+                const segunda = await upsertGoogleUser(db, perfil({ name: "Ana Maria", avatarUrl: "https://foto/nova.png" }));
+
+                // O Google manda o nome da conta a cada entrada e sobrescreve `name`.
+                // As escolhas do perfil vivem em campos proprios justamente para
+                // sobreviver a isso; se fossem gravadas em `name`, sumiriam aqui.
+                assert.equal(segunda.name, "Ana Maria");
+                assert.equal(segunda.displayName, "Ana Zine");
+                assert.equal(segunda.username, "ana-zine");
+                assert.equal(segunda.bio, "Faco zines.");
+                assert.equal(segunda.avatarUrl, "https://foto/nova.png");
+        });
+
+        test("um novo login nao religa o perfil que o dono desligou", async () => {
+                const primeira = await upsertGoogleUser(db, perfil());
+
+                await db.user.update({ where: { id: primeira.id }, data: { profilePublic: false } });
+
+                const segunda = await upsertGoogleUser(db, perfil({ name: "Ana Maria" }));
+
+                assert.equal(segunda.profilePublic, false, "a escolha de privacidade nao e do Google");
+        });
 }

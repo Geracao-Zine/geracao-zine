@@ -299,33 +299,48 @@ ve empilhamento. Ao mudar area de clique, confira com `elementFromPoint` no
 navegador em vários pontos do card (titulo, capa, tag, rodape, coracao).
 
 A tag `@autor` segue a mesma regra: e um `Link` irmao da camada, com
-`relative z-10`, e nao um filho dela. Ela so vira link quando `zine.author.id`
-existe — sem id, continua `<span>`, porque link para lugar nenhum e pior que
-nenhum link. Por isso o teste de "tag aparece uma vez so" conta **duas**
-ocorrencias de `data-testid="tag-autor"` no codigo: o ternario escolhe uma em
-tempo de execucao.
+`relative z-10`, e nao um filho dela. O endereco vem de `author.username`
+(`/Perfil/@handle`) quando existe e de `author.id` caso contrario; sem nenhum
+dos dois ela continua `<span>`, porque link para lugar nenhum e pior que nenhum
+link — e e assim que um perfil desligado chega ao card. Por isso o teste de "tag
+aparece uma vez so" conta **duas** ocorrencias de `data-testid="tag-autor"` no
+codigo: o ternario escolhe uma em tempo de execucao.
 
 ## Perfil do autor
 
-`/Perfil/[id]` e vitrine, nao editor: avatar (ou a inicial do nome), nome e os
-zines publicos. Quem ve e quem e o dono nao mudam a lista — a API so devolve
-`visibility: "public"` e a tela nao decide permissao nenhuma.
+`/Perfil/[id]` e vitrine e, para o dono, tambem a porta de edicao: avatar (ou a
+inicial do nome), nome, `@handle`, bio e os zines. Para os demais a lista e so
+`visibility: "public"`; o dono ve tambem os proprios rascunhos. Quem decide e a
+sessao — a tela nao filtra nada, so mostra o que veio.
 
-`GET /api/autores/[id]` responde `{ autor: { id, name, avatarUrl, zines }, eu }`
-sem exigir sessao. A flag `eu` sai da sessao, nunca do id da URL: um visitante
-que manda o id do dono recebe `eu: false`. Cookie invalido e 401, nao visitante
-— engolir o token forjado faria um erro de autenticacao parecer acesso publico.
+`GET /api/autores/[id]` responde `{ autor: { id, name, avatarUrl, username, bio, profilePublic, zines }, eu }`
+sem exigir sessao, e aceita uuid **ou** `@handle` no parametro. A flag `eu` sai
+da sessao, nunca do id da URL: um visitante que manda o id do dono recebe
+`eu: false`. Cookie invalido e 401, nao visitante — engolir o token forjado
+faria um erro de autenticacao parecer acesso publico.
+
+`GET`/`PATCH /api/autores/eu` sao as rotas do dono, e nao existe `[id]` nelas de
+proposito: o id vem sempre da sessao, entao nao ha como apontar para outra
+conta. `PATCH` e parcial — campo ausente significa "nao mexer" e `null` limpa.
+
+O nome escolhido grava em `displayName`, nao em `name`. `upsertGoogleUser`
+sobrescreve `name` e `avatarUrl` a cada login; gravar a escolha em `name` faria
+o proximo login apaga-la. `profilePublic` segue a mesma logica: a privacidade
+escolhida nao e do Google. `tests/auth-google.test.mjs` guarda esse contrato.
+
+Perfil desligado (`profilePublic: false`) responde 404 para terceiros, inclusive
+para quem tem sessao mas nao e o dono. O dono continua enxergando o proprio:
+sem isso, desligar trancaria a unica tela onde da para religar. Nos zines, o
+`author` perde `id` e `username` (a tag do card volta a ser `<span>`), mas
+mantem `name` e `avatarUrl` — some o perfil, nao o credito de autoria.
 
 O `author.id` viaja dentro de `author` em `PublicZine`; `ownerId` continua fora
 do payload publico (`tests/zines-routes.test.mjs` guarda isso). Se um dia
 precisar do dono no cliente, use `author.id` — nao reabra o `ownerId`.
 
-`getPublicProfile` usa `assertUuid(autorId, "autor_nao_encontrado")`: o
 `assertUuid` tem codigo padrao `zine_nao_encontrado`, e um id de perfil
-invalido respondendo "zine nao encontrado" confunde quem depura.
-
-A edicao de perfil (dono) ainda nao existe e esta planejada na Fase 10 do
-`ROADMAP.md`. Nao crie o link de editar antes da rota existir.
+invalido respondendo "zine nao encontrado" confunde quem depura — por isso
+`getPublicProfile` passa `"autor_nao_encontrado"` explicitamente.
 
 O card do dono nao recebe a camada: convivem ali "Editar" e o seletor de
 visibilidade, que um link por cima engoliria.

@@ -36,7 +36,17 @@ function dataCurta(iso: string): string {
  */
 export default function ZineCard({ zine, onVisibilidade, onFavoritar, ocupado = false }: Props): JSX.Element {
         const nomeDoAutor = zine.author.name?.trim() || null;
-        const autor = nomeDoAutor ?? "Autor sem nome";
+        // O handle vence o nome como texto da tag: e o que o autor escolheu para ser
+        // chamado, e o que da um endereco curto. Sem handle, cai para o nome.
+        const handle = zine.author.username?.trim() || null;
+        const autor = handle ?? nomeDoAutor ?? "Autor sem nome";
+        // Handle vence o uuid como endereco. Quem nao escolheu handle continua tendo
+        // perfil, entao o uuid segue valendo como link.
+        const enderecoDoPerfil = handle
+                ? `/Perfil/@${handle}`
+                : zine.author.id
+                        ? `/Perfil/${zine.author.id}`
+                        : null;
         const publico = zine.visibility === "public";
         // O dono nao favorita o proprio zine, entao o canto da capa fica livre.
         const favoritavel = !zine.mine && Boolean(onFavoritar);
@@ -88,16 +98,16 @@ export default function ZineCard({ zine, onVisibilidade, onFavoritar, ocupado = 
                                 ) : null}
                         </div>
 
-                        {zine.author.id ? (
+                        {enderecoDoPerfil ? (
                                 // Link irmao da camada do card, nao filho: um <a> dentro do outro
                                 // nao e HTML valido. `relative z-10` o poe acima da camada, senao
                                 // clicar na tag abriria o zine em vez do perfil.
                                 <Link
-                                        href={`/Perfil/${zine.author.id}`}
+                                        href={enderecoDoPerfil}
                                         className="relative z-10 mb-2 inline-flex w-fit max-w-full items-center truncate rounded-full border border-zinc-300 bg-zinc-100/70 px-2.5 py-0.5 text-xs font-medium text-[var(--foreground)] transition hover:border-[var(--purple-dark)] hover:text-[var(--purple-dark)] dark:border-zinc-700 dark:bg-zinc-800/60"
                                         data-testid="tag-autor"
                                 >
-                                        {nomeDoAutor ? `@${autor}` : autor}
+                                        {handle || nomeDoAutor ? `@${autor}` : autor}
                                 </Link>
                         ) : (
                                 // Sem id do autor (API antiga) a tag continua sendo texto: link
@@ -106,7 +116,7 @@ export default function ZineCard({ zine, onVisibilidade, onFavoritar, ocupado = 
                                         className="mb-2 inline-flex w-fit max-w-full items-center truncate rounded-full border border-zinc-300 bg-zinc-100/70 px-2.5 py-0.5 text-xs font-medium text-[var(--foreground)] dark:border-zinc-700 dark:bg-zinc-800/60"
                                         data-testid="tag-autor"
                                 >
-                                        {nomeDoAutor ? `@${autor}` : autor}
+                                        {handle || nomeDoAutor ? `@${autor}` : autor}
                                 </span>
                         )}
                         <p className="mb-4 text-xs text-[var(--muted)]">

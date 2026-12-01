@@ -18,10 +18,26 @@ datasource db {
 model User {
   id            String   @id @default(uuid()) @db.Uuid
   email         String   @unique
+  /// Nome que veio do Google. O login reescreve este campo a cada entrada.
   name          String?
   avatarUrl     String?
   googleId      String?  @unique
   emailVerified Boolean  @default(false)
+  /// Nome escolhido no perfil. Vence `name` na exibicao.
+  ///
+  /// Campo separado de proposito: `upsertGoogleUser` reescreve `name` a cada
+  /// login, entao guardar a escolha do autor la apagaria a edicao na entrada
+  /// seguinte. Vazio significa "use o nome do Google".
+  displayName   String?
+  /// Texto curto do perfil. Nulo ou vazio nao desenha a secao.
+  bio           String?
+  /// Handle publico, sem o `@`. Sempre minusculo: a unicidade do Postgres
+  /// diferencia maiuscula, entao normalizar na escrita evita `Ana` e `ana`
+  /// conviverem como handles diferentes.
+  username      String?  @unique
+  /// Desligado, o perfil responde 404 para terceiros. O zine continua publico:
+  /// some o perfil, nao o credito de quem publicou.
+  profilePublic Boolean  @default(true)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 

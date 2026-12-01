@@ -1,13 +1,24 @@
 import type { ZineDraft } from "../../domain/index.ts";
 import { DRAFT_VERSION, parseDraft } from "../../domain/index.ts";
+import {
+    BIO_MAX_LENGTH,
+    NOME_MAX_LENGTH,
+    USERNAME_MAX_LENGTH,
+    USERNAME_MIN_LENGTH,
+} from "../perfil/input.ts";
 
 type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
 
 export type ZineAuthor = {
-	/** Id da conta do autor: e o endereco de `/Perfil/[id]`. */
+	/**
+	 * Id da conta do autor: e o endereco de `/Perfil/[id]` quando nao ha handle.
+	 * Nulo quando o perfil foi desligado — sem id, a tag nao vira link.
+	 */
 	id: string | null;
 	name: string | null;
 	avatarUrl: string | null;
+	/** Handle sem o `@`. Vence o id como endereco do perfil. */
+	username: string | null;
 };
 
 /** Zine como a API devolve: o que a biblioteca e o editor usam. */
@@ -82,6 +93,7 @@ function zineDe(corpo: unknown): ZineDaConta | null {
 			id: typeof autor.id === "string" ? autor.id : null,
 			name: typeof autor.name === "string" ? autor.name : null,
 			avatarUrl: typeof autor.avatarUrl === "string" ? autor.avatarUrl : null,
+			username: typeof autor.username === "string" ? autor.username : null,
 		},
 		mine: candidato.mine === true,
 		favorited: candidato.favorited === true,
@@ -375,8 +387,13 @@ export function draftDoZine(zine: ZineDaConta): ZineDraft | null {
 /** Autor como a API de perfis devolve, com o que ele publicou. */
 export type PerfilDoAutor = {
     id: string;
+    /** Nome de exibicao: o escolhido no perfil, ou o do Google. */
     name: string | null;
     avatarUrl: string | null;
+    /** Handle sem o `@`. Nulo enquanto o autor nao escolheu um. */
+    username: string | null;
+    bio: string | null;
+    profilePublic: boolean;
     zines: ZineDaConta[];
 };
 
@@ -386,8 +403,20 @@ export type ResultadoPerfil =
 
 const MENSAGENS_PERFIL: Record<string, string> = {
     autor_nao_encontrado: "Este perfil nao existe ou foi removido.",
-    nao_autenticado: "Sua sessao expirou. Entre de novo para ver seu perfil.",
-    sessao_invalida: "Sua sessao expirou. Entre de novo para ver seu perfil.",
+    nao_autenticado: "Sua sessao expirou. Entre de novo.",
+    sessao_invalida: "Sua sessao expirou. Entre de novo.",
+    usuario_nao_encontrado: "Sua sessao expirou. Entre de novo.",
+    nome_invalido: "O nome precisa ser um texto.",
+    nome_longo: `O nome pode ter no maximo ${NOME_MAX_LENGTH} caracteres.`,
+    bio_invalido: "A bio precisa ser um texto.",
+    bio_longo: `A bio pode ter no maximo ${BIO_MAX_LENGTH} caracteres.`,
+    username_invalido: "Use letras minusculas, numeros, ponto, hifen ou sublinhado, comecando por letra.",
+    username_curto: `O @ precisa ter pelo menos ${USERNAME_MIN_LENGTH} caracteres.`,
+    username_longo: `O @ pode ter no maximo ${USERNAME_MAX_LENGTH} caracteres.`,
+    username_reservado: "Esse @ esta reservado. Escolha outro.",
+    username_em_uso: "Esse @ ja esta em uso. Escolha outro.",
+    profile_public_invalido: "Valor invalido para o perfil publico.",
+    corpo_invalido: "Nao foi possivel ler os dados enviados.",
 };
 
 function perfilDe(corpo: unknown): { perfil: PerfilDoAutor; eu: boolean } | null {
@@ -418,6 +447,11 @@ function perfilDe(corpo: unknown): { perfil: PerfilDoAutor; eu: boolean } | null
             id: candidato.id,
             name: typeof candidato.name === "string" ? candidato.name : null,
             avatarUrl: typeof candidato.avatarUrl === "string" ? candidato.avatarUrl : null,
+            username: typeof candidato.username === "string" ? candidato.username : null,
+            bio: typeof candidato.bio === "string" ? candidato.bio : null,
+            // Perfil antigo nao manda a flag; ausente vale "ligado", que e o
+            // padrao do banco.
+            profilePublic: candidato.profilePublic !== false,
             zines,
         },
         eu: (corpo as { eu?: unknown }).eu === true,
@@ -447,6 +481,103 @@ export async function obterPerfil(id: string, fetcher: Fetcher = fetch): Promise
         const dados = perfilDe(await resposta.json());
 
         return dados ? { ok: true, ...dados } : { ok: false, motivo: MENSAGEM_FALHA_GENERICA };
+    } catch {
+        return { ok: false, motivo: MENSAGEM_FALHA_GENERICA };
+    }
+}
+
+/** Perfil do dono da sessao, com os campos que so ele ve. */
+export type PerfilProprio = PerfilDoAutor & {
+    email: string;
+    displayName: string | null;
+};
+
+export type ResultadoPerfilProprio =
+    | { ok: true; perfil: PerfilProprio }
+    | { ok: false; motivo: string };
+
+export type CamposDoPerfil = {
+    displayName?: string | null;
+    bio?: string | null;
+    username?: string | null;
+    profilePublic?: boolean;
+};
+
+function perfilProprioDe(corpo: unknown): PerfilProprio | null {
+    const base = perfilDe(corpo);
+
+    if (!base) {
+        return null;
+    }
+
+    const bruto = (corpo as { autor?: Record<string, unknown> }).autor ?? {};
+
+    if (typeof bruto.email !== "string") {
+        return null;
+    }
+
+    return {
+        ...base.perfil,
+        email: bruto.email,
+        displayName: typeof bruto.displayName === "string" ? bruto.displayName : null,
+    };
+}
+
+/**
+ * Perfil de quem esta logado.
+ *
+ * A rota e `/api/autores/eu`, sem id: o servidor descobre o dono pela sessao.
+ * Se um dia existir um id aqui, ele nao pode virar permissao.
+ */
+export async function obterPerfilProprio(fetcher: Fetcher = fetch): Promise<ResultadoPerfilProprio> {
+    try {
+        const resposta = await fetcher("/api/autores/eu", {
+            method: "GET",
+            credentials: "same-origin",
+            headers: { accept: "application/json" },
+        });
+
+        if (!resposta.ok) {
+            const codigo = await codigoDeErro(resposta);
+
+            return { ok: false, motivo: MENSAGENS_PERFIL[codigo] ?? MENSAGEM_FALHA_GENERICA };
+        }
+
+        const perfil = perfilProprioDe(await resposta.json());
+
+        return perfil ? { ok: true, perfil } : { ok: false, motivo: MENSAGEM_FALHA_GENERICA };
+    } catch {
+        return { ok: false, motivo: MENSAGEM_FALHA_GENERICA };
+    }
+}
+
+/**
+ * Salva o perfil.
+ *
+ * Manda so os campos informados: ausente significa "nao mexer" e `null` limpa.
+ * Uma edicao parcial nao pode zerar o que o formulario nem tocou.
+ */
+export async function salvarPerfil(
+    campos: CamposDoPerfil,
+    fetcher: Fetcher = fetch
+): Promise<ResultadoPerfilProprio> {
+    try {
+        const resposta = await fetcher("/api/autores/eu", {
+            method: "PATCH",
+            credentials: "same-origin",
+            headers: { "content-type": "application/json", accept: "application/json" },
+            body: JSON.stringify(campos),
+        });
+
+        if (!resposta.ok) {
+            const codigo = await codigoDeErro(resposta);
+
+            return { ok: false, motivo: MENSAGENS_PERFIL[codigo] ?? MENSAGEM_FALHA_GENERICA };
+        }
+
+        const perfil = perfilProprioDe(await resposta.json());
+
+        return perfil ? { ok: true, perfil } : { ok: false, motivo: MENSAGEM_FALHA_GENERICA };
     } catch {
         return { ok: false, motivo: MENSAGEM_FALHA_GENERICA };
     }
