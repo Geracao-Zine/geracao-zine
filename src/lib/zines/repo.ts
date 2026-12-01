@@ -6,6 +6,8 @@ import { ZineError } from "./errors.ts";
 import { slugWithSuffix, slugify } from "./slug.ts";
 
 export type ZineAuthor = {
+        /** Id da conta. E o endereco do perfil publico do autor. */
+        id: string;
         name: string | null;
         avatarUrl: string | null;
 };
@@ -52,6 +54,7 @@ export function toPublicZine(
                 createdAt: zine.createdAt.toISOString(),
                 updatedAt: zine.updatedAt.toISOString(),
                 author: {
+                        id: zine.owner?.id ?? zine.ownerId,
                         name: zine.owner?.name ?? null,
                         avatarUrl: zine.owner?.avatarUrl ?? null,
                 },
@@ -60,7 +63,7 @@ export function toPublicZine(
         };
 }
 
-const AUTOR = { select: { name: true, avatarUrl: true } } as const;
+const AUTOR = { select: { id: true, name: true, avatarUrl: true } } as const;
 
 function isUniqueViolation(error: unknown): boolean {
         return typeof error === "object" && error !== null && (error as { code?: unknown }).code === "P2002";
@@ -145,9 +148,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // Um id fora do formato de uuid faz o Prisma lancar erro de validacao, que
 // viraria 500. Para quem chama, um id assim e simplesmente um zine que nao
 // existe: 404.
-function assertUuid(id: string): void {
+function assertUuid(id: string, codigo = "zine_nao_encontrado"): void {
         if (!UUID.test(id)) {
-                throw new ZineError("zine_nao_encontrado", 404);
+                throw new ZineError(codigo, 404);
         }
 }
 
@@ -350,4 +353,53 @@ export async function favoriteZine(db: PrismaClient, userId: string, zineId: str
 export async function unfavoriteZine(db: PrismaClient, userId: string, zineId: string): Promise<void> {
         assertUuid(zineId);
         await db.favorite.deleteMany({ where: { userId, zineId } });
+}
+
+/** Perfil publico de quem escreve. O email fica de fora: nao e dado publico. */
+export type PerfilDoAutor = {
+        id: string;
+        name: string | null;
+        avatarUrl: string | null;
+        /** Zines publicos do autor, do mais recente para o mais antigo. */
+        zines: PublicZine[];
+};
+
+/**
+ * Perfil publico de um autor e o que ele divulgou.
+ *
+ * Nao existe "autor inexistente" para quem chama: id fora do formato de uuid ou
+ * conta que nao existe responde 404, mas conta existente sem zine publico
+ * responde 200 com lista vazia. A diferenca importa porque um perfil sem nada
+ * publicado ainda e um perfil — dizer "nao existe" seria mentira.
+ */
+export async function getPublicProfile(
+        db: PrismaClient,
+        autorId: string,
+        viewerId: string | null = null
+): Promise<PerfilDoAutor> {
+        assertUuid(autorId, "autor_nao_encontrado");
+
+        const autor = await db.user.findUnique({
+                where: { id: autorId },
+                select: { id: true, name: true, avatarUrl: true },
+        });
+
+        if (!autor) {
+                throw new ZineError("autor_nao_encontrado", 404);
+        }
+
+        const zines = await db.zine.findMany({
+                where: { ownerId: autorId, visibility: "public" },
+                orderBy: { updatedAt: "desc" },
+                include: { owner: AUTOR },
+        });
+
+        const favoritos = await favoritedIds(db, viewerId);
+
+        return {
+                id: autor.id,
+                name: autor.name,
+                avatarUrl: autor.avatarUrl,
+                zines: zines.map((zine) => toPublicZine(zine, viewerId, favoritos.has(zine.id))),
+        };
 }

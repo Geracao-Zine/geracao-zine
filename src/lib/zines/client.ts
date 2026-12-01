@@ -4,6 +4,8 @@ import { DRAFT_VERSION, parseDraft } from "../../domain/index.ts";
 type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
 
 export type ZineAuthor = {
+	/** Id da conta do autor: e o endereco de `/Perfil/[id]`. */
+	id: string | null;
 	name: string | null;
 	avatarUrl: string | null;
 };
@@ -75,6 +77,9 @@ function zineDe(corpo: unknown): ZineDaConta | null {
 		slug: typeof candidato.slug === "string" ? candidato.slug : null,
 		updatedAt: typeof candidato.updatedAt === "string" ? candidato.updatedAt : "",
 		author: {
+			// Nulo quando a API nao mandou o id: a tag do autor volta a ser
+			// texto em vez de virar link para lugar nenhum.
+			id: typeof autor.id === "string" ? autor.id : null,
 			name: typeof autor.name === "string" ? autor.name : null,
 			avatarUrl: typeof autor.avatarUrl === "string" ? autor.avatarUrl : null,
 		},
@@ -365,4 +370,84 @@ export function draftDoZine(zine: ZineDaConta): ZineDraft | null {
 	} catch {
 		return null;
 	}
+}
+
+/** Autor como a API de perfis devolve, com o que ele publicou. */
+export type PerfilDoAutor = {
+    id: string;
+    name: string | null;
+    avatarUrl: string | null;
+    zines: ZineDaConta[];
+};
+
+export type ResultadoPerfil =
+    | { ok: true; perfil: PerfilDoAutor; eu: boolean }
+    | { ok: false; motivo: string };
+
+const MENSAGENS_PERFIL: Record<string, string> = {
+    autor_nao_encontrado: "Este perfil nao existe ou foi removido.",
+    nao_autenticado: "Sua sessao expirou. Entre de novo para ver seu perfil.",
+    sessao_invalida: "Sua sessao expirou. Entre de novo para ver seu perfil.",
+};
+
+function perfilDe(corpo: unknown): { perfil: PerfilDoAutor; eu: boolean } | null {
+    if (typeof corpo !== "object" || corpo === null) {
+        return null;
+    }
+
+    const bruto = (corpo as { autor?: unknown }).autor;
+
+    if (typeof bruto !== "object" || bruto === null) {
+        return null;
+    }
+
+    const candidato = bruto as Partial<PerfilDoAutor>;
+
+    if (typeof candidato.id !== "string") {
+        return null;
+    }
+
+    const zines = Array.isArray(candidato.zines)
+        ? candidato.zines
+              .map((item) => zineDe({ zine: item }))
+              .filter((zine): zine is ZineDaConta => zine !== null)
+        : [];
+
+    return {
+        perfil: {
+            id: candidato.id,
+            name: typeof candidato.name === "string" ? candidato.name : null,
+            avatarUrl: typeof candidato.avatarUrl === "string" ? candidato.avatarUrl : null,
+            zines,
+        },
+        eu: (corpo as { eu?: unknown }).eu === true,
+    };
+}
+
+/**
+ * Perfil publico de um autor.
+ *
+ * Sem sessao tambem funciona: o perfil e publico. `eu` so vem verdadeiro quando
+ * quem pede e o dono do perfil, e e o que libera a acao de editar.
+ */
+export async function obterPerfil(id: string, fetcher: Fetcher = fetch): Promise<ResultadoPerfil> {
+    try {
+        const resposta = await fetcher(`/api/autores/${id}`, {
+            method: "GET",
+            credentials: "same-origin",
+            headers: { accept: "application/json" },
+        });
+
+        if (!resposta.ok) {
+            const codigo = await codigoDeErro(resposta);
+
+            return { ok: false, motivo: MENSAGENS_PERFIL[codigo] ?? MENSAGEM_FALHA_GENERICA };
+        }
+
+        const dados = perfilDe(await resposta.json());
+
+        return dados ? { ok: true, ...dados } : { ok: false, motivo: MENSAGEM_FALHA_GENERICA };
+    } catch {
+        return { ok: false, motivo: MENSAGEM_FALHA_GENERICA };
+    }
 }

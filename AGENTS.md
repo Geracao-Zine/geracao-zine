@@ -298,5 +298,34 @@ Esse bug passou por `tsc`, `eslint` e pela suite inteira: teste de string nao
 ve empilhamento. Ao mudar area de clique, confira com `elementFromPoint` no
 navegador em vários pontos do card (titulo, capa, tag, rodape, coracao).
 
+A tag `@autor` segue a mesma regra: e um `Link` irmao da camada, com
+`relative z-10`, e nao um filho dela. Ela so vira link quando `zine.author.id`
+existe — sem id, continua `<span>`, porque link para lugar nenhum e pior que
+nenhum link. Por isso o teste de "tag aparece uma vez so" conta **duas**
+ocorrencias de `data-testid="tag-autor"` no codigo: o ternario escolhe uma em
+tempo de execucao.
+
+## Perfil do autor
+
+`/Perfil/[id]` e vitrine, nao editor: avatar (ou a inicial do nome), nome e os
+zines publicos. Quem ve e quem e o dono nao mudam a lista — a API so devolve
+`visibility: "public"` e a tela nao decide permissao nenhuma.
+
+`GET /api/autores/[id]` responde `{ autor: { id, name, avatarUrl, zines }, eu }`
+sem exigir sessao. A flag `eu` sai da sessao, nunca do id da URL: um visitante
+que manda o id do dono recebe `eu: false`. Cookie invalido e 401, nao visitante
+— engolir o token forjado faria um erro de autenticacao parecer acesso publico.
+
+O `author.id` viaja dentro de `author` em `PublicZine`; `ownerId` continua fora
+do payload publico (`tests/zines-routes.test.mjs` guarda isso). Se um dia
+precisar do dono no cliente, use `author.id` — nao reabra o `ownerId`.
+
+`getPublicProfile` usa `assertUuid(autorId, "autor_nao_encontrado")`: o
+`assertUuid` tem codigo padrao `zine_nao_encontrado`, e um id de perfil
+invalido respondendo "zine nao encontrado" confunde quem depura.
+
+A edicao de perfil (dono) ainda nao existe e esta planejada na Fase 10 do
+`ROADMAP.md`. Nao crie o link de editar antes da rota existir.
+
 O card do dono nao recebe a camada: convivem ali "Editar" e o seletor de
 visibilidade, que um link por cima engoliria.

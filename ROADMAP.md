@@ -309,6 +309,47 @@ A fundação (9.1) vem primeiro, sozinha. Depois, a ordem recomendada é **8 →
 
 ---
 
+## Fase 10 — Perfil do autor
+
+Objetivo: cada autor tem um endereço próprio, com o que publicou. Quem é dono edita o perfil; os demais só leem.
+
+O primeiro passo já está no código: `/Perfil/[id]` mostra avatar, nome e os zines públicos, e a tag `@autor` do card leva para lá. É uma vitrine, não uma rede social — o que falta é o autor poder mexer no que aparece.
+
+### O que já existe
+
+- `GET /api/autores/[id]` devolve `{ autor: { id, name, avatarUrl, zines }, eu }`. Sem sessão também responde; `eu` vem da sessão, nunca do cliente.
+- `author.id` passou a sair na API de zines (dentro de `author`, não como `ownerId` de topo) — é o que dá à tag um endereço.
+- A tela é somente leitura para todos, inclusive para o dono.
+
+### Itens
+
+| Item | Esforço | Depende de | Entrega |
+|---|---|---|---|
+| 10.1 Editar perfil (dono) | M | 10.2 | Rota `/Perfil/editar` e `PATCH /api/autores/eu`. Só o dono da sessão edita o próprio perfil; id na URL nunca decide permissão. Campos: nome de exibição, avatar, bio curta. |
+| 10.2 Upload de avatar | M | 7.3 | Reaproveita a decisão de onde ficam os bytes das imagens. Sem isso, só resta colar uma URL — que é o que a conta do Google já entrega. |
+| 10.3 Handle público (`@nome`) | M | 10.1 | Coluna `username` única no `User`, com regra de formato e lista de reservados. Troca `/Perfil/<uuid>` por `/Perfil/@handle`, mantendo o uuid como redirecionamento para não quebrar link antigo. Sem isso o `@` da tag é só enfeite. |
+| 10.4 Bio e links | P | 10.1 | Texto curto com limite e links (site, rede social) com validação de esquema. Texto de terceiro em página pública pede escape e limite de tamanho. |
+| 10.5 Perfil desligado | P | 10.1 | Interruptor "não quero perfil público". Desligado, `/Perfil/<id>` responde 404 e a tag do card volta a ser texto — não some o zine, some o perfil. |
+| 10.6 Zines privados no próprio perfil | P | 10.1 | O dono vê os próprios rascunhos na sua visita; os demais continuam vendo só os públicos. Hoje o dono vê a mesma lista de todo mundo. |
+| 10.7 Ordem e destaque | P | 10.6 | O autor escolhe o que fica no topo. Sem isso, o perfil ordena por `updatedAt` e um rascunho mexido hoje sobe por cima da obra acabada. |
+| 10.8 Moderação do perfil | M | 8.9, 10.4 | Denúncia de bio e avatar, remoção pelo dono do espaço. Mesma obrigação que 8.9 cria para zine público, agora sobre texto de perfil. |
+
+### Decisões pendentes
+
+1. **Handle ou uuid na URL** (10.3): handle é o que as pessoas esperam de um `@`, mas exige coluna única, regra de formato e reservados (`api`, `admin`, `Library`, `Perfil`). O uuid funciona hoje e é feio.
+2. **Avatar próprio ou só o do Google** (10.2): aceitar upload abre moderação de imagem e custo de storage. Manter só o do Google é honesto e limita o autor.
+3. **Perfil desligado some com o quê** (10.5): desligar esconde o perfil ou também tira o crédito de autoria nos zines? Tirar o crédito prejudica quem publicou; esconder só o perfil é o mínimo.
+
+### Riscos
+
+- O perfil é a primeira página do produto que mostra texto escrito por usuário sem ser conteúdo de zine. Isso traz moderação, e moderação traz termo de uso — a mesma dívida da 8.9, não uma nova.
+- `PATCH` de perfil precisa derivar o dono da sessão, como a API de zines já faz. Um `id` no corpo ou na URL que decida permissão é a falha clássica aqui.
+- Handle é decisão difícil de desfazer: mudar depois quebra link já compartilhado. Se for fazer, fazer antes de divulgar a rota.
+
+**Conclusão:** o autor tem uma página própria com o que publicou, consegue mudar como o nome e a foto aparecem, e quem chega pela tag `@` vê a mesma vitrine — sem poder editar nada.
+
+---
+
 ## Backlog contínuo
 
 - [x] Testes automatizados do motor de diagramação (quebra de linha, ajuste de fonte, imposição por dobra). Feito: 340 testes em `node:test`, incluindo `templates`, `folds`, `print-marks`, `print-mode`, `panel-layout`, `font-fit` e `preview-parity`.

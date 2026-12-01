@@ -81,12 +81,30 @@ test("a tag nao estoura o card com nome comprido", () => {
 });
 
 test("a tag do autor nao e o unico lugar com o nome", () => {
-	// O nome saiu do paragrafo e virou tag: nao pode ter sobrado duplicado.
-	assert.equal(card.split("data-testid=\"tag-autor\"").length - 1, 1, "a tag aparece uma vez so");
-	assert.ok(
-		!/<p className="text-sm text-\[var\(--muted\)\]">\{autor\}<\/p>/.test(card),
-		"o paragrafo antigo do autor ficou junto da tag",
-	);
+        // O nome saiu do paragrafo e virou tag: nao pode ter sobrado duplicado.
+        // Duas ocorrencias no codigo sao o link e o fallback de texto — nunca as
+        // duas renderizam ao mesmo tempo, porque o ternario escolhe uma.
+        assert.equal(card.split('data-testid="tag-autor"').length - 1, 2, "a tag aparece no link e no fallback");
+        assert.ok(
+                !/<p className="text-sm text-\[var\(--muted\)\]">\{autor\}<\/p>/.test(card),
+                "o paragrafo antigo do autor ficou junto da tag",
+        );
+});
+
+test("a tag leva ao perfil do autor", () => {
+        // O "@" sozinho promete um perfil; sem link seria enfeite.
+        assert.match(card, /href=\{`\/Perfil\/\$\{zine\.author\.id\}`\}/);
+});
+
+test("a tag fica acima da camada que abre o zine", () => {
+        // A camada cobre o card inteiro. Sem `relative z-10` a tag ficaria atras
+        // dela e clicar no autor abriria o zine.
+        assert.match(card, /relative z-10 mb-2 inline-flex w-fit max-w-full items-center truncate rounded-full/);
+});
+
+test("sem id do autor a tag continua texto", () => {
+        // Link para lugar nenhum e pior do que nenhum link.
+        assert.match(card, /\{zine\.author\.id \? \(/);
 });
 
 test("a capa deixa o clique passar para o link do card", () => {
