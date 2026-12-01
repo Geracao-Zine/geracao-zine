@@ -123,23 +123,24 @@ test("a tela de leitura troca o Voltar de texto pela seta no topo", () => {
 	assert.ok(seta > -1 && seta < titulo, "a seta precisa vir antes do titulo, no topo");
 });
 
-test("o coracao fica no canto superior direito da capa, nao na fileira de acoes", () => {
-        // O canto da capa e o unico lugar do card que nao disputa espaco com o
-        // titulo nem com os botoes; na fileira de baixo ele empurrava o Visualizar.
-        const capa = card.indexOf("flex h-32 items-center justify-center rounded-lg bg-gradient-to-br");
-        assert.ok(capa > -1, "a capa precisa ser o bloco de posicionamento do coracao");
+test("o coracao fica no canto superior direito da miniatura, nao na fileira de acoes", () => {
+        // O canto da miniatura e o unico lugar do card que nao disputa espaco com
+        // o titulo nem com os botoes; na fileira de baixo ele empurrava o Visualizar.
+        const capa = card.indexOf('data-testid="miniatura-capa"');
+        assert.ok(capa > -1, "a miniatura precisa ser o bloco de posicionamento do coracao");
 
         // `z-10` nao e decoracao, e `pointer-events-auto` tambem nao: o card
-        // inteiro virou area de clique e a capa passou a ignorar o ponteiro,
+        // inteiro virou area de clique e a miniatura passou a ignorar o ponteiro,
         // entao sem as duas classes o coracao ficaria inalcancavel.
         const chip = card.indexOf(
                 'className="pointer-events-auto absolute right-3 top-3 z-10 rounded-full bg-[var(--surface)]"'
         );
         const coracao = card.indexOf("<BotaoFavoritar");
-        const fechoDaCapa = card.indexOf("</div>", capa);
+        const acoesDoDono = card.indexOf("mt-auto flex flex-wrap");
 
-        assert.ok(chip > capa, "o chip precisa estar dentro da capa");
-        assert.ok(coracao > chip && coracao < fechoDaCapa, "o coracao precisa ficar dentro da capa");
+        assert.ok(chip > capa, "o chip precisa estar dentro da miniatura");
+        assert.ok(coracao > chip, "o coracao precisa estar dentro do chip");
+        assert.ok(coracao < acoesDoDono, "o coracao nao pode cair na fileira de acoes");
 
         // Um unico coracao por card: o de baixo foi removido, nao duplicado.
         assert.equal(card.split("<BotaoFavoritar").length - 1, 1, "o coracao aparece uma vez so");
@@ -151,10 +152,14 @@ test("o dono nao ve o coracao no proprio zine", () => {
         assert.match(card, /\{favoritavel \? \(/);
 });
 
-test("o titulo abre espaco para o coracao sem sair do eixo", () => {
-        // `px-12` e simetrico de proposito: o titulo dos cards com e sem coracao
-        // continua centralizado no mesmo eixo quando ficam lado a lado no grid.
-        assert.match(card, /\$\{favoritavel \? "px-12" : ""\}/);
+test("a miniatura usa a capa real, com titulo, autor e dobra", () => {
+        // O card deixou de ser um retangulo com o titulo e passou a mostrar a capa
+        // que a pessoa desenhou: fonte, cor de fundo e data vem do rascunho salvo.
+        assert.match(card, /data-testid="miniatura-capa"/);
+        assert.match(card, /style=\{\{ backgroundColor: fundo \}\}/);
+        assert.match(card, /titleClassOf\(capa\)/);
+        assert.match(card, /authorClassOf\(capa\)/);
+        assert.match(card, /formatOption\(draft\.format\)/);
 });
 
 test("o chip de fundo preserva o contraste medido do coracao", () => {

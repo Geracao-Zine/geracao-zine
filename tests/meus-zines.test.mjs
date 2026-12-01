@@ -1,0 +1,53 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const raiz = fileURLToPath(new URL("..", import.meta.url));
+
+function ler(rel) {
+        return readFileSync(join(raiz, rel), "utf8");
+}
+
+const pagina = ler("src/app/Library/page.tsx");
+const card = ler("src/components/ZineCard/index.tsx");
+const client = ler("src/lib/zines/client.ts");
+
+test("a lista de meus zines mostra miniatura, dobra e data", () => {
+        assert.match(card, /data-testid="miniatura-capa"/);
+        assert.match(card, /formatOption\(draft\.format\)\?\.label/);
+        assert.match(card, /dataCurta\(zine\.updatedAt\)/);
+        assert.match(card, /titleClassOf\(capa\)/);
+        assert.match(card, /authorClassOf\(capa\)/);
+});
+
+test("excluir so aparece para o dono e pede confirmacao", () => {
+        assert.match(pagina, /const excluir = useCallback/);
+        assert.match(pagina, /window\.confirm\(/);
+        assert.match(pagina, /Excluir “\$\{zine\.title\}”/);
+        assert.match(pagina, /onExcluir=\{zine\.mine \? excluir : undefined\}/);
+        assert.match(card, /onExcluir \?/);
+        assert.match(card, /data-testid="excluir-zine"/);
+        assert.match(card, /aria-label=\{`Excluir \$\{zine\.title\}`\}/);
+});
+
+test("a lista remove o zine so depois do 204 da API", () => {
+        assert.match(client, /export async function excluirZine/);
+        assert.match(client, /method: "DELETE"/);
+        assert.match(pagina, /excluirZine\(zine\.id\)/);
+        assert.match(pagina, /filter\(\(item\) => item\.id !== zine\.id\)/);
+});
+
+test("o estado vazio de meus zines convida a criar o primeiro", () => {
+        assert.match(pagina, /aba === "meus"/);
+        assert.match(pagina, /href="\/Create"/);
+        assert.match(pagina, /Criar meu primeiro zine/);
+});
+
+test("duplicar ficou de fora desta entrega", () => {
+        // A duplicacao foi adiada para revisao posterior; o card nao pode ganhar
+        // um botao que ainda nao tem API nem fluxo definido.
+        assert.ok(!/Duplicar|duplicar/.test(pagina), "a pagina nao deve oferecer duplicar ainda");
+        assert.ok(!/Duplicar|duplicar/.test(card), "o card nao deve oferecer duplicar ainda");
+});

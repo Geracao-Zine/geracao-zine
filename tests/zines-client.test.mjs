@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 process.env.JWT_SECRET = "segredo-de-teste-com-mais-de-32-caracteres!!";
 
-const { criarZineNaConta, atualizarZineNaConta, listarZinesDaConta, draftDoZine, podeSalvar, mensagemDeErro, MENSAGEM_FALHA_GENERICA } =
+const { criarZineNaConta, atualizarZineNaConta, listarZinesDaConta, excluirZine, draftDoZine, podeSalvar, mensagemDeErro, MENSAGEM_FALHA_GENERICA } =
 	await import("../src/lib/zines/client.ts");
 const { createDraft } = await import("../src/domain/index.ts");
 
@@ -211,4 +211,39 @@ test("atualizar mantem o erro quando a falha nao e zine ausente", async () => {
 
         assert.equal(resultado.ok, false);
         assert.equal(chamadas.length, 1, "erro de conteudo nao pode virar zine novo");
+});
+
+test("excluir usa DELETE no id e aceita 204 sem corpo", async () => {
+        const id = ZINE_OK.zine.id;
+        const { fetch, chamadas } = fetcherFalso(() => new Response(null, { status: 204 }));
+
+        const resultado = await excluirZine(id, fetch);
+
+        assert.deepEqual(resultado, { ok: true });
+        assert.equal(chamadas[0].url, `/api/zines/${id}`);
+        assert.equal(chamadas[0].init.method, "DELETE");
+});
+
+test("excluir traduz erro da API e nao finge sucesso", async () => {
+        const { fetch } = fetcherFalso(() => resposta({ error: "zine_nao_encontrado" }, 404));
+
+        const resultado = await excluirZine(ZINE_OK.zine.id, fetch);
+
+        assert.equal(resultado.ok, false);
+        assert.match(resultado.motivo, /nao esta mais na sua conta/i);
+        assert.equal(resultado.codigo, "zine_nao_encontrado");
+});
+
+test("excluir devolve motivo quando a rede falha", async () => {
+        const { fetch } = fetcherFalso(() => {
+                throw new TypeError("fetch failed");
+        });
+
+        const resultado = await excluirZine(ZINE_OK.zine.id, fetch);
+
+        assert.deepEqual(resultado, {
+                ok: false,
+                motivo: MENSAGEM_FALHA_GENERICA,
+                codigo: "rede",
+        });
 });
