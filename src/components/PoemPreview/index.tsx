@@ -1,18 +1,16 @@
 "use client";
 
 import type { JSX } from "react";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import PageCanvas from "@/components/PageCanvas";
+import PaginaDesenhada from "@/components/PaginaDesenhada";
 import type { PageImage, ShapeBlock, TextBlock, ZineFormat } from "@/domain";
 import { useImageUrl } from "@/hooks/useImageUrl";
 import type { FontId } from "@/lib/fonts";
-import { shapePoints } from "@/lib/shape-geometry";
 import {
-	gray,
 	layoutPreview,
 	loadPanelFonts,
 	withPageNumber,
-	panelDrawables,
 	previewPanelFor,
 } from "@/lib/preview";
 import type { PanelFonts, PanelLayout } from "@/lib/preview";
@@ -115,7 +113,6 @@ export default function PoemPreview({
 
 	const painel = useMemo(() => previewPanelFor(format), [format]);
 	const imageUrl = useImageUrl(image?.assetId ?? null);
-	const recorteId = useId();
 
 	const pages = useMemo<PanelLayout[]>(
 		() =>
@@ -241,97 +238,13 @@ export default function PoemPreview({
 							resolveImage={() => imageUrl}
 						/>
 					) : (
-						<svg
-							viewBox={`0 0 ${painel.width} ${painel.height}`}
-							role="img"
-							aria-label={`Pré-visualização da página ${firstPage + index}`}
-							className="w-full rounded-lg border border-zinc-400 dark:border-zinc-600 bg-white"
-						>
-	                                                {panelDrawables(page).map((item, itemIndex) => {
-	                                                        if (item.kind === "image") {
-	                                                                if (!imageUrl) {
-	                                                                        return null;
-	                                                                }
-
-	                                                                const recorte = `recorte-${recorteId}-${index}-${itemIndex}`;
-
-	                                                                return (
-	                                                                        <g key={`image-${itemIndex}`}>
-	                                                                                <defs>
-	                                                                                        {/* Mesma faixa que o PDF recorta: ampliar na tela mostra o
-	                                                                                                mesmo enquadramento que sai na impressao. */}
-	                                                                                        <clipPath id={recorte}>
-	                                                                                                <rect
-	                                                                                                        x={item.clipX}
-	                                                                                                        y={item.clipY}
-	                                                                                                        width={item.clipWidth}
-	                                                                                                        height={item.clipHeight}
-	                                                                                                />
-	                                                                                        </clipPath>
-	                                                                                </defs>
-	                                                                                <image
-	                                                                                        href={imageUrl}
-	                                                                                        x={item.x}
-	                                                                                        y={item.y}
-	                                                                                        width={item.width}
-	                                                                                        height={item.height}
-	                                                                                        preserveAspectRatio="none"
-	                                                                                        clipPath={`url(#${recorte})`}
-	                                                                                />
-	                                                                        </g>
-	                                                                );
-	                                                        }
-
-	                                                        if (item.kind === "shape") {
-	                                                                const points = shapePoints(item.shape, {
-	                                                                        x: item.x,
-	                                                                        y: item.y,
-	                                                                        width: item.width,
-	                                                                        height: item.height,
-	                                                                });
-
-	                                                                return (
-	                                                                        <polyline
-	                                                                                key={`shape-${itemIndex}`}
-	                                                                                points={points.map((point) => `${point.x},${point.y}`).join(" ")}
-	                                                                                fill="none"
-	                                                                                stroke={gray(item.color)}
-	                                                                                strokeWidth={item.thickness}
-	                                                                        />
-	                                                                );
-	                                                        }
-
-	                                                        if (item.kind === "rule") {
-	                                                                return (
-	                                                                        <line
-	                                                                                key={`rule-${itemIndex}`}
-	                                                                                x1={item.x1}
-	                                                                                x2={item.x2}
-	                                                                                y1={item.y1}
-	                                                                                y2={item.y2}
-	                                                                                stroke={gray(item.color)}
-	                                                                                strokeWidth={item.thickness}
-	                                                                        />
-	                                                                );
-	                                                        }
-
-	                                                        return (
-	                                                                <text
-	                                                                        key={`text-${itemIndex}`}
-	                                                                        x={item.x}
-	                                                                        y={item.y}
-	                                                                        fontFamily={FAMILY[item.font ?? font]}
-	                                                                        fontWeight={item.role === "title" ? 700 : 400}
-	                                                                        fontSize={item.size}
-	                                                                        fill={gray(item.color)}
-	                                                                        xmlSpace="preserve"
-	                                                                >
-	                                                                        {item.text}
-	                                                                </text>
-	                                                        );
-	                                                })}
-	                                        </svg>
-					)}
+						<PaginaDesenhada
+							layout={page}
+							label={`Pré-visualização da página ${firstPage + index}`}
+							font={font}
+							imageUrl={imageUrl}
+						/>
+						)}
 					<figcaption className="text-center text-xs text-[var(--muted)]">
 						{index === 0
 							? `Página ${firstPage}`

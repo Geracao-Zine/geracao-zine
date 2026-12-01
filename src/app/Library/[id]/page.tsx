@@ -7,11 +7,11 @@ import { useCallback, useEffect, useState } from "react";
 import BotaoFavoritar from "@/components/BotaoFavoritar";
 import AvisoLogin from "@/components/AvisoLogin";
 import BotaoVoltar from "@/components/BotaoVoltar";
-import CoverCard from "@/components/CoverCard";
-import PoemPreview from "@/components/PoemPreview";
+import CarrosselDoZine from "@/components/CarrosselDoZine";
+import PaginaDesenhada from "@/components/PaginaDesenhada";
 import { useSession } from "@/hooks/useSession";
-import { usePreviewPageStarts } from "@/hooks/usePreviewPageStarts";
-import { formatIsoDate, poemPages, type ZineDraft } from "@/domain";
+import { usePaginasDoZine } from "@/hooks/usePaginasDoZine";
+import { poemPages, type ZineDraft } from "@/domain";
 import {
         alternarFavorito,
         draftDoZine,
@@ -159,13 +159,7 @@ export default function LerZinePage(): JSX.Element {
                                         </p>
                                 ) : null}
 
-                                <div className="mb-12 grid gap-8 sm:grid-cols-2">
-                                        <div className="mx-auto w-full max-w-xs">
-                                                <CoverCard cover={draft.cover} formattedDate={formatIsoDate(draft.cover.date)} />
-                                        </div>
-                                </div>
-
-                                <GradeDePoesias poems={poems} draft={draft} />
+                                <LeituraDoZine draft={draft} poems={poems} />
                         </div>
 
                         {pedindoLogin ? <AvisoLogin onFechar={() => setPedindoLogin(false)} /> : null}
@@ -174,53 +168,53 @@ export default function LerZinePage(): JSX.Element {
 }
 
 /**
- * Grade de leitura das poesias do zine salvo.
+ * Leitura do zine salvo, pagina a pagina.
  *
- * Componente proprio porque a numeracao depende de medir todas as poesias: um
- * hook no corpo da pagina rodaria depois do retorno antecipado das fases de
+ * Componente proprio porque a medicao das paginas depende das fontes: um hook
+ * no corpo da pagina rodaria depois do retorno antecipado das fases de
  * carregamento e erro.
+ *
+ * A capa e a primeira pagina do carrossel. Antes ela era um cartao roxo menor
+ * acima de uma grade de paginas brancas, e a leitura trocava de ritmo no meio;
+ * agora toda pagina ocupa o mesmo palco.
  */
-function GradeDePoesias({
+function LeituraDoZine({
         poems,
         draft,
 }: {
         poems: ReturnType<typeof poemPages>;
         draft: ZineDraft;
 }): JSX.Element {
-        const starts = usePreviewPageStarts(
+        const paginas = usePaginasDoZine(
+                draft.cover,
                 poems,
-                draft.cover.titleFont,
                 draft.format,
                 draft.safetyMargin,
-                {},
                 draft.pageNumbers
         );
 
         if (poems.length === 0) {
-                return (
-                        <p className="text-center text-[var(--muted)]">Este zine ainda nao tem poesias.</p>
-                );
+                return <p className="text-center text-[var(--muted)]">Este zine ainda nao tem poesias.</p>;
+        }
+
+        // A capa sempre existe, entao lista vazia aqui e a medicao ainda em curso.
+        if (paginas.length === 0) {
+                return <p className="text-sm text-[var(--muted)]">Carregando pré-visualização...</p>;
         }
 
         return (
-                <div className="grid gap-10 md:grid-cols-2">
-                        {poems.map((poem, index) => (
-                                <PoemPreview
-                                        key={poem.id}
-                                        title={poem.title}
-                                        subtitle={poem.subtitle}
-                                        date={formatIsoDate(poem.date)}
-                                        body={poem.body}
-                                        blocks={poem.blocks}
-                                        shapes={poem.shapes}
-                                        font={draft.cover.titleFont}
-                                        format={draft.format}
-                                        safetyMargin={draft.safetyMargin}
-                                        pageNumbers={draft.pageNumbers}
-                                        firstPage={starts[index] ?? 1}
-                                        image={null}
+                <CarrosselDoZine
+                        label={`Paginas de ${draft.cover.title || "zine"}`}
+                        pages={paginas.map((pagina) => pagina.label)}
+                >
+                        {paginas.map((pagina) => (
+                                <PaginaDesenhada
+                                        key={pagina.key}
+                                        layout={pagina.layout}
+                                        label={pagina.label}
+                                        font={pagina.font}
                                 />
                         ))}
-                </div>
+                </CarrosselDoZine>
         );
 }
