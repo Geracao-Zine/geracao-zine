@@ -1,0 +1,116 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const raiz = fileURLToPath(new URL("..", import.meta.url));
+
+function ler(rel) {
+	return readFileSync(join(raiz, rel), "utf8");
+}
+
+const card = ler("src/components/ZineCard/index.tsx");
+
+test("o botao Visualizar saiu do card", () => {
+	// O pedido era remover o botao: ele repetia a acao do card inteiro e
+	// ocupava a fileira de baixo, que fica vazia para quem so le.
+	// O rotulo como texto do JSX, e nao a palavra num comentario que explica a
+// remocao.
+assert.ok(!/>\s*Visualizar\s*</.test(card), "o rotulo Visualizar nao pode sobrar no card");
+	assert.ok(
+		!/href=\{`\/Library\/\$\{zine\.id\}`\}\s+className="rounded-md border/.test(card),
+		"o botao com borda que abria o zine voltou",
+	);
+});
+
+test("o card inteiro abre o zine para quem nao e o dono", () => {
+	// Uma camada esticada cobre o card; o link e o alvo de clique e de teclado.
+	assert.match(card, /const abrivel = !zine\.mine;/);
+	assert.match(card, /\{abrivel \? \(/);
+	assert.match(card, /<Link/);
+	assert.match(card, /href=\{`\/Library\/\$\{zine\.id\}`\}/);
+	assert.match(card, /className="absolute inset-0 rounded-2xl/);
+});
+
+test("o link esticado tem nome acessivel proprio", () => {
+	// Um link vazio seria anunciado como "link" e nada mais.
+	assert.match(card, /aria-label=\{`Ver \$\{zine\.title\}`\}/);
+	assert.match(card, /data-testid="card-abrir-zine"/);
+});
+
+test("o link esticado mostra o foco do teclado", () => {
+	// Sem contorno, quem navega por Tab perde onde esta: a camada nao tem texto.
+	assert.match(card, /focus-visible:outline-2/);
+	assert.match(card, /focus-visible:outline-\[var\(--purple-dark\)\]/);
+});
+
+test("o card do dono nao vira area de clique", () => {
+	// O dono tem "Editar" e o seletor na fileira; um link por cima engoliria
+	// os dois cliques.
+	assert.match(card, /const abrivel = !zine\.mine;/);
+	assert.match(card, /\{zine\.mine \? \(/);
+	assert.match(card, /<option value="private">Privado<\/option>/);
+});
+
+test("o coracao fica acima da camada de clique", () => {
+	// Sem `z-10` o chip ficaria atras do link e favoritar abriria o zine.
+	assert.match(card, /z-10 rounded-full bg-\[var\(--surface\)\]/);
+	assert.ok(
+		card.indexOf("z-10 rounded-full") < card.indexOf("<BotaoFavoritar"),
+		"o chip precisa envolver o coracao",
+	);
+});
+
+test("o nome do autor aparece como tag arredondada com arroba", () => {
+	// A tag separa a autoria do resto do texto e o "@" diz que e um nome de
+	// autor, e nao mais uma linha qualquer.
+	assert.match(card, /data-testid="tag-autor"/);
+	assert.match(card, /rounded-full border border-zinc-300/);
+	assert.match(card, /\{nomeDoAutor \? `@\$\{autor\}` : autor\}/);
+});
+
+test("sem nome, a tag nao inventa um arroba vazio", () => {
+	// "@Autor sem nome" seria pior que o texto puro.
+	assert.match(card, /const nomeDoAutor = zine\.author\.name\?\.trim\(\) \|\| null;/);
+	assert.match(card, /const autor = nomeDoAutor \?\? "Autor sem nome";/);
+});
+
+test("a tag nao estoura o card com nome comprido", () => {
+	assert.match(card, /max-w-full items-center truncate/);
+});
+
+test("a tag do autor nao e o unico lugar com o nome", () => {
+	// O nome saiu do paragrafo e virou tag: nao pode ter sobrado duplicado.
+	assert.equal(card.split("data-testid=\"tag-autor\"").length - 1, 1, "a tag aparece uma vez so");
+	assert.ok(
+		!/<p className="text-sm text-\[var\(--muted\)\]">\{autor\}<\/p>/.test(card),
+		"o paragrafo antigo do autor ficou junto da tag",
+	);
+});
+
+test("a capa deixa o clique passar para o link do card", () => {
+// A capa e `relative`, entao pinta acima da camada esticada e engolia o
+// clique no titulo — so o texto abaixo dela abria o zine. O bug so apareceu
+// no navegador; por isso o teste guarda a classe.
+assert.match(card, /\$\{abrivel \? "pointer-events-none" : ""\}/);
+});
+
+test("o coracao recupera o clique dentro da capa que o ignora", () => {
+// `pointer-events-none` na capa desligaria o coracao junto: favoritar
+// deixaria de funcionar.
+assert.match(card, /pointer-events-auto absolute right-3 top-3 z-10/);
+assert.ok(
+card.indexOf("pointer-events-auto") < card.indexOf("<BotaoFavoritar"),
+"o coracao precisa estar dentro do chip que devolve o clique",
+);
+});
+
+test("o card do dono mantem a capa clicavel", () => {
+// Sem link, nao ha por que a capa ignorar o ponteiro.
+assert.match(card, /const abrivel = !zine\.mine;/);
+assert.ok(
+!/className="relative mb-4 flex h-32[^"]*pointer-events-none"/.test(card),
+"a capa nao pode ignorar o ponteiro por padrao",
+);
+});

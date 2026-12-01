@@ -126,15 +126,20 @@ test("a tela de leitura troca o Voltar de texto pela seta no topo", () => {
 test("o coracao fica no canto superior direito da capa, nao na fileira de acoes", () => {
         // O canto da capa e o unico lugar do card que nao disputa espaco com o
         // titulo nem com os botoes; na fileira de baixo ele empurrava o Visualizar.
-        const capa = card.indexOf('className="relative mb-4 flex h-32 items-center justify-center');
+        const capa = card.indexOf("flex h-32 items-center justify-center rounded-lg bg-gradient-to-br");
         assert.ok(capa > -1, "a capa precisa ser o bloco de posicionamento do coracao");
 
-        const chip = card.indexOf('className="absolute right-3 top-3 rounded-full bg-[var(--surface)]"');
+        // `z-10` nao e decoracao, e `pointer-events-auto` tambem nao: o card
+        // inteiro virou area de clique e a capa passou a ignorar o ponteiro,
+        // entao sem as duas classes o coracao ficaria inalcancavel.
+        const chip = card.indexOf(
+                'className="pointer-events-auto absolute right-3 top-3 z-10 rounded-full bg-[var(--surface)]"'
+        );
         const coracao = card.indexOf("<BotaoFavoritar");
-        const fileira = card.indexOf('className="mt-auto flex flex-wrap items-center gap-2"');
+        const fechoDaCapa = card.indexOf("</div>", capa);
 
         assert.ok(chip > capa, "o chip precisa estar dentro da capa");
-        assert.ok(coracao > chip && coracao < fileira, "o coracao precisa vir no canto, antes da fileira de acoes");
+        assert.ok(coracao > chip && coracao < fechoDaCapa, "o coracao precisa ficar dentro da capa");
 
         // Um unico coracao por card: o de baixo foi removido, nao duplicado.
         assert.equal(card.split("<BotaoFavoritar").length - 1, 1, "o coracao aparece uma vez so");

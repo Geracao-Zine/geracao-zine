@@ -28,29 +28,57 @@ function dataCurta(iso: string): string {
  * Um zine na listagem.
  *
  * As acoes mudam com o papel: quem escreveu edita e decide se divulga; quem
- * nao escreveu le e favorita. Editar o zine alheio nunca aparece, porque a API
- * tambem nao permite.
+ * nao escreveu abre o zine e favorita. Editar o zine alheio nunca aparece,
+ * porque a API tambem nao permite.
+ *
+ * Para quem so le, o card inteiro abre o zine: um botao "Visualizar" no rodape
+ * obrigava a mirar num alvo pequeno quando a intencao ja era o card todo.
  */
 export default function ZineCard({ zine, onVisibilidade, onFavoritar, ocupado = false }: Props): JSX.Element {
-        const autor = zine.author.name ?? "Autor sem nome";
+        const nomeDoAutor = zine.author.name?.trim() || null;
+        const autor = nomeDoAutor ?? "Autor sem nome";
         const publico = zine.visibility === "public";
         // O dono nao favorita o proprio zine, entao o canto da capa fica livre.
         const favoritavel = !zine.mine && Boolean(onFavoritar);
+        // Quem nao escreveu abre o zine clicando em qualquer ponto do card. O dono
+        // nao: ali convivem "Editar" e o seletor, que nao podem dividir area com um
+        // link que levaria para a leitura.
+        const abrivel = !zine.mine;
 
         return (
                 <article
-                        className="flex flex-col rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-[var(--surface)] p-5 shadow-md transition hover:shadow-xl"
+                        className="relative flex flex-col rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-[var(--surface)] p-5 shadow-md transition hover:shadow-xl"
                         data-testid="zine-card"
                         data-zine-id={zine.id}
                 >
-                        <div className="relative mb-4 flex h-32 items-center justify-center rounded-lg bg-gradient-to-br from-purple-600 to-purple-900 p-4 text-center">
+                        {abrivel ? (
+                                // Camada esticada em vez de um <a> em volta de tudo: o coracao mora dentro
+                                // do card, e link dentro de link nao e HTML valido nem navegavel pelo
+                                // teclado.
+                                <Link
+                                        href={`/Library/${zine.id}`}
+                                        aria-label={`Ver ${zine.title}`}
+                                        className="absolute inset-0 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--purple-dark)]"
+                                        data-testid="card-abrir-zine"
+                                />
+                        ) : null}
+
+                        {/* `pointer-events-none` so quando ha link: a capa e `relative`, entao
+                           ela pinta acima da camada esticada e engoliria o clique. */}
+                        <div
+                                className={`relative mb-4 flex h-32 items-center justify-center rounded-lg bg-gradient-to-br from-purple-600 to-purple-900 p-4 text-center ${abrivel ? "pointer-events-none" : ""}`}
+                        >
                                 <h3 className={`line-clamp-3 text-lg font-bold leading-tight text-white ${favoritavel ? "px-12" : ""}`}>
                                         {zine.title}
                                 </h3>
                                 {favoritavel ? (
                                         // O chip de fundo mantem o contraste do coracao medido contra
-                                        // `--surface`; direto sobre o roxo o contorno cinza sumiria.
-                                        <span className="absolute right-3 top-3 rounded-full bg-[var(--surface)]">
+                                        // `--surface`; direto sobre o roxo o contorno cinza sumiria. O
+                                        // `z-10` o poe acima da camada de clique, senao favoritar abriria
+                                        // o zine.
+                                        // `pointer-events-auto` devolve o clique ao coracao dentro
+                                        // da capa que passou a ignorar o ponteiro.
+                                        <span className="pointer-events-auto absolute right-3 top-3 z-10 rounded-full bg-[var(--surface)]">
                                                 <BotaoFavoritar
                                                         favoritado={zine.favorited}
                                                         disabled={ocupado}
@@ -60,7 +88,12 @@ export default function ZineCard({ zine, onVisibilidade, onFavoritar, ocupado = 
                                 ) : null}
                         </div>
 
-                        <p className="text-sm text-[var(--muted)]">{autor}</p>
+                        <span
+                                className="mb-2 inline-flex w-fit max-w-full items-center truncate rounded-full border border-zinc-300 bg-zinc-100/70 px-2.5 py-0.5 text-xs font-medium text-[var(--foreground)] dark:border-zinc-700 dark:bg-zinc-800/60"
+                                data-testid="tag-autor"
+                        >
+                                {nomeDoAutor ? `@${autor}` : autor}
+                        </span>
                         <p className="mb-4 text-xs text-[var(--muted)]">
                                 {zine.mine ? "Seu zine" : "Zine da comunidade"}
                                 {dataCurta(zine.updatedAt) ? ` · ${dataCurta(zine.updatedAt)}` : ""}
@@ -79,52 +112,41 @@ export default function ZineCard({ zine, onVisibilidade, onFavoritar, ocupado = 
                                 </span>
                         ) : null}
 
-                        <div className="mt-auto flex flex-wrap items-center gap-2">
-                                {zine.mine ? (
-                                        <>
-                                                <Link
-                                                        href={`/Editor?zine=${zine.id}`}
-                                                        className="rounded-md bg-[var(--purple-dark)] px-3 py-1.5 text-sm font-medium text-white"
-                                                >
-                                                        Editar
-                                                </Link>
+                        {zine.mine ? (
+                                <div className="mt-auto flex flex-wrap items-center gap-2">
+                                        <Link
+                                                href={`/Editor?zine=${zine.id}`}
+                                                className="rounded-md bg-[var(--purple-dark)] px-3 py-1.5 text-sm font-medium text-white"
+                                        >
+                                                Editar
+                                        </Link>
 
-                                                {onVisibilidade ? (
-                                                        <label className="flex items-center gap-2 text-sm text-[var(--foreground)]">
-                                                                <span className="sr-only">
-                                                                        Visibilidade de {zine.title}
-                                                                </span>
-                                                                <select
-                                                                        value={zine.visibility}
-                                                                        disabled={ocupado}
-                                                                        onChange={(evento) =>
-                                                                                onVisibilidade(
-                                                                                        zine,
-                                                                                        evento.target.value === "public"
-                                                                                                ? "public"
-                                                                                                : "private"
-                                                                                )
-                                                                        }
-                                                                        className="rounded-md border border-zinc-400 dark:border-zinc-600 bg-[var(--surface)] px-2 py-1.5 text-sm disabled:opacity-50"
-                                                                        data-testid="seletor-visibilidade"
-                                                                >
-                                                                        <option value="private">Privado</option>
-                                                                        <option value="public">Publico</option>
-                                                                </select>
-                                                        </label>
-                                                ) : null}
-                                        </>
-                                ) : (
-                                        <>
-                                                <Link
-                                                        href={`/Library/${zine.id}`}
-                                                        className="rounded-md border border-zinc-400 dark:border-zinc-600 px-3 py-1.5 text-sm font-medium text-[var(--foreground)]"
-                                                >
-                                                        Visualizar
-                                                </Link>
-                                        </>
-                                )}
-                        </div>
+                                        {onVisibilidade ? (
+                                                <label className="flex items-center gap-2 text-sm text-[var(--foreground)]">
+                                                        <span className="sr-only">
+                                                                Visibilidade de {zine.title}
+                                                        </span>
+                                                        <select
+                                                                value={zine.visibility}
+                                                                disabled={ocupado}
+                                                                onChange={(evento) =>
+                                                                        onVisibilidade(
+                                                                                zine,
+                                                                                evento.target.value === "public"
+                                                                                        ? "public"
+                                                                                        : "private"
+                                                                        )
+                                                                }
+                                                                className="rounded-md border border-zinc-400 dark:border-zinc-600 bg-[var(--surface)] px-2 py-1.5 text-sm disabled:opacity-50"
+                                                                data-testid="seletor-visibilidade"
+                                                        >
+                                                                <option value="private">Privado</option>
+                                                                <option value="public">Publico</option>
+                                                        </select>
+                                                </label>
+                                        ) : null}
+                                </div>
+                        ) : null}
                 </article>
         );
 }
