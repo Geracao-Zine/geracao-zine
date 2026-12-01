@@ -278,3 +278,25 @@ no claro, 10% no escuro) em `duration-300 ease-out`, com
 `motion-reduce:transition-none`. Cor de marca solida fica para a acao principal
 da tela, senao os dois botoes disputam a mesma atencao. Icone de provedor e
 `aria-hidden`: o texto ao lado ja nomeia a acao.
+
+## Card da biblioteca: area de clique e autoria
+
+O `ZineCard` de quem nao e o dono abre o zine em qualquer ponto: um `Link`
+com `absolute inset-0` cobre o card, em vez de um `<a>` em volta de tudo —
+o coracao de favoritar mora dentro do card e link dentro de link nao e HTML
+valido nem navegavel pelo teclado.
+
+Duas classes sustentam isso e nenhuma e decorativa:
+
+- `z-10` no chip do coracao, senao ele fica atras da camada e favoritar abre
+  o zine;
+- `pointer-events-none` na capa, porque ela e `relative` e pinta acima da
+  camada — sem isso so o texto abaixo da capa abria o card. O chip devolve o
+  clique com `pointer-events-auto`.
+
+Esse bug passou por `tsc`, `eslint` e pela suite inteira: teste de string nao
+ve empilhamento. Ao mudar area de clique, confira com `elementFromPoint` no
+navegador em vários pontos do card (titulo, capa, tag, rodape, coracao).
+
+O card do dono nao recebe a camada: convivem ali "Editar" e o seletor de
+visibilidade, que um link por cima engoliria.
