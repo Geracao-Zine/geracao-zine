@@ -26,8 +26,9 @@ function falha(error: unknown): Response {
 /**
  * Tres escopos, porque sao tres perguntas diferentes:
  *
- * - `public`: a biblioteca. Sem sessao tambem responde, e com sessao marca
- *   `favorited` para o coracao aparecer certo.
+ * - `public`: a biblioteca, com os zines publicos de outros autores. Sem sessao
+ *   tambem responde; com sessao omite os do proprio leitor e marca `favorited`
+ *   para o coracao aparecer certo.
  * - `favorites`: o que a pessoa salvou. Exige sessao.
  * - sem escopo: os zines do dono, inclusive os privados.
  */

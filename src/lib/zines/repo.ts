@@ -164,7 +164,11 @@ export async function listPublicZines(
         viewerId: string | null = null
 ): Promise<PublicZine[]> {
         const zines = await db.zine.findMany({
-                where: { visibility: "public" },
+                // A biblioteca e dos outros. Quem esta logado encontra os proprios
+                // zines em listOwnZines, sem eles aparecerem duas vezes.
+                where: viewerId
+                        ? { visibility: "public", ownerId: { not: viewerId } }
+                        : { visibility: "public" },
                 orderBy: { updatedAt: "desc" },
                 include: { owner: AUTOR },
         });

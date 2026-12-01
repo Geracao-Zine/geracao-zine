@@ -96,7 +96,9 @@ evitam corrida entre eles:
 
   O `dotenv` existe nas dependencias, mas o runner dos testes nao o usa.
 - A listagem publica e global: assercoes sobre ela devem filtrar pelos ids
-  criados no proprio teste, nunca comparar a lista inteira.
+  criados no proprio teste, nunca comparar a lista inteira. Com sessao,
+  `?scope=public` omite os zines do proprio leitor; a lista sem escopo e
+  "Meus". A biblioteca nao repete os zines de quem esta olhando.
 - **Zine nasce privado.** `visibility` tem `@default(private)` no schema e
   `newZineFrom` repete o padrao. Teste que precisa de um zine visivel a outra
   pessoa deve dizer `visibility: "public"` — sem isso ele some da listagem

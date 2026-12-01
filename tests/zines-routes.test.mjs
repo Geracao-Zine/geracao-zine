@@ -196,6 +196,25 @@ if (semBanco) {
                 assert.equal(corpo.zines[0].ownerId, undefined);
         });
 
+        test("biblioteca separa os zines do dono dos zines de outros autores", async () => {
+                const { corpo } = await criarZinePeloDono({ title: "So meu", visibility: "public" });
+                const id = corpo.zine.id;
+
+                const comoDono = await (await zines.GET(pedidoLista(cookieDono, "?scope=public"))).json();
+                const comoOutro = await (await zines.GET(pedidoLista(cookieOutro, "?scope=public"))).json();
+                const semSessao = await (await zines.GET(pedidoLista(null, "?scope=public"))).json();
+                const meus = await (await zines.GET(pedidoLista(cookieDono))).json();
+
+                assert.equal(
+                        comoDono.zines.some((z) => z.id === id),
+                        false,
+                        "o proprio zine fica so em Meus"
+                );
+                assert.equal(comoOutro.zines.some((z) => z.id === id), true, "outra pessoa ve na biblioteca");
+                assert.equal(semSessao.zines.some((z) => z.id === id), true, "visitante tambem ve");
+                assert.equal(meus.zines.some((z) => z.id === id), true, "Meus continua com os zines do dono");
+        });
+
         test("CRITERIO: zine privado nao aparece na listagem publica", async () => {
                 const privado = await criarZinePeloDono({ title: "Privado", visibility: "private" });
                 const publico = await criarZinePeloDono({ title: "Publico", visibility: "public" });

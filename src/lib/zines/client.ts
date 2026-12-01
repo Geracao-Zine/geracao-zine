@@ -272,7 +272,7 @@ async function listaDe(fetcher: Fetcher, url: string): Promise<ZineDaConta[]> {
 	}
 }
 
-/** Biblioteca: todos os zines publicos, de qualquer autor. */
+/** Biblioteca: zines publicos de outros autores (os proprios ficam em "Meus"). */
 export function listarBiblioteca(fetcher: Fetcher = fetch): Promise<ZineDaConta[]> {
 	return listaDe(fetcher, "/api/zines?scope=public");
 }

@@ -20,7 +20,7 @@ import {
 } from "@/lib/zines/client";
 
 const VAZIO: Record<Aba, string> = {
-        biblioteca: "Ninguem divulgou um zine ainda. Seja a primeira pessoa.",
+        biblioteca: "Ainda nao ha zines de outras pessoas na biblioteca. Os seus ficam em Meus.",
         meus: "Voce ainda nao tem zines. Crie um e ele aparece aqui.",
         favoritos: "Voce ainda nao favoritou nenhum zine.",
 };
@@ -212,8 +212,12 @@ function LibraryPage(): JSX.Element {
         useSecoesDaBarra(secoesDaBarra);
 
         // A aba nunca e da conta sem sessao (ver `semConta`), entao a mensagem
-        // vazia e sempre a da propria lista: nao ha mais "entre para ver".
-        const mensagemVazia = VAZIO[aba];
+        // vazia e sempre a da propria lista: nao ha mais "entre para ver". Na
+        // biblioteca, o visitante nao tem "Meus" para onde mandar os proprios.
+        const mensagemVazia =
+                aba === "biblioteca" && autenticado === false
+                        ? "Ninguem divulgou um zine ainda. Seja a primeira pessoa."
+                        : VAZIO[aba];
 
         return (
                 <main className="min-h-[var(--altura-conteudo)] bg-[var(--background)] text-[var(--foreground)]">
