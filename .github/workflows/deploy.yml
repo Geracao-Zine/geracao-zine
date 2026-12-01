@@ -75,8 +75,7 @@ jobs:
   imagem:
     name: Imagem
     needs: testes
-    # Publica so o que ja passou nos testes, e so a partir da master: PR de
-    # fork nao tem permissao para escrever no registro.
+    # Publica so o que ja passou nos testes, e so a partir da master.
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
 
