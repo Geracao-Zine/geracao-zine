@@ -20,8 +20,8 @@ Levantamento refeito em 01/12/2026, sobre a `master` em `361e991`, depois das fa
 **O que funciona**
 
 - Build, tipagem e lint verdes (`npm run build`, `npm run typecheck`, `npm run lint`).
-- 858 testes automatizados no CI com Postgres, todos passando. Sem `DATABASE_URL`, os blocos de banco são pulados e a suíte roda com total menor.
-- Rotas: `/`, `/Create`, `/Editor`, `/Library` (redireciona para `/#biblioteca`), `/Library/[id]`, `/Perfil/[id]`, `/Perfil/editar`, `/Support`, `/termos` e `/privacidade`.
+- Mais de 850 testes automatizados no CI com Postgres, todos passando. Sem `DATABASE_URL`, os blocos de banco são pulados e a suíte roda com total menor.
+- Rotas: `/`, `/Create`, `/Editor`, `/Library` (redireciona para `/#biblioteca`), `/Library/[id]`, `/Perfil/[id]`, `/Perfil/editar`, `/Configuracoes`, `/Support`, `/termos` e `/privacidade`.
 - Cadastro em quatro etapas com rascunho local (debounce de 250 ms) e retomada de onde parou.
 - Doze dobras com imposição implementada (T1–T12), em frente única e frente e verso.
 - Motor único de medição alimentando preview e PDF, com ajuste de fonte por bisseção.
@@ -29,6 +29,7 @@ Levantamento refeito em 01/12/2026, sobre a `master` em `361e991`, depois das fa
 - Login com Google, sessão em JWT e tabela `users` no Postgres via Prisma.
 - Zines salvos na conta, lista "Meus zines", visibilidade privada/pública, biblioteca pública na home com busca e filtro por dobra, favoritos e leitura de zine público.
 - Menu enxuto e igual em todas as telas: Criar e Apoie, sem o item Biblioteca; no celular, Home, Criar, Apoie e Menu.
+- Conta no menu: no desktop a foto redonda abre editar perfil, configurações e sair no hover; no celular o hambúrguer tem seções com separadores, perfil com foto e configurações no fim. `/Configuracoes` reúne conta, perfil público e documentos legais.
 - Perfil público do autor com `@handle`, bio, edição pelo dono, perfil desligável, seguir/deixar de seguir e lista de conexões.
 - Editor livre com texto, título, formas, seleção, arraste, redimensionamento, ordem de empilhamento, trava, página em branco e cor de fundo por zine/página.
 - Termos, Política de Privacidade e aceite legal obrigatório; página de apoio com Pix, Apoia.se e transparência de custos.
@@ -344,7 +345,7 @@ Situação atual: 10.1, 10.3, 10.5 e 10.6 estão entregues. As próximas indepen
 
 ## Backlog contínuo
 
-- [x] Testes automatizados do motor de diagramação (quebra de linha, ajuste de fonte, imposição por dobra). Feito: 858 testes no CI com Postgres, incluindo `templates`, `folds`, `print-marks`, `print-mode`, `panel-layout`, `font-fit` e `preview-parity`.
+- [x] Testes automatizados do motor de diagramação (quebra de linha, ajuste de fonte, imposição por dobra). Feito: mais de 850 testes no CI com Postgres, incluindo `templates`, `folds`, `print-marks`, `print-mode`, `panel-layout`, `font-fit` e `preview-parity`.
 - [x] CI no GitHub Actions: lint, typecheck e testes em cada PR, com Postgres de serviço; na `master` também publica a imagem no GHCR e dispara o Coolify. Feito em `.github/workflows/deploy.yml`.
 - [x] `AGENTS.md` com as convenções do projeto para contribuições assistidas. Feito: o arquivo reúne arquitetura, comandos, regras de teste com Postgres, convenções de produto e o registro da chave Pix pública.
 - [x] Biblioteca com zines reais publicados. Feito em #60: a home lista zines públicos de outros autores, com busca e filtro por dobra.

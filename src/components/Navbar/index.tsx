@@ -4,7 +4,9 @@ import Image from "next/image";
 import logo_fundo_transparente from "@/assets/GeraçãoZine.png";
 import { useEffect, useRef } from "react";
 import BotaoEntrar from "@/components/BotaoEntrar";
+import MenuDoPerfil from "@/components/MenuDoPerfil";
 import NavLinks from "@/components/NavLinks";
+import { useSession } from "@/hooks/useSession";
 
 /**
  * Barra do topo, so a partir de `md`.
@@ -14,6 +16,7 @@ import NavLinks from "@/components/NavLinks";
  */
 const Navbar: React.FC = () => {
 	const navRef = useRef<HTMLDivElement>(null);
+	const { sessao } = useSession();
 
 	useEffect(() => {
 		const el = navRef.current;
@@ -54,7 +57,7 @@ const Navbar: React.FC = () => {
 
 				<nav className="flex items-center gap-6 text-sm font-semibold">
 					<NavLinks />
-					<BotaoEntrar />
+					{sessao.status === "autenticado" ? <MenuDoPerfil /> : <BotaoEntrar />}
 				</nav>
 			</div>
 		</header>

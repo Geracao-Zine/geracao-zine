@@ -45,7 +45,7 @@ O projeto está em desenvolvimento ativo. O roadmap completo, com fases, tarefas
 - Editor livre com texto, título, formas, seleção, arraste, redimensionamento, ordem de empilhamento, trava, página em branco e cor de fundo.
 - Termos de Uso, Política de Privacidade e aceite legal obrigatório.
 - Página de Apoio (`/Support`) com Pix, Apoia.se e transparência de custos.
-- 858 testes automatizados no CI com Postgres; build, tipagem e lint verdes.
+- Mais de 850 testes automatizados no CI com Postgres; build, tipagem e lint verdes.
 - Empacotamento em Docker para VPS, com deploy via GitHub Actions + GHCR + Coolify, TLS e rollback documentados.
 
 **Em desenvolvimento**
@@ -136,6 +136,7 @@ src/
 │   ├── Editor/           # Editor de páginas e geração do PDF
 │   ├── Library/          # Redirecionamento da biblioteca antiga e leitura de um zine
 │   ├── Perfil/           # Perfil público e edição do próprio perfil
+│   ├── Configuracoes/    # Conta, perfil público e documentos legais
 │   ├── Support/          # Apoio via Pix e Apoia.se
 │   ├── api/              # Auth, zines, autores e aceite legal
 │   ├── termos/           # Termos de Uso
@@ -167,6 +168,8 @@ As pendências aparecem já na etapa de poesias e se repetem na revisão, sempre
 Quem entra com Google guarda os zines na conta. "Meus zines" lista o que é seu, permite abrir, excluir e alternar entre privado e público; privado é o padrão. A biblioteca pública fica na home e mostra apenas zines de outros autores, com busca por título/autor e filtro por dobra. O item Biblioteca saiu do menu; links antigos de `/Library` redirecionam para `/#biblioteca`. A leitura de um zine público mostra o autor e permite favoritar; o botão de reaproveitar ainda está pendente.
 
 Cada autor tem um perfil em `/Perfil/@handle` (ou pelo uuid), com bio e zines públicos. O dono edita nome, handle, bio e visibilidade do perfil; os demais só leem. Também é possível seguir e deixar de seguir autores, ver seguidores e quem o autor segue.
+
+No desktop, a conta logada aparece como um balão redondo com a foto; ao passar o mouse ou focar pelo teclado, abre o menu com editar perfil, configurações e sair. No celular, o hambúrguer tem seções separadas por linhas finas, com a foto e o nome na seção de conta e configurações no fim. A tela `/Configuracoes` reúne os dados da conta, o interruptor de perfil público e os links dos documentos legais.
 
 O aceite dos Termos de Uso e da Política de Privacidade é obrigatório depois do login. Sem ele, as ações da conta ficam bloqueadas.
 

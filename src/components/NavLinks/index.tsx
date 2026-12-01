@@ -7,27 +7,30 @@ import type { IconType } from "react-icons";
 import { HiOutlineHeart, HiOutlinePencilSquare } from "react-icons/hi2";
 
 type Props = {
-	onClick?: () => void;
-	/** `barra` desenha o menu principal no meio da barra inferior do celular. */
-	variante?: "topo" | "barra";
+        onClick?: () => void;
+        /**
+         * `barra` desenha o menu principal no meio da barra inferior do celular.
+         * `menu` desenha as mesmas opcoes como linhas do hamburguer.
+         */
+        variante?: "topo" | "barra" | "menu";
 };
 
 type Destino = {
-	href: string;
-	rotulo: string;
-	curto: string;
-	icone: IconType;
+        href: string;
+        rotulo: string;
+        curto: string;
+        icone: IconType;
 };
 
 const DESTINOS: Destino[] = [
-	{ href: "/Create", rotulo: "Criar meu Zine", curto: "Criar", icone: HiOutlinePencilSquare },
-	{ href: "/Support", rotulo: "Apoie", curto: "Apoie", icone: HiOutlineHeart },
+        { href: "/Create", rotulo: "Criar meu Zine", curto: "Criar", icone: HiOutlinePencilSquare },
+        { href: "/Support", rotulo: "Apoie", curto: "Apoie", icone: HiOutlineHeart },
 ];
 
 function estaAtivo(caminho: string, href: string): boolean {
-	// O editor e a continuacao de "Criar meu Zine": o item fica aceso durante
-	// o fluxo em vez de o menu parecer desligado.
-	return caminho === href || (href === "/Create" && caminho === "/Editor");
+        // O editor e a continuacao de "Criar meu Zine": o item fica aceso durante
+        // o fluxo em vez de o menu parecer desligado.
+        return caminho === href || (href === "/Create" && caminho === "/Editor");
 }
 
 /**
@@ -35,51 +38,87 @@ function estaAtivo(caminho: string, href: string): boolean {
  * hamburguer e a barra inferior do celular mostram os mesmos destinos.
  */
 export default function NavLinks({ onClick, variante = "topo" }: Props): JSX.Element {
-	const caminho = usePathname();
+        const caminho = usePathname();
 
-	if (variante === "barra") {
-		return (
-			<nav aria-label="Menu principal" className="w-full">
-				<div className="grid h-full grid-cols-2">
-					{DESTINOS.map((destino) => {
-						const Icone = destino.icone;
-						const selecionado = estaAtivo(caminho, destino.href);
+        if (variante === "menu") {
+                return (
+                        <nav aria-label="Menu principal" className="w-full">
+                                {DESTINOS.map((destino) => {
+                                        const Icone = destino.icone;
+                                        const selecionado = estaAtivo(caminho, destino.href);
 
-						return (
-							<Link
-								key={destino.href}
-								href={destino.href}
-								aria-current={selecionado ? "page" : undefined}
-								className={`
-									flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2
-									text-[0.7rem] transition
-									${selecionado
-										? "font-semibold text-[var(--accent)]"
-										: "font-medium text-[var(--muted)]"}
-								`}
-							>
-								<Icone aria-hidden className="h-6 w-6 shrink-0" />
-								<span className="max-w-full truncate">{destino.curto}</span>
-							</Link>
-						);
-					})}
-				</div>
-			</nav>
-		);
-	}
+                                        return (
+                                                <Link
+                                                        key={destino.href}
+                                                        href={destino.href}
+                                                        onClick={onClick}
+                                                        aria-current={selecionado ? "page" : undefined}
+                                                        className={`
+                                                                flex items-center gap-3 rounded-xl px-3 py-2.5
+                                                                text-base transition-colors
+                                                                hover:bg-zinc-900/5 dark:hover:bg-white/10
+                                                                ${selecionado
+                                                                        ? "font-semibold text-[var(--accent)]"
+                                                                        : "font-medium text-[var(--foreground)]"}
+                                                        `}
+                                                >
+                                                        <Icone
+                                                                aria-hidden
+                                                                className={`h-5 w-5 shrink-0 ${
+                                                                        selecionado ? "" : "text-[var(--muted)]"
+                                                                }`}
+                                                        />
+                                                        {destino.rotulo}
+                                                </Link>
+                                        );
+                                })}
+                        </nav>
+                );
+        }
 
-	return (
-		<>
-			{DESTINOS.map((destino) => (
-				<Link
-					key={destino.href}
-					href={destino.href}
-					onClick={onClick}
-					className="rounded-full px-3 py-1.5 transition-colors hover:text-[var(--accent-warm)]"
-				>
-					{destino.rotulo}
-				</Link>
-			))}
-		</>
-	);
+        if (variante === "barra") {
+                return (
+                        <nav aria-label="Menu principal" className="w-full">
+                                <div className="grid h-full grid-cols-2">
+                                        {DESTINOS.map((destino) => {
+                                                const Icone = destino.icone;
+                                                const selecionado = estaAtivo(caminho, destino.href);
+
+                                                return (
+                                                        <Link
+                                                                key={destino.href}
+                                                                href={destino.href}
+                                                                aria-current={selecionado ? "page" : undefined}
+                                                                className={`
+                                                                        flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2
+                                                                        text-[0.7rem] transition
+                                                                        ${selecionado
+                                                                                ? "font-semibold text-[var(--accent)]"
+                                                                                : "font-medium text-[var(--muted)]"}
+                                                                `}
+                                                        >
+                                                                <Icone aria-hidden className="h-6 w-6 shrink-0" />
+                                                                <span className="max-w-full truncate">{destino.curto}</span>
+                                                        </Link>
+                                                );
+                                        })}
+                                </div>
+                        </nav>
+                );
+        }
+
+        return (
+                <>
+                        {DESTINOS.map((destino) => (
+                                <Link
+                                        key={destino.href}
+                                        href={destino.href}
+                                        onClick={onClick}
+                                        className="rounded-full px-3 py-1.5 transition-colors hover:text-[var(--accent-warm)]"
+                                >
+                                        {destino.rotulo}
+                                </Link>
+                        ))}
+                </>
+        );
 }

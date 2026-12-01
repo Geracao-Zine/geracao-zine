@@ -180,6 +180,13 @@ O menu e o mesmo em todas as telas. Nenhuma pagina desenha controles proprios na
 barra: as abas da biblioteca (`LibraryNav`) ficam inline acima da lista, dentro
 da home, e nao alteram a barra inferior.
 
+O hamburguer do celular usa secoes com separadores finos: navegacao, conta
+(`MenuDoPerfil variante="mobile"`, com foto) e configuracoes no fim. No desktop,
+`MenuDoPerfil` troca o nome pela foto redonda; o dropdown abre no hover e no
+teclado com editar perfil, configuracoes e sair. A tela `/Configuracoes` fica em
+`src/components/Configuracoes` e usa `obterPerfilProprio`/`salvarPerfil` para o
+interruptor de perfil publico.
+
 Alturas ficam em tokens de `globals.css`:
 
 - `--navbar-height` e `0rem` no celular e ganha a altura medida pelo `Navbar`

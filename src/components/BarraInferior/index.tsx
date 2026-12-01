@@ -5,10 +5,12 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type JSX } from "react";
 import { GrMenu, GrClose } from "react-icons/gr";
-import { HiOutlineHome } from "react-icons/hi2";
+import { HiOutlineCog6Tooth, HiOutlineHome } from "react-icons/hi2";
 import logo from "@/assets/GeraçãoZine.png";
 import BotaoEntrar from "@/components/BotaoEntrar";
+import MenuDoPerfil from "@/components/MenuDoPerfil";
 import NavLinks from "@/components/NavLinks";
+import { useSession } from "@/hooks/useSession";
 
 /**
  * Barra de navegacao do celular.
@@ -20,6 +22,7 @@ import NavLinks from "@/components/NavLinks";
  */
 export default function BarraInferior(): JSX.Element {
 	const caminho = usePathname();
+	const { sessao } = useSession();
 	const [aberto, setAberto] = useState(false);
 	const inicio = caminho === "/";
 
@@ -93,9 +96,52 @@ export default function BarraInferior(): JSX.Element {
 						</button>
 					</div>
 
-					<div className="flex flex-1 flex-col items-center justify-center gap-8 text-lg font-semibold">
-						<NavLinks onClick={() => setAberto(false)} />
-						<BotaoEntrar onNavegar={() => setAberto(false)} />
+					<div className="flex flex-1 flex-col overflow-y-auto px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-2">
+						<section aria-labelledby="menu-navegacao" className="py-3">
+							<p
+								id="menu-navegacao"
+								className="mb-1 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--muted)]"
+							>
+								Navegação
+							</p>
+							<NavLinks variante="menu" onClick={() => setAberto(false)} />
+						</section>
+
+						<hr className="border-t border-zinc-200 dark:border-zinc-800" />
+
+						{sessao.status === "autenticado" ? (
+							<>
+								<section aria-labelledby="menu-conta" className="py-3">
+									<p
+										id="menu-conta"
+										className="mb-1 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--muted)]"
+									>
+										Conta
+									</p>
+									<MenuDoPerfil variante="mobile" onNavegar={() => setAberto(false)} />
+								</section>
+
+								<hr className="border-t border-zinc-200 dark:border-zinc-800" />
+
+								<section aria-label="Configurações" className="py-3">
+									<Link
+										href="/Configuracoes"
+										onClick={() => setAberto(false)}
+										className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-base font-medium text-[var(--foreground)] transition-colors hover:bg-zinc-900/5 dark:hover:bg-white/10"
+									>
+										<HiOutlineCog6Tooth
+											aria-hidden
+											className="h-5 w-5 shrink-0 text-[var(--muted)]"
+										/>
+										Configurações
+									</Link>
+								</section>
+							</>
+						) : (
+							<section aria-label="Entrar na conta" className="py-4">
+								<BotaoEntrar onNavegar={() => setAberto(false)} />
+							</section>
+						)}
 					</div>
 				</div>
 			) : null}
