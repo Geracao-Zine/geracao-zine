@@ -2,6 +2,7 @@
 
 import type { JSX } from "react";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import ZineCard from "@/components/ZineCard";
 import AvisoLogin from "@/components/AvisoLogin";
@@ -11,6 +12,7 @@ import { useSession } from "@/hooks/useSession";
 import {
 	alternarFavorito,
 	definirVisibilidade,
+	excluirZine,
 	listarBiblioteca,
 	listarFavoritos,
 	listarZinesDaConta,
@@ -175,6 +177,32 @@ function LibraryPage(): JSX.Element {
                 []
         );
 
+        const excluir = useCallback((zine: ZineDaConta): void => {
+                // Excluir nao tem desfazer: a confirmacao vem antes de qualquer
+                // requisicao, e o zine so sai da lista depois do 204 da API.
+                if (
+                        !window.confirm(
+                                `Excluir “${zine.title}” da sua conta? Esta ação não pode ser desfeita.`
+                        )
+                ) {
+                        return;
+                }
+
+                setOcupado(zine.id);
+                setErro(null);
+
+                void excluirZine(zine.id).then((resultado) => {
+                        setOcupado(null);
+
+                        if (!resultado.ok) {
+                                setErro(resultado.motivo);
+                                return;
+                        }
+
+                        setZines((atuais) => atuais.filter((item) => item.id !== zine.id));
+                });
+        }, []);
+
         // As secoes vao para a barra inferior do celular. O elemento precisa de
         // identidade estavel, senao cada render reescreveria o estado da barra.
         const secoesDaBarra = useMemo(
@@ -215,7 +243,17 @@ function LibraryPage(): JSX.Element {
                                 {carregando ? (
                                         <p className="text-center text-[var(--muted)]">Carregando…</p>
                                 ) : zines.length === 0 ? (
-                                        <p className="text-center text-[var(--muted)]">{mensagemVazia}</p>
+                                        <div className="text-center">
+                                                <p className="text-[var(--muted)]">{mensagemVazia}</p>
+                                                {aba === "meus" ? (
+                                                        <Link
+                                                                href="/Create"
+                                                                className="mt-4 inline-flex rounded-full bg-[var(--purple-dark)] px-6 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+                                                        >
+                                                                Criar meu primeiro zine
+                                                        </Link>
+                                                ) : null}
+                                        </div>
                                 ) : (
                                         <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-3">
                                                 {zines.map((zine) => (
@@ -224,6 +262,7 @@ function LibraryPage(): JSX.Element {
                                                                 zine={zine}
                                                                 ocupado={ocupado === zine.id}
                                                                 onVisibilidade={zine.mine ? mudarVisibilidade : undefined}
+                                                                onExcluir={zine.mine ? excluir : undefined}
                                                                 onFavoritar={zine.mine ? undefined : trocarFavorito}
                                                         />
                                                 ))}

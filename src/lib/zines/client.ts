@@ -282,6 +282,39 @@ export function listarFavoritos(fetcher: Fetcher = fetch): Promise<ZineDaConta[]
 	return listaDe(fetcher, "/api/zines?scope=favorites");
 }
 
+export type ResultadoExclusao =
+        | { ok: true }
+        | { ok: false; motivo: string; codigo: string };
+
+/**
+ * Apaga um zine da conta.
+ *
+ * A API responde 204 sem corpo; erro continua vindo em JSON, com o mesmo
+ * mapeamento de mensagens do resto do modulo.
+ */
+export async function excluirZine(
+        id: string,
+        fetcher: Fetcher = fetch
+): Promise<ResultadoExclusao> {
+        try {
+                const resposta = await fetcher(`/api/zines/${id}`, {
+                        method: "DELETE",
+                        credentials: "same-origin",
+                        headers: { accept: "application/json" },
+                });
+
+                if (!resposta.ok) {
+                        const codigo = await codigoDeErro(resposta);
+
+                        return { ok: false, motivo: mensagemDeErro(codigo), codigo };
+                }
+
+                return { ok: true };
+        } catch {
+                return { ok: false, motivo: MENSAGEM_FALHA_GENERICA, codigo: "rede" };
+        }
+}
+
 export type ResultadoZine =
 	| { ok: true; zine: ZineDaConta }
 	| { ok: false; motivo: string };
