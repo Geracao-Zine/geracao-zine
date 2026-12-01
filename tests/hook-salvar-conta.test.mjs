@@ -60,14 +60,28 @@ test("o botao existe e so aparece habilitado com titulo", () => {
 });
 
 test("o botao de salvar tem o check circle antes do texto", () => {
-	const icone = botao.indexOf("<HiCheckCircle");
+	const icone = botao.indexOf("<Icone");
 	const texto = botao.indexOf("Salvar na conta");
 
-	assert.match(botao, /import \{ HiCheckCircle \} from "react-icons\/hi2"/);
+	assert.match(
+		botao,
+		/import \{ HiArrowPath, HiCheckCircle, HiClock, HiExclamationCircle \} from "react-icons\/hi2"/
+	);
+	assert.match(botao, /const Icone = ICONE_POR_ESTADO\[conta\.estado\]/);
 	assert.ok(icone !== -1, "o botao precisa do icone de check");
 	assert.ok(texto !== -1, "o botao precisa do rotulo");
 	assert.ok(icone < texto, "o icone fica a esquerda do texto");
-	assert.match(botao, /<HiCheckCircle aria-hidden className="h-4 w-4 shrink-0" \/>/);
+	assert.match(botao, /<Icone aria-hidden className=\{ESTILO_ICONE\[conta\.estado\]\} \/>/);
+});
+
+test("o check fica verde quando salvo e muda quando ha alteracao pendente", () => {
+	assert.match(botao, /salvo: HiCheckCircle/);
+	assert.match(botao, /salvo: "h-4 w-4 shrink-0 text-green-400"/);
+	assert.match(botao, /pendente: HiClock/);
+	assert.match(botao, /pendente: "h-4 w-4 shrink-0 text-amber-300 animate-pulse"/);
+	assert.match(botao, /salvando: HiArrowPath/);
+	assert.match(botao, /salvando: "h-4 w-4 shrink-0 animate-spin"/);
+	assert.match(botao, /erro: HiExclamationCircle/);
 });
 
 test("o estado do salvamento e anunciado para leitores de tela", () => {
