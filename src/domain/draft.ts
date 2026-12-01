@@ -4,16 +4,21 @@ import type { ZineFormat } from "./format.ts";
 import { DEFAULT_FORMAT, formatFrom, poemCapacity } from "./format.ts";
 import type { PrintMode } from "./print.ts";
 import {
+	DEFAULT_FOLD_GUIDE,
 	DEFAULT_MARKS,
+	DEFAULT_PAGE_NUMBERS,
 	DEFAULT_PRINT_MODE,
 	DEFAULT_SAFETY_MARGIN_MM,
+	foldGuideFrom,
 	marksFrom,
+	pageNumbersFrom,
 	printModeFrom,
 	safetyMarginFrom,
 } from "./print.ts";
 import type { PageFields } from "./page.ts";
 import { pageFieldsFrom } from "./page.ts";
 import type { PoemPage, ZineDoc } from "./zine.ts";
+import { shapeBlocksFrom } from "./shape-block.ts";
 import { textBlockHasText, textBlocksFrom } from "./text-block.ts";
 import { COVER_PAGE_ID, createDoc, poemPages } from "./zine.ts";
 import { resolveFontId } from "../lib/fonts.ts";
@@ -67,6 +72,10 @@ export type ZineDraft = {
 	marks: boolean;
 	/** Margem de seguranca dentro de cada painel, em milimetros. */
 	safetyMargin: number;
+	/** Pagina final com o passo a passo de dobra e montagem. */
+	foldGuide: boolean;
+	/** Numero da pagina impresso no pe de cada painel. */
+	pageNumbers: boolean;
 };
 
 export type DraftIssue = {
@@ -94,6 +103,8 @@ export function createDraft(): ZineDraft {
 		printMode: DEFAULT_PRINT_MODE,
 		marks: DEFAULT_MARKS,
 		safetyMargin: DEFAULT_SAFETY_MARGIN_MM,
+		foldGuide: DEFAULT_FOLD_GUIDE,
+		pageNumbers: DEFAULT_PAGE_NUMBERS,
 	};
 }
 
@@ -152,6 +163,8 @@ export function parseDraft(raw: string | null): ZineDraft | null {
 		printMode: printModeFrom(source.printMode),
 		marks: marksFrom(source.marks),
 		safetyMargin: safetyMarginFrom(source.safetyMargin),
+		foldGuide: foldGuideFrom(source.foldGuide),
+		pageNumbers: pageNumbersFrom(source.pageNumbers),
 		cover: {
 			title: text(coverSource.title),
 			author: text(coverSource.author),
@@ -190,10 +203,15 @@ function parseDoc(source: Record<string, unknown>, fallback: ZineDoc): ZineDoc {
 
 		const fields: PageFields = pageFieldsFrom(page);
 		const blocks = textBlocksFrom(page.blocks);
+		const shapes = shapeBlocksFrom(page.shapes);
 		const poem: PoemPage = { id, kind: "poem", ...fields };
 
 		if (blocks.length > 0) {
 			poem.blocks = blocks;
+		}
+
+		if (shapes.length > 0) {
+			poem.shapes = shapes;
 		}
 
 		poems.push(poem);

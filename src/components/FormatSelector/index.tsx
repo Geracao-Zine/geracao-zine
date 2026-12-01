@@ -248,7 +248,7 @@ export function FormatSelector({
                                                                 : "border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700"}
                                                 `}
                                         >
-                                                <div className="text-zinc-500 dark:text-zinc-400 mb-2">
+                                                <div className="text-[var(--muted)] mb-2">
                                                         <FormatDiagram format={opt.id} />
                                                 </div>
                                                 <div className="flex items-center justify-between mb-1">
@@ -257,12 +257,12 @@ export function FormatSelector({
                                                                 text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full
                                                                 ${opt.available
                                                                         ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400"
-                                                                        : "bg-zinc-200 dark:bg-zinc-800 text-zinc-500"}
+                                                                        : "bg-zinc-200 dark:bg-zinc-800 text-[var(--muted)]"}
                                                         `}>
                                                                 {opt.badge}
                                                         </span>
                                                 </div>
-                                                <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                                                <p className="text-xs text-[var(--muted)] leading-relaxed">
                                                         {opt.description}
                                                 </p>
                                         </button>

@@ -163,12 +163,15 @@ Nas dobras de frente e verso (T6, T7, T8, T9 e T10) as demais páginas entram em
 
 ### Marcas de corte e dobra
 
-A etapa de dobra traz duas opções de acabamento:
+A etapa de dobra traz três opções de acabamento:
 
 - **Marcas de corte e dobra** — ligadas por padrão. Cada canto da folha recebe um L discreto, e cada dobra ou corte ganha um risco curto na borda: tracejado para dobrar, contínuo para cortar. As marcas ficam sempre fora dos painéis, inclusive no verso.
 - **Margem de segurança** — 0, 3, 5, 8 ou 10 mm. O texto é medido e desenhado dentro de uma caixa reduzida por essa margem, então uma guilhotina ou uma dobra torta não corta letra. O preview da revisão usa a mesma medida do PDF.
+- **Instruções de dobra e montagem** — ligadas por padrão. O PDF ganha uma última página A4 retrato, depois de todas as páginas do zine, com o diagrama da folha em escala, o passo a passo da dobra e a nota de impressão. A página é opcional porque quem já domina a dobra não precisa dela, e quem vai mandar imprimir em gráfica costuma preferir o miolo limpo.
 
 Cada template declara onde dobra e onde corta: o gatefold dobra nas portas e o minizine corta no centro. A margem entra na diagramação, não no desenho — o corpo da fonte é escolhido para caber na caixa já reduzida. Assim o texto nunca chega à faixa de corte, mesmo quando o poema ocupa várias páginas.
+
+A folha de instruções sai depois do pareamento do duplex, e não dentro dele: ela é uma página de referência, não faz parte do miolo, e inserida antes desalinharia frente e verso. Ela também é sempre A4 retrato, mesmo nas dobras que impõem paisagem, porque precisa caber na mesma pilha de papel que o resto do PDF. O diagrama vem do mesmo template que gera a imposição, então dobras, cortes e números das páginas nunca divergem do que foi impresso.
 
 ## Convenções de código
 

@@ -7,3 +7,241 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Deploy
+
+O `Dockerfile` tem quatro estagios: `deps`, `builder`, `migrator` e `runner`. O
+`migrator` existe porque o CLI do Prisma so e necessario para aplicar as
+migrations, mas nao pode entrar no `node_modules` do app: o standalone ja tem
+suas proprias copias resolvidas e misturar as duas arvores quebra a resolucao.
+Ele instala so `prisma` e `dotenv`, em `/migrate`, e esse diretorio e copiado
+para `/app/migrate` na imagem final.
+
+O `docker-entrypoint.sh` roda `prisma migrate deploy` antes de `node server.js`.
+Consequencias praticas:
+
+- Deploy em banco vazio cria as tabelas sozinho. Sem isso a primeira consulta
+  falha com `relation "zines" does not exist`.
+- Se as migrations falharem apos `MIGRATE_TENTATIVAS` (padrao 5), o container
+  sai com codigo 1 e nao sobe o servidor. Preferimos falhar alto a servir uma
+  app que responderia 500 em toda rota de dados.
+- Sem `DATABASE_URL` as migrations sao puladas e o servidor sobe mesmo assim.
+- O CLI roda como o usuario `nextjs`, entao o diretorio copiado precisa manter
+  permissao de leitura e execucao.
+
+## Login com Google
+
+O fluxo tem dois pontos de espera, e cada um tem prazo proprio:
+
+- **Script do GIS** (`src/lib/auth/gis.ts`, `GIS_TIMEOUT_MS`): se o
+  `accounts.google.com/gsi/client` for bloqueado por extensao, proxy ou rede, a
+  promessa nunca resolveria e o botao ficaria inutilizavel. No timeout o script e
+  removido do DOM e a promessa memorizada e liberada, para que um novo clique
+  tente de novo.
+- **POST /api/auth/google** (`src/lib/auth/client.ts`, `LOGIN_TIMEOUT_MS`): um
+  servidor que aceita a conexao e nao responde deixaria o botao em "Entrando…"
+  para sempre.
+
+O relogio do carregador do GIS e injetavel, seguindo `src/lib/debounce.ts`, para
+os testes nao esperarem tempo real. No client o prazo vem de
+`AbortSignal.timeout`, que degrada para "sem prazo" em navegador que nao tem a
+API: perder o login inteiro seria pior que perder o prazo.
+
+
+
+## Testes de integracao com Postgres
+
+Os arquivos de teste rodam em paralelo contra o mesmo banco. Duas regras
+evitam corrida entre eles:
+
+- **Nunca rode duas suites ao mesmo tempo no mesmo banco.** Uma execucao
+  concorrente de `npm test` faz o `limpar()` de um arquivo apagar as contas que
+  o outro acabou de criar, e a falha aparece como
+  `Foreign key constraint violated on the constraint: zines_ownerId_fkey`.
+- **Um teste no escopo raiz declarado antes dos hooks quebra a suite.** O
+  `after` do escopo dispara assim que o `before` termina, apagando os usuarios
+  recem-criados. Testes que nao usam o banco (ex.: 401 sem sessao) ficam no fim
+  do arquivo, depois dos hooks.
+- **`npm test` nao carrega o `.env`.** Nem o `node --test` nem os testes leem o
+  arquivo: `DATABASE_URL` so chega por variavel de ambiente exportada no shell.
+  Cada arquivo de teste de banco faz `if (!process.env.DATABASE_URL)` e registra
+  **um unico skip** no lugar do bloco inteiro. Consequencia: sem a variavel, os
+  testes desses blocos nao falham nem sao contados (hoje sao ~49 testes que viram
+  5 skips), entao a suite passa verde com um total menor. Se a variavel apontar
+  para um Postgres inalcancavel vai o oposto: todos os testes do bloco rodam e
+  falham com `Can't reach database server`, entao **um numero alto de falhas
+  costuma ser ambiente, nao regressao** — confira com
+  `grep -c "Can't reach database server"` antes de culpar o codigo. Para rodar
+  contra o Postgres local:
+
+  ```bash
+  set -a; . ./.env; set +a; npm test
+  ```
+
+  O `dotenv` existe nas dependencias, mas o runner dos testes nao o usa.
+- A listagem publica e global: assercoes sobre ela devem filtrar pelos ids
+  criados no proprio teste, nunca comparar a lista inteira.
+- **Zine nasce privado.** `visibility` tem `@default(private)` no schema e
+  `newZineFrom` repete o padrao. Teste que precisa de um zine visivel a outra
+  pessoa deve dizer `visibility: "public"` — sem isso ele some da listagem
+  publica e a falha aparece longe da causa.
+- A listagem publica exige `?scope=public`. Sem o escopo, `GET /api/zines`
+  devolve os zines do dono da sessao, e nao a biblioteca.
+- **O id do zine criado vai para a URL.** `useZineEditor` grava `?zine=<id>`
+  com `history.replaceState` assim que o primeiro salvamento cria o zine. Sem
+  isso, recarregar a pagina voltava a "rascunho local" e o salvamento seguinte
+  criava outro zine para o mesmo texto — a origem das duplicatas na aba "Meus
+  zines". Como a URL passa a apontar para o zine recem-criado, o efeito de
+  abertura precisa ignorar `zineId === conta.zineId`; buscar de novo
+  sobrescreveria o rascunho em digitacao pela copia do banco.
+- **PATCH em zine apagado recria.** `atualizarZineNaConta` responde 404 com
+  `zine_nao_encontrado` quando o zine sumiu (apagado em outra aba) e, nesse
+  caso, faz um POST em vez de devolver erro. Outros erros nao viram zine novo.
+- O seletor de visibilidade mostra estado ("Privado"/"Publico"), nao acao.
+  "Divulgar" como valor selecionado de um zine ja publico confundia.
+- A barra de secoes da biblioteca (`src/components/LibraryNav`) e um bottom nav
+  no celular: `fixed inset-x-0 bottom-0` ate `md`, onde vira peca estatica acima
+  da lista. **A pagina precisa reservar espaco no rodape** (`pb-32 md:pb-20` em
+  `Library/page.tsx`); sem isso a barra fixa cobre o ultimo card. O titulo fica
+  embaixo do icone (`flex-col`), no padrao de aplicativo movel, e `pb-[env(safe-area-inset-bottom)]`
+  evita que a barra encoste na area de gestos do iPhone.
+- **`--purple-dark` nao serve como cor de texto no tema escuro.** Sobre
+  `#0D0D0D` ele da 2.0:1 de contraste — ilegivel. O token `--purple-light`
+  (`#C084FC`, 7.4:1) existe para isso: use `dark:text-[var(--purple-light)]` em
+  qualquer acento textual. `--purple` tambem nao passa (3.4:1). Ao conferir cor
+  no navegador, lembre que o Chromium devolve `lab(...)` para cores do Tailwind
+  v4 — converta para RGB pintando num canvas antes de calcular contraste, senao
+  o numero sai errado.
+- **`next start` nao serve o build com `output: "standalone"`.** Ele responde as
+  rotas, mas os arquivos de `/_next/static` voltam 500 (sem CSS, a pagina parece
+  quebrada e as cores computadas saem pretas). Para testar de verdade, copie
+  `.next/standalone`, `.next/static` e `public` para um diretorio e rode
+  `node server.js`, que e o que o Dockerfile faz.
+
+## Navegacao do celular
+
+O celular tem uma unica barra fixa, a esquerda do rodape (`BarraInferior`), com
+home, as secoes da pagina e o hamburguer. A `Navbar` do topo existe so a partir
+de `md` (`hidden md:block`) e mantem o logo; no celular o logo sai e a home vira
+o icone de casa.
+
+Quem precisa desenhar controles na barra usa `useSecoesDaBarra(elemento)`, de
+`src/components/BarraInferior/secoes.tsx`. O provedor fica no `layout.tsx`
+envolvendo a barra e as paginas: se ele morasse dentro da barra, as paginas
+seriam irmas dela e nao alcancariam o contexto. O elemento passado precisa ter
+identidade estavel (`useMemo`), senao cada render reescreve o estado da barra.
+
+Alturas ficam em tokens de `globals.css`:
+
+- `--navbar-height` e `0rem` no celular e ganha a altura medida pelo `Navbar`
+  (via `ResizeObserver`) a partir de `md`.
+- `--barra-inferior` e a altura da barra do rodape mais `safe-area-inset-bottom`.
+- `--altura-conteudo` e `100vh` menos as duas. Paginas usam
+  `min-h-[var(--altura-conteudo)]`; calcular isso por pagina ja gerou rolagem
+  fantasma.
+
+Texto sobre `--orange` e escuro (`--on-orange`): branco sobre laranja da 2.65:1.
+
+## Dependencias e vulnerabilidades
+
+`npm audit` e `npm ls` sao a fonte de verdade local. O numero do banner de push
+("GitHub found N vulnerabilities on ... default branch") **nao** e o estado
+atual do codigo: ele conta todo alerta aberto do repositorio, incluindo os de
+versões antigas do lockfile no historico, que ficam abertos ate serem
+reconciliados. Em 19/11/2026 o banner dizia 100 (8 criticas) enquanto o
+`master` tinha 1 advisory real e nenhuma critica. Auditar os 14 lockfiles do
+historico reproduz o numero: 103 pares (pacote, advisory) distintos.
+
+As 5 criticas do historico sao todas de versoes antigas, nenhuma no `master`:
+
+| pacote | versao | advisory                                        |
+| ------ | ------ | ----------------------------------------------- |
+| next   | 16.1.6 | GHSA-2464-fhr4-w9xw, GHSA-2xp9-vwfh-vxw4 (RCE)  |
+| next   | 16.1.6 | GHSA-673q-mjm6-r5xr, GHSA-p293-qw3h-jr36 (RCE)  |
+| jspdf  | 4.2.0  | GHSA-wfv2-pwc8-crg5 (HTML Injection)            |
+
+As quatro RCE do Next sao sem autenticacao e a mais exigente so corrige em
+**16.4.1**; o `master` esta em 16.4.6. O jspdf nunca era importado e foi
+removido em vez de atualizado. `tests/dependency-overrides.test.mjs` trava
+`next >= 16.4.1` e a ausencia do jspdf, entao uma regressao falha o `npm test`.
+
+Para saber o que vale hoje, audite o lockfile do commit atual:
+
+```bash
+npm audit --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['metadata']['vulnerabilities'])"
+```
+
+Para conferir uma ref ou o historico sem confiar no `npm audit`, use o OSV, que
+e a base de onde o Dependabot tira os alertas:
+
+```bash
+curl -s https://api.osv.dev/v1/querybatch -H 'Content-Type: application/json' \
+  -d '{"queries":[{"package":{"name":"next","ecosystem":"npm"},"version":"16.1.6"}]}'
+```
+
+Ao interpretar faixas de versao do OSV/GHSA, note que o formato vem como
+`">= 16.0.0, <= 16.4.0"`: comparar quebrado por espaco gera o token `16.0.0,`
+e devolve falso negativo. Confira o parser com uma versao sabidamente
+vulneravel (`next@14.0.0` casa com 37 advisories) antes de concluir que a
+arvore esta limpa.
+
+O `/dependabot/alerts` responde 403 aqui (token de GitHub App), e o GraphQL
+`vulnerabilityAlerts` devolve `totalCount: 0` sem permissao de seguranca —
+`lodash/lodash` tambem devolve 0, entao **nao use esse campo como prova de que
+esta limpo**.
+
+O `effect` entra por `prisma > @prisma/config`, que o fixa em `3.20.0`. A faixa
+`<=3.22.0` tem ReDoS (GHSA-7589-6fvf-x4pw), por isso o `overrides` no
+`package.json` forca `3.22.5`. Nao remova o override sem rodar `npm audit`: o
+`npm audit fix` sugere `prisma@6.12.0`, que e downgrade de major e quebra o
+schema 7.
+
+Branches antigas (`feat/*`, `openhands/*`) ainda trazem `effect@3.20.0` no
+lockfile e continuam gerando alerta. Se forem mergeadas, o merge precisa
+trazer o `overrides` do `master` junto.
+
+Validado que o override nao quebra o CLI: `prisma validate`, `prisma generate`
+e `prisma migrate deploy` carregam `prisma7.config.ts`, que e quem usa o
+`@prisma/config`. O `npm ci` do Dockerfile respeita o campo `overrides`.
+
+## Renderizacao de pagina na tela
+
+`src/components/PaginaDesenhada` e o **unico** componente que desenha uma pagina
+em SVG. Ele consome `panelDrawables(layout)`, os mesmos comandos que o PDF usa,
+entao tela e papel nao divergem. `PoemPreview` (revisao) e `CarrosselDoZine`
+(leitura) delegam para ele; nao reintroduza um `<svg>` nesses dois, porque o
+teste `tests/preview-parity.test.mjs` reprova — dois desenhos viram duas coisas
+para manter em sincronia.
+
+O PDF **nao pinta fundo nenhum**: o papel e branco em todas as paginas,
+inclusive na capa. Qualquer cor de fundo na tela que o PDF nao reproduza e
+mentira sobre a impressao. A cor de fundo por pagina esta anotada como
+pendencia no ROADMAP (6.4.8 e 9.14), com branco como padrao.
+
+## Hooks que medem com fontes reais
+
+`usePaginasDoZine` mede o zine inteiro (capa + poesias) uma vez e devolve as
+paginas na ordem de leitura. Dois cuidados que custaram um bug:
+
+- Dependa do **conteudo** das entradas (`JSON.stringify` numa chave), nunca da
+  identidade: quem chama recria `poemPages(doc)` a cada render. Reagir a
+  identidade remede o zine inteiro a cada tecla e, no carrossel, travava a
+  troca de pagina. O `eslint` proibe ler `useRef` no render
+  (`react-hooks/refs`), entao use `useMemo` chaveado pela chave de conteudo.
+- A medicao e assincrona (carrega as fontes), entao o primeiro render devolve
+  lista vazia. Trate isso como "carregando", nao como "zine vazio" — sao estados
+  diferentes e o usuario percebe a diferenca.
+
+## Verificacao visual sem o navegador integrado
+
+O navegador do agente fica instavel nesta app (timeouts em `get_state`/click).
+Para conferir layout de verdade, use Playwright direto (`pip install playwright`
++ `python3 -m playwright install chromium`), com `page.evaluate` para ler
+`getBoundingClientRect`, `getComputedStyle`, `aria-hidden`/`inert` e o texto dos
+SVGs. Para provar ausencia de cor, conte pixels do screenshot por faixa de
+matiz — e mais confiavel que olhar. Crie uma rota temporaria de fixture em
+`src/app/<nome>/page.tsx` e **apague antes do commit**.
+
+O dev server nem sempre esta na porta que se espera: `npm run dev` reclama
+"Another next dev server is already running" e reaproveita a que existir
+(aqui, 3000). Confira a porta no log antes de testar.

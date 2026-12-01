@@ -251,17 +251,31 @@ test("o PDF desenha os comandos do preview na mesma posicao e tamanho", async ()
 
 test("PDF e preview desenham pelos mesmos comandos de elemento", () => {
         const pdf = readFileSync(join(raiz, "src/lib/pdf/zine.ts"), "utf8");
+        // O desenho de uma pagina na tela saiu do PoemPreview para
+        // `PaginaDesenhada`, que agora e o unico renderizador de SVG: e nele que
+        // a paridade com o PDF precisa ser cobrada.
+        const pagina = readFileSync(
+                join(raiz, "src/components/PaginaDesenhada/index.tsx"),
+                "utf8"
+        );
         const preview = readFileSync(
                 join(raiz, "src/components/PoemPreview/index.tsx"),
                 "utf8"
         );
 
         assert.match(pdf, /panelDrawables\(layout\)/);
-        assert.match(preview, /panelDrawables\(page\)/);
+        assert.match(pagina, /panelDrawables\(layout\)/);
         assert.ok(
-                !/layout\.runs|layout\.divider|page\.runs|page\.divider/.test(pdf + preview),
+                !/layout\.runs|layout\.divider|page\.runs|page\.divider/.test(pdf + pagina),
                 "os renderizadores precisam consumir PanelLayout, nao o contrato antigo"
         );
+        // O preview nao pode voltar a desenhar por conta propria: se ele voltar a
+        // ter um `<svg>`, existiriam dois desenhos para manter em sincronia.
+        assert.ok(
+                !/<svg/.test(preview),
+                "o PoemPreview precisa delegar o desenho para PaginaDesenhada"
+        );
+        assert.match(preview, /<PaginaDesenhada/);
 });
 
 

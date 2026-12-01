@@ -80,6 +80,19 @@ export const POEM_BLANK_LINE_HEIGHT = POEM_LINE_HEIGHT * POEM_BLANK_LINE_RATIO;
 // Texto que nao cabe na caixa segue em pagina de continuacao identificada.
 export const POEM_CONTINUATION_LABEL = "continuação";
 
+// Numero da pagina no pe do painel. A faixa e reservada no layout, entao o
+// texto do poema nunca desce ate ela; o numero entra depois, na imposicao, que
+// e quem sabe o indice real da pagina. O corpo e o da data para o rodape nao
+// competir com o titulo, e o cinza acompanha o da data.
+export const POEM_PAGE_NUMBER_SIZE = POEM_DATE_SIZE;
+export const POEM_PAGE_NUMBER_COLOR = POEM_DATE_COLOR;
+// Respiro entre a ultima linha do texto e o numero. Sem ele o rodape encosta
+// no ultimo verso, que e o pior lugar possivel para uma colisao.
+export const POEM_PAGE_NUMBER_GAP = 10;
+export const POEM_PAGE_NUMBER_LINE_HEIGHT = POEM_DATE_LINE_HEIGHT;
+// Altura da faixa do rodape: o corpo mais o respiro acima dele.
+export const POEM_PAGE_NUMBER_BAND = POEM_PAGE_NUMBER_LINE_HEIGHT + POEM_PAGE_NUMBER_GAP;
+
 // Marcas de corte e dobra: curtos, finos e cinza para nao competir com o texto.
 // A dobra sai tracejada; o corte, continuo. O comprimento cabe na menor margem
 // do catalogo (22 pt) sem invadir o painel.
@@ -92,6 +105,27 @@ export const MARK_DASH_ARRAY = [3, 3];
 // margem do catalogo, sem invadir o painel.
 export const MARK_OFFSET_RATIO = 0.6;
 export const MARK_LENGTH_RATIO = 0.35;
+
+// Pagina final de instrucoes de dobra. Fica em A4 retrato em qualquer dobra,
+// porque acompanha o PDF impresso numa folha comum. A margem e maior que a da
+// folha do zine: aqui nao ha corte, e a leitura pede respiro.
+export const FOLD_GUIDE_MARGIN = 64;
+export const FOLD_GUIDE_TITLE_SIZE = 22;
+export const FOLD_GUIDE_LABEL_SIZE = 11;
+export const FOLD_GUIDE_BODY_SIZE = 10;
+export const FOLD_GUIDE_LINE_HEIGHT = 15;
+export const FOLD_GUIDE_STEP_INDENT = 16;
+export const FOLD_GUIDE_GAP_AFTER_TITLE = 14;
+export const FOLD_GUIDE_BODY_COLOR = 0.15;
+// Instrucoes secundarias em cinza: o autor acha o titulo e os passos sem ler
+// o texto todo, e o cinza nao some na impressao preto e branco.
+export const FOLD_GUIDE_NOTE_COLOR = 0.45;
+export const FOLD_GUIDE_SLOT_LABEL_SIZE = 12;
+// Altura maxima do diagrama da folha: ele nao pode empurrar as instrucoes
+// para fora da pagina, e sobra altura para cinco passos e a nota de impressao.
+export const FOLD_GUIDE_DIAGRAM_MAX_HEIGHT = 250;
+export const FOLD_GUIDE_DIAGRAM_GAP = 30;
+export const FOLD_GUIDE_LEGEND_SIZE = 7.5;
 
 // A margem de seguranca e escolhida em milimetros e desenhada em pontos.
 export const PT_PER_MM = 72 / 25.4;
@@ -116,3 +150,16 @@ export const IMAGE_MIN_SCALE = 0.0001;
 export const IMAGE_BAND_RATIO = 0.4;
 // Folga entre a imagem e o cabecalho, para o titulo nao encostar na imagem.
 export const POEM_GAP_AFTER_IMAGE = 14;
+
+// As formas livres vivem no dominio; o PDF so reexporta os mesmos numeros.
+export {
+        DEFAULT_SHAPE_COLOR,
+        DEFAULT_SHAPE_HEIGHT,
+        DEFAULT_SHAPE_THICKNESS,
+        DEFAULT_SHAPE_WIDTH,
+        MAX_SHAPE_THICKNESS,
+        MIN_SHAPE_THICKNESS,
+        SHAPE_ARC_SEGMENTS,
+        SHAPE_DEFAULT_GAP,
+        SHAPE_DEFAULT_OFFSET,
+} from "../../domain/shape-block.ts";

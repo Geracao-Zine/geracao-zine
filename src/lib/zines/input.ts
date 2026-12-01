@@ -118,8 +118,8 @@ export function newZineFrom(body: unknown): NewZine {
                 title: titleFrom(record.title),
                 content: contentFrom(record.content),
                 contentVersion: contentVersionFrom(record.contentVersion),
-                // Privado e o padrao: publicar e acao explicita, nunca efeito
-                // de criar um zine.
+                // Privado e o padrao: publicar e acao explicita e confirmada, porque
+                // divulgar sem pedir nao tem desfazer. O schema tem o mesmo default.
                 visibility: record.visibility === undefined ? "private" : visibilityFrom(record.visibility),
         };
 }

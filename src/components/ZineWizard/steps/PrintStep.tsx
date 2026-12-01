@@ -15,12 +15,18 @@ type Props = {
 	marks: boolean;
 	/** Margem de seguranca em milimetros. */
 	safetyMargin: number;
+	/** Pagina final com o passo a passo de dobra e montagem. */
+	foldGuide: boolean;
+	/** Numero da pagina no pe de cada painel do PDF. */
+	pageNumbers: boolean;
 	issues: DraftIssue[];
 	diagrammable: boolean;
 	onFormatChange: (format: ZineFormat) => void;
 	onPrintModeChange: (mode: PrintMode) => void;
 	onMarksChange: (marks: boolean) => void;
 	onSafetyMarginChange: (mm: number) => void;
+	onFoldGuideChange: (foldGuide: boolean) => void;
+	onPageNumbersChange: (pageNumbers: boolean) => void;
 	onDownload: () => Promise<void>;
 	onGoTo: (step: ZineStep) => void;
 };
@@ -31,12 +37,16 @@ export default function PrintStep({
 	printModeLocked,
 	marks,
 	safetyMargin,
+	foldGuide,
+	pageNumbers,
 	issues,
 	diagrammable,
 	onFormatChange,
 	onPrintModeChange,
 	onMarksChange,
 	onSafetyMarginChange,
+	onFoldGuideChange,
+	onPageNumbersChange,
 	onDownload,
 	onGoTo,
 }: Props): JSX.Element {
@@ -94,9 +104,27 @@ export default function PrintStep({
 						<span className="block text-sm font-semibold">
 							Marcas de corte e dobra
 						</span>
-						<span className="block text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+						<span className="block text-xs text-[var(--muted)] leading-relaxed">
 							Tracejado para dobrar e linha contínua para cortar, sempre fora dos
 							painéis.
+						</span>
+					</span>
+				</label>
+
+				<label className="flex items-start gap-3 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-4 cursor-pointer">
+					<input
+						type="checkbox"
+						checked={foldGuide}
+						onChange={(event) => onFoldGuideChange(event.target.checked)}
+						className="mt-1 h-4 w-4 accent-[var(--purple-dark)] cursor-pointer"
+					/>
+					<span>
+						<span className="block text-sm font-semibold">
+							Instruções de dobra e montagem
+						</span>
+						<span className="block text-xs text-[var(--muted)] leading-relaxed">
+							Acrescenta uma página final com o passo a passo desta dobra, para
+							quem for imprimir e montar.
 						</span>
 					</span>
 				</label>
@@ -106,7 +134,7 @@ export default function PrintStep({
 						<span className="block text-sm font-semibold">
 							Margem de segurança
 						</span>
-						<span className="block text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+						<span className="block text-xs text-[var(--muted)] leading-relaxed">
 							Afasta o texto das dobras e dos cortes. O preview usa a mesma
 							margem.
 						</span>
@@ -114,7 +142,7 @@ export default function PrintStep({
 					<select
 						value={safetyMargin}
 						onChange={(event) => onSafetyMarginChange(Number(event.target.value))}
-						className="rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm cursor-pointer"
+						className="rounded-xl border border-zinc-400 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-3 py-2 text-sm cursor-pointer"
 					>
 						{SAFETY_MARGIN_OPTIONS.map((mm) => (
 							<option key={mm} value={mm}>
@@ -122,6 +150,24 @@ export default function PrintStep({
 							</option>
 						))}
 					</select>
+				</label>
+
+				<label className="flex items-start gap-3 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-4 cursor-pointer">
+					<input
+						type="checkbox"
+						checked={pageNumbers}
+						onChange={(event) => onPageNumbersChange(event.target.checked)}
+						className="mt-1 h-4 w-4 accent-[var(--purple-dark)] cursor-pointer"
+					/>
+					<span>
+						<span className="block text-sm font-semibold">
+							Numerar as páginas
+						</span>
+						<span className="block text-xs text-[var(--muted)] leading-relaxed">
+							Imprime o número no pé de cada painel, na ordem de leitura. A capa
+							fica sem número.
+						</span>
+					</span>
 				</label>
 			</section>
 
@@ -131,8 +177,8 @@ export default function PrintStep({
 					onClick={onDownload}
 					disabled={!diagrammable}
 					className={`px-10 py-3 rounded-full font-semibold transition ${diagrammable
-						? "bg-green-600 text-white hover:opacity-90 cursor-pointer"
-						: "bg-zinc-300 text-zinc-500 cursor-not-allowed"}`}
+						? "bg-green-700 text-white hover:opacity-90 cursor-pointer"
+						: "bg-zinc-300 text-[var(--muted)] cursor-not-allowed"}`}
 				>
 					Baixar Zine (PDF)
 				</button>

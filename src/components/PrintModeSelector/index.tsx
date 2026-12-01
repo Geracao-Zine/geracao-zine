@@ -49,7 +49,7 @@ export default function PrintModeSelector({
                                                         <span className="font-semibold text-sm block mb-1">
                                                                 {option.label}
                                                         </span>
-                                                        <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                                                        <p className="text-xs text-[var(--muted)] leading-relaxed">
                                                                 {option.description}
                                                         </p>
                                                 </button>
@@ -58,14 +58,14 @@ export default function PrintModeSelector({
                         </div>
 
                         {locked ? (
-                                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                                <p className="text-xs text-[var(--muted)]">
                                         Esta dobra usa {value === "duplex" ? "frente e verso" : "só a frente"} da
                                         folha. O PDF já sai assim.
                                 </p>
                         ) : null}
 
                         {value === "duplex" ? (
-                                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                                <p className="text-xs text-[var(--muted)]">
                                         Na impressora, escolha frente e verso virando na borda longa. O PDF já traz
                                         o verso na ordem certa para essa opção.
                                 </p>

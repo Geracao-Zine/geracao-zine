@@ -4,6 +4,7 @@ import { effectivePrintMode, imposeZine } from "./imposition.ts";
 import type { ImposedFace, ImposedSheet } from "./imposition.ts";
 import type { PDFDocument, PDFImage, PDFPage } from "pdf-lib";
 import {
+        A4_PORTRAIT,
         MARK_COLOR,
         MARK_DASH_ARRAY,
         MARK_LENGTH,
@@ -17,9 +18,11 @@ import { markLines } from "./marks.ts";
 import { layoutPanelElements } from "./panel.ts";
 import type { PanelFonts, PanelLayout } from "./panel.ts";
 import { panelDrawables } from "./panel-render.ts";
+import { shapePoints } from "../shape-geometry.ts";
 import type { PanelTextDrawable } from "./panel-render.ts";
 import { panelFontsFrom } from "./panel-fonts.ts";
 import { panelSize, templateFor } from "./templates.ts";
+import { drawFoldGuidePage } from "./fold-guide-page.ts";
 import type { ImpositionTemplate } from "./templates.ts";
 import type { ZinePdfInput } from "./types.ts";
 import { drawPanelImage } from "./image-draw.ts";
@@ -95,7 +98,15 @@ export async function generateZinePdf(input: ZinePdfInput): Promise<Uint8Array> 
         const mode = effectivePrintMode(template, input.printMode);
         const inset = mmToPt(input.safetyMarginMm ?? 0);
         const cover = coverPanel(template, input, coverFonts, inset);
-        const sheets = imposeZine({ template, poems: input.poems, fonts, mode, cover, inset });
+        const sheets = imposeZine({
+                template,
+                poems: input.poems,
+                fonts,
+                mode,
+                cover,
+                inset,
+                pageNumbers: input.pageNumbers ?? false,
+        });
         const fontsFor = (layout: PanelLayout): PanelFonts =>
                 layout === cover ? coverFonts : fonts;
         const images = await embedImages(pdfDoc, sheets, input.images);
@@ -122,6 +133,28 @@ export async function generateZinePdf(input: ZinePdfInput): Promise<Uint8Array> 
         // frente ficaria sozinha e receberia a proxima folha no verso.
         if (mode === "duplex" && pdfDoc.getPageCount() % 2 === 1) {
                 pdfDoc.addPage([width, height]);
+        }
+
+        // A folha de instrucoes vem depois do pareamento de proposito: ela e
+        // lida na tela ou impressa a parte, e se entrasse antes desfaria o par
+        // do duplex. Tambem fica fora do catalogo de dobras, sempre em A4
+        // retrato.
+        if (input.foldGuide) {
+                const guidePage = pdfDoc.addPage([A4_PORTRAIT.width, A4_PORTRAIT.height]);
+
+                if (
+                        !drawFoldGuidePage(guidePage, {
+                                format: input.format,
+                                printMode: mode,
+                                safetyMarginMm: input.safetyMarginMm ?? 0,
+                                marks: input.marks ?? false,
+                                fonts: { regular: titleFonts.regular, bold: titleFonts.bold },
+                                rgb,
+                                degrees,
+                        })
+                ) {
+                        pdfDoc.removePage(pdfDoc.getPageCount() - 1);
+                }
         }
 
         return pdfDoc.save();
@@ -266,6 +299,29 @@ function drawFace(
                                 continue;
                         }
 
+                        if (item.kind === "shape") {
+                                const points = shapePoints(item.shape, {
+                                        x: item.x,
+                                        y: item.y,
+                                        width: item.width,
+                                        height: item.height,
+                                });
+
+                                for (let index = 1; index < points.length; index += 1) {
+                                        const start = points[index - 1];
+                                        const end = points[index];
+
+                                        page.drawLine({
+                                                start: place(pageX(start.x), pageY(start.y)),
+                                                end: place(pageX(end.x), pageY(end.y)),
+                                                thickness: item.thickness,
+                                                color: rgb(item.color, item.color, item.color),
+                                        });
+                                }
+
+                                continue;
+                        }
+
                         if (item.kind === "rule") {
                                 const y = pageY(item.y1);
 
@@ -366,5 +422,9 @@ function fontOf(item: PanelTextDrawable, fonts: PanelFonts): PanelFonts["body"] 
                 return fonts.body;
         }
 
-        return item.role === "date" || item.role === "label" ? fonts.date : fonts.subtitle;
+        // `page-number` usa a mesma face com que `withPageNumber` mediu a
+        // centralizacao; trocar aqui desalinha o numero no papel.
+        return item.role === "date" || item.role === "label" || item.role === "page-number"
+                ? fonts.date
+                : fonts.subtitle;
 }

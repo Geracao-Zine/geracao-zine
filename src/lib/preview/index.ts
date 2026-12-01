@@ -1,5 +1,6 @@
 import type { PageImage } from "../../domain/image.ts";
 import type { PageFields } from "../../domain/page.ts";
+import type { ShapeBlock } from "../../domain/shape-block.ts";
 import type { TextBlock } from "../../domain/text-block.ts";
 import type { ZineFormat } from "../../domain/format.ts";
 import type { FontId } from "../fonts.ts";
@@ -19,6 +20,7 @@ import { panelDrawables } from "../pdf/panel-render.ts";
 
 export type { PanelFonts, PanelLayout, PanelPageLayout };
 export { orderedPanelElements } from "../pdf/panel-elements.ts";
+export { withPageNumber } from "../pdf/page-number.ts";
 export { panelDrawables };
 
 // O preview desenha na mesma grade do PDF, em pontos tipograficos: o SVG so
@@ -90,16 +92,37 @@ export function layoutPreview(
 	panel: PanelSize = { width: PREVIEW_WIDTH, height: PREVIEW_HEIGHT },
 	inset = 0,
 	image: PageImage | null = null,
-	blocks: TextBlock[] = []
+	blocks: TextBlock[] = [],
+	shapes: ShapeBlock[] = [],
+	pageNumbers = false
 ): PanelLayout[] {
 	return layoutPanelElements(
-		{ ...page, blocks },
+		{ ...page, blocks, shapes },
 		fonts,
 		panel.height,
 		panel.width,
 		inset,
-		image
+		image,
+		pageNumbers
 	);
+}
+
+/**
+ * Numero da primeira pagina de cada poesia, na ordem de leitura do zine.
+ *
+ * A capa fica fora da conta, como no PDF: a primeira poesia e a pagina 1. A
+ * contagem parte do numero de paginas que cada poesia ocupa com a faixa do
+ * rodape reservada, entao o preview nao estima nada que a impressao faca
+ * diferente.
+ */
+export function previewPageStarts(counts: number[], first = 1): number[] {
+	let page = first;
+
+	return counts.map((count) => {
+		const start = page;
+		page += count;
+		return start;
+	});
 }
 
 export type PanelSize = { width: number; height: number };

@@ -6,7 +6,34 @@
 	--orange: #F2811D;
 	--purple: #8451A6;
 	--purple-dark: #63268C;
-	--navbar-height: 4.3125rem;
+	/* Cores de texto. `--orange` e `--purple` sao cores de marca: servem de
+	   fundo, nao de texto — sobre o fundo claro o laranja da 2.3:1. */
+	--muted: #52525B;
+	--accent: #63268C;
+	--accent-warm: #A34A08;
+	--surface: #FFFFFF;
+	/* Fundo dos balões de acento (roxo com texto branco por cima). */
+	--accent-solid: #63268C;
+	/* O laranja e claro demais para texto branco (2.65:1). Sobre ele vai texto
+	   escuro (6.69:1) — o mesmo nos dois temas, porque o fundo nao muda. */
+	--on-orange: #18181B;
+	/* Altura da barra inferior do celular. A soma com a area de gestos entra em
+	   `--barra-inferior`, que e o espaco a reservar no fim de toda pagina. */
+	--altura-barra-inferior: 3.875rem;
+	--barra-inferior: calc(var(--altura-barra-inferior) + env(safe-area-inset-bottom));
+	/* Altura util de uma pagina: o que sobra da tela depois das barras. As
+	   paginas usam isto no min-h para nao gerarem rolagem fantasma. */
+	--altura-conteudo: calc(100vh - var(--navbar-height) - var(--barra-inferior));
+	/* No celular nao ha navbar no topo: home e menu moram na barra de baixo.
+	   O Navbar mede a propria altura quando ela existe, a partir de `md`. */
+	--navbar-height: 0rem;
+}
+
+@media (min-width: 48rem) {
+	:root {
+		--navbar-height: 4.3125rem;
+		--barra-inferior: 0rem;
+	}
 }
 
 @theme inline {
@@ -23,6 +50,11 @@
 		--orange: #F2811D;
 		--purple: #8451A6;
 		--purple-dark: #63268C;
+		--muted: #A1A1AA;
+		--accent: #C084FC;
+		--accent-warm: #C98A4B;
+		--surface: #18181B;
+		--accent-solid: #63268C;
 	}
 }
 

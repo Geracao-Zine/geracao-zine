@@ -36,7 +36,7 @@ Levantamento refeito no commit `2e9dcd5`, branch `master`, depois das fases 1 a 
 | P2 | O zine não é persistido em conta: só vive em `localStorage` | `src/lib/draft-storage.ts` |
 | P3 | `/Library` é placeholder estático, sem dados nem dono | `src/app/Library` |
 | P4 | O layout é algorítmico e fixo: não há posicionamento livre de elementos | `src/lib/pdf/panel.ts` |
-| P5 | Sem instruções de dobra nem nome de arquivo por título (as marcas de corte saíram na #29) | `src/lib/pdf/zine.ts` |
+| P5 | ~~Sem instruções de dobra~~ (feito em 6.4.5) e sem nome de arquivo por título | `src/lib/pdf/zine.ts` |
 | P6 | O rascunho é gravado a cada tecla, sem debounce | `src/hooks/useZineEditor.ts` |
 | P7 | Sem CI; os testes só rodam na máquina de quem desenvolve | — |
 
@@ -195,10 +195,11 @@ Cada dobra é um template com: quantidade de painéis por face, ordem de leitura
 - [x] 6.4.1 Opção de apenas frente, ou frente e verso, com imposição de verso espelhada corretamente. Feito em #28: a escolha fica na etapa de dobra, o verso espelha a grade em torno do eixo da dobra (virar na borda longa), a capa reserva o verso em branco e o PDF completa o par quando o número de páginas é ímpar. Conferido em pixels: frente e verso alinham com desvio de no máximo 1 pt e nenhum painel vaza para a goteira ou a margem.
 - [x] 6.4.2 Marcas de corte e dobra discretas, com margem de segurança configurável. Feito em #29: cada template declara as dobras e os cortes, o PDF desenha Ls discretos nos cantos e riscos curtos nas bordas (tracejado para dobra, contínuo para corte), e a margem de 0 a 10 mm reduz a caixa de texto no PDF e no preview. O texto nunca entra na faixa de corte.
 - [x] 6.4.3 PDF em A4 real (595×842 pt) ou paisagem quando a dobra exigir, sem reescalonamento na impressão. Feito: a página é criada com o tamanho do template e os testes conferem 595×842 e 842×595 em cada dobra.
-- [ ] 6.4.4 Nome do arquivo gerado a partir do título e da data.
-- [ ] 6.4.5 Instruções de dobra e montagem incluídas como página final opcional do PDF.
-- [ ] 6.4.6 Opção de numerar as páginas no PDF, com campo para marcar ou desmarcar na etapa de impressão.
+- [x] 6.4.4 Nome do arquivo gerado a partir do título e da data. Feito: `zineFileName` monta `<titulo-em-slug>-<aaaa-mm-dd>.pdf` reutilizando o `slugify` que já existia (acento vira letra simples, barra e dois-pontos viram hífen, tamanho limitado), então o nome nunca escapa da pasta de downloads. Data ISO mantém os arquivos em ordem cronológica; data ausente ou inválida só some do nome, e título sem letra aproveitável cai em `zine.pdf`. Conferido no fluxo real: "Poesias Incríveis" + 15/03/2026 baixa como `poesias-incriveis-2026-03-15.pdf`.
+- [x] 6.4.5 Instruções de dobra e montagem incluídas como página final opcional do PDF. Feito: a opção "Instruções de dobra e montagem" vem ligada por padrão na etapa de impressão e acrescenta uma página A4 retrato depois de todo o miolo. Ela traz o diagrama da folha em escala — dobras tracejadas, cortes contínuos e o número de cada painel, com os slots girados marcados — mais o passo a passo da dobra e a nota de impressão. O diagrama sai do mesmo template da imposição, então nunca diverge do PDF; a folha entra depois do pareamento duplex para não desalinhar frente e verso.
+- [x] 6.4.6 Opção de numerar as páginas no PDF, com campo para marcar ou desmarcar na etapa de impressão. Feito: "Numerar as páginas" fica desligada por padrão na etapa de impressão e grava no rascunho como as demais opções. A faixa do rodapé é reservada pelo layout — reservar espaço muda quantas páginas o texto ocupa, e o índice só é conhecido depois de a lista inteira estar montada — e a imposição escreve o número na ordem de leitura: a capa fica sem número e a primeira poesia vira a página 1. As continuações também reservam a faixa, então o número não some justamente nas páginas em que o leitor mais precisa dele. O número é um elemento de texto travado, e não um desenho avulso, para girar junto com o painel no minizine. O preview chega ao mesmo número pela mesma conta: `usePreviewPageStarts` mede todas as poesias com as fontes que o PDF embute e devolve a página inicial de cada uma, então a tela não mostra mais "Página 1" em toda poesia enquanto o papel mostra 4, 7, 11.
 - [ ] 6.4.7 Opção de girar a folha por tipo de dobra (vertical/horizontal), para imprimir na orientação oposta sem refazer a imposição.
+- [ ] 6.4.8 Cor de fundo das páginas, escolhida num disco de cores. Ver 9.14: a implementação depende do layout persistido (9.12), mas a pendência fica anotada aqui porque o efeito é na impressão. O padrão é branco, que é o que o PDF entrega hoje; a capa roxa que aparecia no detalhe era só da tela.
 
 **Conclusão:** o autor completa o fluxo em etapas, escolhe qualquer dobra do catálogo, recebe um PDF que, impresso e dobrado, sai na ordem correta e com o texto sempre dentro da caixa.
 
@@ -282,8 +283,9 @@ O modelo atual é **algorítmico**: `layoutPanel` recebe quatro campos e devolve
 | 9.11 Avisos de área segura e sobreposição | [#72](https://github.com/Geracao-Zine/geracao-zine/issues/72) | M | 9.4 | Elemento fora da margem de segurança ou texto que estoura o bloco viram pendência na revisão, no mesmo `draftIssues` de hoje. |
 | 9.12 Persistir e versionar o layout | [#73](https://github.com/Geracao-Zine/geracao-zine/issues/73) | M | 9.1, 8.1 | O layout personalizado entra no JSON do rascunho e do zine, com versão de schema. |
 | 9.13 Biblioteca de blocos do usuário | [#75](https://github.com/Geracao-Zine/geracao-zine/issues/75) | G | 9.2, 8.3 | Salvar um bloco composto e reutilizar em outro zine. Depende da conta da Fase 8. |
+| 9.14 Cor de fundo da página | a abrir | P | 9.12 | Fundo da página escolhido num disco de cores, com **branco como padrão** por ser o que a impressão entrega sem tinta. A cor pode valer para todo o zine ou por página: a escolha global vira o padrão das páginas novas, e cada página pode sobrescrever. Precisa entrar no JSON do rascunho e do zine (9.12) e no motor de imposição: hoje o PDF não pinta fundo nenhum, então o painel preenchido de cor tem de ser desenhado antes dos elementos, e o verso espelhado herda a mesma cor. Antes disso PDF e tela já concordam em papel branco — a capa roxa do detalhe era só artefato de tela e saiu junto com o carrossel. |
 
-Ordem sugerida: 9.1 → 9.2 → 9.3 → 9.4 → 9.7 → 9.5 → 9.9 → 9.6 → 9.8 → 9.11 → 9.12 → 9.10 → 9.13.
+Ordem sugerida: 9.1 → 9.2 → 9.3 → 9.4 → 9.7 → 9.5 → 9.9 → 9.6 → 9.8 → 9.11 → 9.12 → 9.14 → 9.10 → 9.13.
 
 Riscos: 9.1 é a tarefa de maior risco do roadmap inteiro, porque mexe no motor que hoje garante a paridade entre preview e PDF. Ela precisa entrar sozinha, com comportamento idêntico e sem nenhuma funcionalidade nova junto. 9.4 é a maior em esforço e a que mais muda de ideia durante a execução — convém prototipar antes de fechar escopo.
 
@@ -439,7 +441,7 @@ ABERTAS (numero da issue entre parenteses)
 ### Ordem prática de trabalho
 
 1. **Fila vazia.** As issues que receberam `next-up` foram todas fechadas, na ordem #8 → #6 → #21 → #19 → #9.
-2. **Fase 6 encerrada:** #22 a #29 entregues. Restam nela só dois itens que não são código — a #6.3.6 (validação com impressão física) e a #6.4.4 (nome do arquivo por título), que ainda não virou issue.
+2. **Fase 6 encerrada:** #22 a #29 entregues. Resta nela apenas a #6.3.6 (validação com impressão física). A 6.4.4 (nome do arquivo por título) foi feita fora do fluxo de issues: `zineFileName` em `src/lib/zine-file-name.ts`, coberta por `tests/zine-file-name.test.mjs`.
 3. **Fases 7, 8 e 9 abertas:** milestones e 32 issues criados. Três estão armadas com `next-up`, uma por frente paralela — #44 (fundação), #45 (modelo `Zine`) e #46 (modelo de imagem). As demais seguem `blocked` de propósito. Ainda falta resolver as três decisões pendentes: sem a de armazenamento, a #49 não deve ser armada; sem a de conteúdo público, a #63 também não.
 4. **Primeira issue dos três eixos:** 9.1, a fundação. Ela entra sozinha, sem funcionalidade nova e com os testes atuais como rede de segurança. Fazer 7.2 ou 9.2 antes dela significa implementar duas vezes.
 

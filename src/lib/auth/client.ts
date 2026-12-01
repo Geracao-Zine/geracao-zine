@@ -3,7 +3,13 @@ import type { PublicUser } from "./users.ts";
 export type SessionState =
 	| { status: "carregando" }
 	| { status: "anonimo" }
-	| { status: "autenticado"; user: PublicUser };
+	| { status: "autenticado"; user: PublicUser }
+	/**
+	 * O servidor respondeu, mas nao deu para saber quem esta logado (500, timeout,
+	 * rede). Diferente de "anonimo": rebaixar aqui esconderia o menu de quem entrou
+	 * por causa de uma oscilacao passageira, sem nenhum aviso na tela.
+	 */
+	| { status: "indisponivel" };
 
 export const SESSION_INICIAL: SessionState = { status: "carregando" };
 
@@ -29,6 +35,26 @@ export function mensagemDeErro(codigo: string): string {
 }
 
 type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
+
+/**
+ * Prazo das chamadas de login. Sem ele, um servidor que aceita a conexao e nao
+ * responde deixaria o botao em "Entrando..." para sempre, sem erro na tela.
+ */
+export const LOGIN_TIMEOUT_MS = 15000;
+
+function comPrazo(ms: number = LOGIN_TIMEOUT_MS): AbortSignal | undefined {
+	// Navegador sem `AbortSignal.timeout` (Safari antigo) perderia o login inteiro
+	// se isto lancasse; sem prazo a requisicao volta ao comportamento anterior.
+	if (typeof AbortSignal.timeout !== "function") {
+		return undefined;
+	}
+
+	return AbortSignal.timeout(ms);
+}
+
+function ehTimeout(erro: unknown): boolean {
+	return erro instanceof Error && (erro.name === "TimeoutError" || erro.name === "AbortError");
+}
 
 type RespostaSessao = { user?: unknown };
 
@@ -58,8 +84,10 @@ function usuarioDe(corpo: unknown): PublicUser | null {
 	};
 }
 
-// Le a sessao atual. Qualquer falha (rede, 500, corpo estranho) vira anonimo:
-// um erro aqui nao pode travar a pagina, e o pior caso e pedir login de novo.
+// Le a sessao atual. 401 e resposta legitima do servidor ("nao ha sessao") e
+// vira anonimo. Qualquer outra falha (500, timeout, rede) vira "indisponivel":
+// o banco pode ter oscilado por um instante, e tratar isso como anonimo derruba
+// a interface de quem esta logado sem que ele entenda o motivo.
 export async function buscarSessao(
 	fetcher: Fetcher = fetch,
 ): Promise<SessionState> {
@@ -68,17 +96,23 @@ export async function buscarSessao(
 			method: "GET",
 			credentials: "same-origin",
 			headers: { accept: "application/json" },
+			signal: comPrazo(),
 		});
 
-		if (!resposta.ok) {
+		if (resposta.status === 401) {
 			return { status: "anonimo" };
+		}
+
+		if (!resposta.ok) {
+			return { status: "indisponivel" };
 		}
 
 		const user = usuarioDe(await resposta.json());
 
-		return user ? { status: "autenticado", user } : { status: "anonimo" };
+		// Corpo 200 sem usuario e resposta quebrada, nao "visitante".
+		return user ? { status: "autenticado", user } : { status: "indisponivel" };
 	} catch {
-		return { status: "anonimo" };
+		return { status: "indisponivel" };
 	}
 }
 
@@ -92,6 +126,7 @@ export async function buscarConfig(fetcher: Fetcher = fetch): Promise<ConfigPubl
 			method: "GET",
 			credentials: "same-origin",
 			headers: { accept: "application/json" },
+			signal: comPrazo(),
 		});
 
 		if (!resposta.ok) {
@@ -121,6 +156,7 @@ export async function entrarComCode(
 			credentials: "same-origin",
 			headers: { "content-type": "application/json" },
 			body: JSON.stringify({ code }),
+			signal: comPrazo(),
 		});
 
 		const corpo: unknown = await resposta.json().catch(() => null);
@@ -137,7 +173,11 @@ export async function entrarComCode(
 		const user = usuarioDe(corpo);
 
 		return user ? { ok: true, user } : { ok: false, motivo: mensagemDeErro("falha_no_login") };
-	} catch {
+	} catch (erro) {
+		if (ehTimeout(erro)) {
+			return { ok: false, motivo: "O servidor demorou demais para responder. Tente de novo." };
+		}
+
 		return { ok: false, motivo: "Sem conexao com o servidor. Verifique sua rede." };
 	}
 }
@@ -149,6 +189,7 @@ export async function sair(fetcher: Fetcher = fetch): Promise<void> {
 		await fetcher("/api/auth/logout", {
 			method: "POST",
 			credentials: "same-origin",
+			signal: comPrazo(),
 		});
 	} catch {
 		return;

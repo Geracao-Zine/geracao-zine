@@ -12,11 +12,15 @@ import type {
 	PrintMode,
 	ZineFormat,
 	ZineStep,
+	ShapeBlock,
+	ShapeBlockPatch,
+	ShapeKind,
 	TextBlock,
 	TextBlockKind,
 } from "@/domain";
 import {
 	STEPS,
+	addShapeBlock,
 	addPage,
 	addTextBlock as appendTextBlock,
 	canEnterStep,
@@ -28,11 +32,15 @@ import {
 	isZineStep,
 	movePage,
 	moveTextBlockLayer,
+	nextTextBlockZ,
 	poemPages,
+	removeShapeBlock,
 	removePage,
 	removeTextBlock,
 	setPoemBlocks,
 	setPoemField,
+	setPoemShapes,
+	updateShapeBlock,
 	updateTextBlock,
 	toggleTextBlockLock,
 	safetyMarginFrom,
@@ -46,6 +54,7 @@ import {
 	saveDraft,
 } from "@/lib/draft-storage";
 import { downloadBlob } from "@/lib/download";
+import { zineFileName } from "@/lib/zine-file-name";
 import { naturalSize } from "@/lib/image-file";
 import { imageBytesFor, putImage } from "@/lib/image-store";
 import type { PageImage } from "@/domain";
@@ -55,6 +64,7 @@ import { forcedPrintMode, generateZinePdf, mmToPt, templateFor } from "@/lib/pdf
 import { previewPanelFor } from "@/lib/preview";
 import { LOCAL_SAVE_MS, debounce } from "@/lib/debounce";
 import { useSalvarNaConta } from "@/hooks/useSalvarNaConta";
+import { draftDoZine, obterZine } from "@/lib/zines/client";
 import type { SalvarNaConta } from "@/hooks/useSalvarNaConta";
 import { useSession } from "@/hooks/useSession";
 
@@ -91,6 +101,12 @@ export type ZineEditor = {
 	setSafetyMargin: (mm: number) => void;
 	/** A mesma margem em pontos, para o preview medir igual ao PDF. */
 	safetyMarginPt: number;
+	/** Pagina final com o passo a passo de dobra e montagem. */
+	foldGuide: boolean;
+	setFoldGuide: (foldGuide: boolean) => void;
+	/** Numero da pagina no pe de cada painel do PDF. */
+	pageNumbers: boolean;
+	setPageNumbers: (pageNumbers: boolean) => void;
 	changeField: (id: string, field: PageField, value: string) => void;
 	/** Imagem de cada poema, so em memoria: nao vai para o rascunho. */
 	images: Record<string, PageImage>;
@@ -109,6 +125,10 @@ export type ZineEditor = {
 	) => void;
 	togglePoemBlockLock: (id: string, blockId: string) => void;
 	changePoemBlocks: (id: string, blocks: TextBlock[]) => void;
+	addPoemShape: (id: string, kind: ShapeKind) => void;
+	removePoemShape: (id: string, shapeId: string) => void;
+	changePoemShape: (id: string, shapeId: string, patch: ShapeBlockPatch) => void;
+	changePoemShapes: (id: string, shapes: ShapeBlock[]) => void;
 	issues: DraftIssue[];
 	issuesOf: (step: ZineStep) => DraftIssue[];
 	statusOf: (step: ZineStep) => StepStatus;
@@ -118,6 +138,8 @@ export type ZineEditor = {
 	reset: () => void;
 	/** Espelhamento do rascunho na conta, quando ha sessao. */
 	conta: SalvarNaConta;
+	/** Mensagem quando o zine pedido nao pode ser aberto. */
+	erroAbertura: string | null;
 };
 
 /**
@@ -128,13 +150,18 @@ export type ZineEditor = {
  */
 export function useZineEditor(
 	seedCover?: Cover,
-	initialStep: ZineStep = "cover"
+	initialStep: ZineStep = "cover",
+	zineId?: string
 ): ZineEditor {
 	const [draft, setDraft] = useState<ZineDraft>(() => {
 		const base = createDraft();
 		return seedCover ? { ...base, cover: seedCover } : base;
 	});
-	const [ready, setReady] = useState(false);
+	// `ready` e derivado: sem `zineId` o rascunho local ja esta disponivel na
+	// primeira pintura; com ele, so depois que o zine da conta chega.
+	const [idCarregado, setIdCarregado] = useState<string | null>(null);
+	const ready = zineId === undefined || idCarregado === zineId;
+	const [erroAbertura, setErroAbertura] = useState<string | null>(null);
 	// Imagens vivem fora do rascunho: nao sao serializadas e somem ao
 	// recarregar. O rascunho guarda so o que e texto.
 	const [images, setImages] = useState<Record<string, PageImage>>({});
@@ -150,6 +177,12 @@ export function useZineEditor(
 			LOCAL_SAVE_MS
 		);
 
+		// Abrir um zine da conta nao le o rascunho local: senao o que estava
+		// neste navegador venceria o zine que a pessoa clicou.
+		if (zineId) {
+			return;
+		}
+
 		const stored = loadDraft(storage.current);
 
 		if (stored) {
@@ -158,9 +191,8 @@ export function useZineEditor(
 			setDraft((prev) => ({ ...prev, step: initialStep }));
 		}
 
-		setReady(true);
 		// O rascunho salvo vence o seed: recarregar nunca volta ao formulario vazio.
-	}, [initialStep]);
+	}, [initialStep, zineId]);
 
 	// Gravar a cada tecla serializa o documento inteiro por caractere. O debounce
 	// corta isso, mas so e seguro porque o pendente e liberado ao sair ou
@@ -235,6 +267,14 @@ export function useZineEditor(
 
 	const setSafetyMargin = (safetyMargin: number): void => {
 		update((current) => ({ ...current, safetyMargin: safetyMarginFrom(safetyMargin) }));
+	};
+
+	const setFoldGuide = (foldGuide: boolean): void => {
+		update((current) => ({ ...current, foldGuide }));
+	};
+
+	const setPageNumbers = (pageNumbers: boolean): void => {
+		update((current) => ({ ...current, pageNumbers }));
 	};
 
 	const goToStep = (step: ZineStep): void => {
@@ -440,6 +480,66 @@ export function useZineEditor(
 		});
 	};
 
+	const addPoemShape = (id: string, kind: ShapeKind): void => {
+		update((current) => {
+			const poem = poemPages(current.doc).find((page) => page.id === id);
+
+			if (!poem) {
+				return current;
+			}
+
+			const panel = previewPanelFor(current.format);
+			const shapes = addShapeBlock(poem.shapes ?? [], kind, {
+				...panel,
+				inset: mmToPt(current.safetyMargin),
+			}, nextTextBlockZ(poem.blocks ?? []));
+
+			return { ...current, doc: setPoemShapes(current.doc, id, shapes) };
+		});
+	};
+
+	const removePoemShape = (id: string, shapeId: string): void => {
+		update((current) => {
+			const poem = poemPages(current.doc).find((page) => page.id === id);
+
+			if (!poem) {
+				return current;
+			}
+
+			return {
+				...current,
+				doc: setPoemShapes(current.doc, id, removeShapeBlock(poem.shapes ?? [], shapeId)),
+			};
+		});
+	};
+
+	const changePoemShape = (
+		id: string,
+		shapeId: string,
+		patch: ShapeBlockPatch
+	): void => {
+		update((current) => {
+			const poem = poemPages(current.doc).find((page) => page.id === id);
+
+			if (!poem) {
+				return current;
+			}
+
+			return {
+				...current,
+				doc: setPoemShapes(
+					current.doc,
+					id,
+					updateShapeBlock(poem.shapes ?? [], shapeId, patch)
+				),
+			};
+		});
+	};
+
+	const changePoemShapes = (id: string, shapes: ShapeBlock[]): void => {
+		update((current) => ({ ...current, doc: setPoemShapes(current.doc, id, shapes) }));
+	};
+
 	const changePoemBlocks = (id: string, blocks: TextBlock[]): void => {
 		update((current) => ({
 			...current,
@@ -470,25 +570,101 @@ export function useZineEditor(
 			printMode,
 			marks: draft.marks,
 			safetyMarginMm: draft.safetyMargin,
+			foldGuide: draft.foldGuide,
+			pageNumbers: draft.pageNumbers,
 			poems: poems.map((poem) => ({
 				title: poem.title,
 				subtitle: poem.subtitle,
 				date: formatIsoDate(poem.date),
 				body: poem.body,
 				blocks: poem.blocks,
+				shapes: poem.shapes,
 				image: images[poem.id] ?? null,
 			})),
 			images: imageBytesFor(images),
 		};
 
 		const bytes = await generateZinePdf(input);
-		downloadBlob(bytes, `zine-${draft.format}-${printMode}.pdf`);
+		downloadBlob(bytes, zineFileName(cover.title, cover.date));
 	};
 
 	// So espelha na conta depois de ler o rascunho do navegador: antes disso o
 	// estado inicial vazio sobrescreveria o zine salvo.
 	const { sessao } = useSession();
 	const conta = useSalvarNaConta(draft, sessao.status === "autenticado", ready);
+
+	// Ajuste em tempo de render: quando a URL passa a apontar para o zine que este
+	// editor acabou de criar, ele ja esta carregado e nao precisa de novo GET.
+	if (zineId !== undefined && zineId === conta.zineId && idCarregado !== zineId) {
+		setIdCarregado(zineId);
+	}
+
+	// O primeiro salvamento cria o zine e o id passa a ir na URL. Sem isso,
+	// recarregar a pagina voltaria a "rascunho local" e o proximo salvamento
+	// criaria outro zine para o mesmo texto: foi assim que a aba "Meus zines"
+	// encheu de duplicatas.
+	const idNaUrl = useRef<string | null>(null);
+
+	useEffect(() => {
+		if (!conta.zineId || conta.zineId === idNaUrl.current) {
+			return;
+		}
+
+		idNaUrl.current = conta.zineId;
+
+		const url = new URL(window.location.href);
+		url.searchParams.set("zine", conta.zineId);
+		window.history.replaceState(null, "", url.toString());
+	}, [conta.zineId]);
+
+	// Abrir um zine da conta: busca, converte em rascunho e assume o id para os
+	// proximos salvamentos atualizarem este zine em vez de criar outro.
+	useEffect(() => {
+		if (!zineId) {
+			return;
+		}
+
+		// A URL aponta para o zine que este editor acabou de criar: ele ja esta
+		// carregado, e buscar de novo sobrescreveria o rascunho em digitacao pela
+		// copia do banco. `idCarregado` ja foi ajustado no render.
+		if (zineId === conta.zineId) {
+			return;
+		}
+
+		let vivo = true;
+
+		void obterZine(zineId).then((resultado) => {
+			if (!vivo) {
+				return;
+			}
+
+			if (!resultado.ok) {
+				setErroAbertura(resultado.motivo);
+				setIdCarregado(zineId);
+				return;
+			}
+
+			const aberto = draftDoZine(resultado.zine);
+
+			if (!aberto) {
+				// JSON de uma versao que o dominio nao entende: abrir vazio faria a
+				// proxima gravacao apagar o conteudo do autor.
+				setErroAbertura("Este zine nao pode ser aberto no editor.");
+				setIdCarregado(zineId);
+				return;
+			}
+
+			setDraft(aberto);
+			conta.adotar(resultado.zine.id, aberto, resultado.zine.visibility);
+			setIdCarregado(zineId);
+		});
+
+		return () => {
+			vivo = false;
+		};
+		// `conta.adotar` e estavel; incluir `conta` recriaria o efeito a cada gravacao.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [zineId]);
 
 	const reset = (): void => {
 		clearDraft(storage.current);
@@ -498,6 +674,7 @@ export function useZineEditor(
 
 	return {
 		ready,
+		erroAbertura,
 		step: draft.step,
 		stepNumber: stepIndex(draft.step) + 1,
 		totalSteps: STEPS.length,
@@ -521,6 +698,10 @@ export function useZineEditor(
 		safetyMargin: draft.safetyMargin,
 		setSafetyMargin,
 		safetyMarginPt: mmToPt(draft.safetyMargin),
+		foldGuide: draft.foldGuide,
+		setFoldGuide,
+		pageNumbers: draft.pageNumbers,
+		setPageNumbers,
 		changeField,
 		images,
 		setPoemImage,
@@ -534,6 +715,10 @@ export function useZineEditor(
 		movePoemBlockLayer,
 		togglePoemBlockLock,
 		changePoemBlocks,
+		addPoemShape,
+		removePoemShape,
+		changePoemShape,
+		changePoemShapes,
 		issues,
 		issuesOf,
 		statusOf,

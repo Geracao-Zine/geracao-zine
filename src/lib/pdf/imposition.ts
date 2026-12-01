@@ -4,6 +4,7 @@ import { DEFAULT_PRINT_MODE } from "../../domain/print.ts";
 import { layoutPanelElements, toPanelPageLayout } from "./panel.ts";
 import type { PanelFonts, PanelPageLayout } from "./panel.ts";
 import type { PanelElement, PanelLayout } from "./panel-elements.ts";
+import { withPageNumber } from "./page-number.ts";
 import { POEM_DIVIDER_COLOR, POEM_DIVIDER_THICKNESS } from "./layout.ts";
 import {
         panelSize,
@@ -196,7 +197,8 @@ export function imposePoems(
         poems: PdfPoemWithImage[],
         fonts: PanelFonts,
         cover?: CoverPanel | null,
-        inset = 0
+        inset = 0,
+        pageNumbers = false
 ): ImposedFace[] {
         const { width, height } = panelSize(template);
         const coverLayout =
@@ -212,14 +214,20 @@ export function imposePoems(
                                 height,
                                 width,
                                 inset,
-                                poem.image ?? null
+                                poem.image ?? null,
+                                pageNumbers
                         )
                 ),
         ];
+        // A numeracao sai na ordem de leitura, depois de a lista estar montada:
+        // a capa fica de fora e a primeira poesia vira a pagina 1, que e o
+        // numero que o leitor ve no papel.
+        const numbered = numberPages(pages, fonts.date, pageNumbers, coverLayout !== undefined);
+
         const faces: ImposedFace[] = [];
 
-        for (let start = 0; start < pages.length; start += template.slots.length) {
-                const slice = pages.slice(start, start + template.slots.length);
+        for (let start = 0; start < numbered.length; start += template.slots.length) {
+                const slice = numbered.slice(start, start + template.slots.length);
                 const layouts = template.slots.map((_, index) => slice[index] ?? null);
 
                 faces.push(faceFromLayouts(template, layouts));
@@ -310,13 +318,19 @@ export function imposeZine(options: {
         cover?: CoverPanel | null;
         /** Margem de seguranca dentro de cada painel, em pontos. */
         inset?: number;
+        /** Numero da pagina no pe de cada painel; a capa nunca e numerada. */
+        pageNumbers?: boolean;
 }): ImposedSheet[] {
         const { template, poems, fonts } = options;
         const inset = options.inset ?? 0;
+        const pageNumbers = options.pageNumbers ?? false;
         const mode = effectivePrintMode(template, options.mode);
 
         if (template.imposition === "sequence") {
-                return pairFaces(imposePoems(template, poems, fonts, options.cover ?? null, inset), mode);
+                return pairFaces(
+                        imposePoems(template, poems, fonts, options.cover ?? null, inset, pageNumbers),
+                        mode
+                );
         }
 
         const { width, height } = panelSize(template);
@@ -327,7 +341,8 @@ export function imposeZine(options: {
                         height,
                         width,
                         inset,
-                        poem.image ?? null
+                        poem.image ?? null,
+                        pageNumbers
                 )
         );
         const coverLayout = options.cover
@@ -335,17 +350,56 @@ export function imposeZine(options: {
                 : null;
         const pages: (PanelLayout | null)[] = [coverLayout, ...poemPages];
 
+        const numbered = numberPages(pages, fonts.date, pageNumbers, coverLayout !== null);
+
         if (template.imposition === "minizine") {
-                const count = template.sheetPlan?.pageCount ?? pages.length;
-                return imposeSheetPlan(template, pad(pages, count));
+                const count = template.sheetPlan?.pageCount ?? numbered.length;
+                return imposeSheetPlan(template, pad(numbered, count));
         }
 
         if (template.imposition === "spread") {
                 const slots = template.slots.length;
-                return imposeSpreadPlan(template, pad(pages, slots * 2));
+                return imposeSpreadPlan(template, pad(numbered, slots * 2));
         }
 
-        return imposeBooklet(template, pad(pages, bookletPageCount(pages.length)));
+        return imposeBooklet(template, pad(numbered, bookletPageCount(numbered.length)));
+}
+
+/**
+ * Escreve o numero em cada painel, na ordem de leitura do zine.
+ *
+ * A capa (primeira posicao, quando existe) fica sem numero: e a capa, nao uma
+ * pagina do miolo. As demais recebem 1, 2, 3... na ordem em que a lista foi
+ * montada, que e a ordem em que o leitor as encontra depois de montar o zine.
+ *
+ * Roda sobre a lista inteira, antes da imposicao distribuir nos slots, porque o
+ * indice de leitura nao depende do modo de impressao.
+ */
+function numberPages(
+        pages: (PanelLayout | null)[],
+        font: PanelFonts["date"],
+        enabled: boolean,
+        /** Verdadeiro quando a posicao 0 e a capa, que nao recebe numero. */
+        hasCover: boolean
+): (PanelLayout | null)[] {
+        if (!enabled) {
+                return pages;
+        }
+
+        let page = 0;
+
+        return pages.map((layout, index) => {
+                if (!layout) {
+                        return layout;
+                }
+
+                if (hasCover && index === 0) {
+                        return layout;
+                }
+
+                page += 1;
+                return withPageNumber(layout, page, font);
+        });
 }
 
 function pairFaces(faces: ImposedFace[], mode: PrintMode): ImposedSheet[] {

@@ -11,6 +11,9 @@ import type {
 	PageField,
 	PageImage,
 	PoemPage,
+	ShapeBlock,
+	ShapeBlockPatch,
+	ShapeKind,
 	TextBlock,
 	TextBlockKind,
 	ZineDoc,
@@ -18,6 +21,8 @@ import type {
 	ZineStep,
 } from "@/domain";
 import { formatIsoDate } from "@/domain";
+import type { FontId } from "@/lib/fonts";
+import { usePreviewPageStarts } from "@/hooks/usePreviewPageStarts";
 
 type Props = {
 	cover: Cover;
@@ -26,6 +31,10 @@ type Props = {
 	format: ZineFormat;
 	/** Margem de seguranca do PDF, em pontos. */
 	safetyMargin: number;
+	/** Numera os paineis do preview, como o PDF faz quando a opcao esta ligada. */
+	pageNumbers: boolean;
+	/** Fonte do titulo: o preview mede com ela para numerar igual ao PDF. */
+	font: FontId;
 	poems: PoemPage[];
 	issues: DraftIssue[];
 	diagrammable: boolean;
@@ -46,7 +55,11 @@ type Props = {
 		direction: "front" | "back"
 	) => void;
 	onBlockLockToggle: (id: string, blockId: string) => void;
+	onAddShape: (id: string, kind: ShapeKind) => void;
+	onRemoveShape: (id: string, shapeId: string) => void;
+	onShapeChange: (id: string, shapeId: string, patch: ShapeBlockPatch) => void;
 	onBlocksChange: (id: string, blocks: TextBlock[]) => void;
+	onShapesChange: (id: string, shapes: ShapeBlock[]) => void;
 };
 
 export default function ReviewStep({
@@ -55,6 +68,8 @@ export default function ReviewStep({
 	doc,
 	format,
 	safetyMargin,
+	pageNumbers,
+	font,
 	poems,
 	issues,
 	diagrammable,
@@ -71,8 +86,14 @@ export default function ReviewStep({
 	onBlockRemove,
 	onBlockLayerChange,
 	onBlockLockToggle,
+	onAddShape,
+	onRemoveShape,
+	onShapeChange,
 	onBlocksChange,
+	onShapesChange,
 }: Props): JSX.Element {
+	const starts = usePreviewPageStarts(poems, font, format, safetyMargin, images, pageNumbers);
+
 	return (
 		<div className="space-y-10">
 			<section className="grid grid-cols-1 lg:grid-cols-[minmax(0,20rem)_1fr] gap-8 items-start">
@@ -84,7 +105,7 @@ export default function ReviewStep({
 					<button
 						type="button"
 						onClick={() => onGoTo("cover")}
-						className="mt-4 text-sm font-semibold text-[var(--purple-dark)] underline cursor-pointer"
+						className="mt-4 text-sm font-semibold text-[var(--accent)] underline cursor-pointer"
 					>
 						Editar capa e autoria
 					</button>
@@ -99,7 +120,7 @@ export default function ReviewStep({
 					<p
 						className={`text-sm ${diagrammable
 							? "text-green-700 dark:text-green-400"
-							: "text-zinc-600 dark:text-zinc-400"}`}
+							: "text-[var(--muted)]"}`}
 					>
 						{diagrammable
 							? "Conteúdo mínimo atingido: a etapa de dobra está liberada."
@@ -125,17 +146,20 @@ export default function ReviewStep({
 					onBlockRemove={onBlockRemove}
 					onBlockLayerChange={onBlockLayerChange}
 					onBlockLockToggle={onBlockLockToggle}
+					onAddShape={onAddShape}
+					onRemoveShape={onRemoveShape}
+					onShapeChange={onShapeChange}
 				/>
 			</section>
 
 			<section className="space-y-4">
 				<h2 className="font-semibold">Pré-visualização</h2>
-				<p className="text-sm text-zinc-600 dark:text-zinc-400">
+				<p className="text-sm text-[var(--muted)]">
 					Mesmo motor de medição do PDF: o corpo da fonte é o maior que cabe na caixa e o
 					texto que não couber segue em continuação identificada.
 				</p>
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-					{poems.map((poem) => (
+					{poems.map((poem, index) => (
 						<PoemPreview
 							key={poem.id}
 							title={poem.title}
@@ -143,11 +167,15 @@ export default function ReviewStep({
 							date={formatIsoDate(poem.date)}
 							body={poem.body}
 							blocks={poem.blocks}
+							shapes={poem.shapes}
 							font={cover.titleFont}
 							format={format}
 							safetyMargin={safetyMargin}
+							pageNumbers={pageNumbers}
+							firstPage={starts[index] ?? 1}
 							image={images[poem.id] ?? null}
 							onBlocksChange={(next) => onBlocksChange(poem.id, next)}
+							onShapesChange={(next) => onShapesChange(poem.id, next)}
 							editable
 						/>
 					))}

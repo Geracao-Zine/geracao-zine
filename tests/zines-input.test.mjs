@@ -25,6 +25,12 @@ test("newZineFrom le os campos e nasce privado por padrao", () => {
         assert.equal(zine.title, "Meu Zine");
         assert.deepEqual(zine.content, CONTEUDO);
         assert.equal(zine.contentVersion, 1);
+        assert.equal(zine.visibility, "private", "publicar e acao explicita; criar nao divulga");
+});
+
+test("newZineFrom respeita o privado quando o autor escolhe", () => {
+        const zine = newZineFrom({ title: "Zine", content: CONTEUDO, contentVersion: 1, visibility: "private" });
+
         assert.equal(zine.visibility, "private");
 });
 

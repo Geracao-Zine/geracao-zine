@@ -1,0 +1,154 @@
+"use client";
+
+import {
+	createContext,
+	useCallback,
+	useContext,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+	type JSX,
+	type ReactNode,
+} from "react";
+import type { PublicUser } from "@/lib/auth/users";
+import {
+	SESSION_INICIAL,
+	buscarConfig,
+	buscarSessao,
+	entrarComCode,
+	sair,
+	type ConfigPublica,
+	type SessionState,
+} from "@/lib/auth/client";
+
+export type UseSession = {
+	sessao: SessionState;
+	config: ConfigPublica;
+	entrar: (code: string) => Promise<string | null>;
+	desconectar: () => Promise<void>;
+	recarregar: () => void;
+};
+
+const Contexto = createContext<UseSession | null>(null);
+
+/**
+ * Quantas vezes tentar de novo quando o servidor nao conseguiu dizer quem esta
+ * logado. Um unico 500 nao pode rebaixar a interface para visitante: o menu
+ * sumiria e so voltaria com um recarregamento manual.
+ */
+const TENTATIVAS = 3;
+const ESPERA_MS = 400;
+
+type Props = { children: ReactNode };
+
+/**
+ * Fonte unica da sessao.
+ *
+ * Antes cada `useSession` era uma ilha: `AtalhosDaConta` e `BotaoEntrar` faziam
+ * duas requisicoes a `/api/auth/me` e guardavam dois estados. Quando uma falhava,
+ * a navbar dizia "Sair" enquanto o menu mostrava so "Biblioteca". Com um provedor
+ * no layout existe um fetch e um estado so.
+ */
+export function ProvedorDeSessao({ children }: Props): JSX.Element {
+	const [sessao, setSessao] = useState<SessionState>(SESSION_INICIAL);
+	const [config, setConfig] = useState<ConfigPublica>({ googleClientId: null });
+	const montado = useRef(true);
+	const [tentativa, setTentativa] = useState(0);
+
+	useEffect(() => {
+		montado.current = true;
+
+		return () => {
+			montado.current = false;
+		};
+	}, []);
+
+	useEffect(() => {
+		let vivo = true;
+		let espera: ReturnType<typeof setTimeout> | undefined;
+
+		const consultar = async (restantes: number): Promise<void> => {
+			const estado = await buscarSessao();
+
+			if (!vivo) {
+				return;
+			}
+
+			if (estado.status === "indisponivel" && restantes > 1) {
+				espera = setTimeout(() => {
+					void consultar(restantes - 1);
+				}, ESPERA_MS);
+				return;
+			}
+
+			setSessao(estado);
+		};
+
+		void consultar(TENTATIVAS);
+
+		return () => {
+			vivo = false;
+			if (espera !== undefined) {
+				clearTimeout(espera);
+			}
+		};
+	}, [tentativa]);
+
+	useEffect(() => {
+		void buscarConfig().then((publica) => {
+			if (montado.current) {
+				setConfig(publica);
+			}
+		});
+	}, []);
+
+	// Devolve a mensagem de erro, ou null quando entrou. Assim o componente que
+	// tem o botao decide onde mostrar, sem o hook conhecer a tela.
+	const entrar = useCallback(async (code: string): Promise<string | null> => {
+		const resultado = await entrarComCode(code);
+
+		if (!resultado.ok) {
+			return resultado.motivo;
+		}
+
+		if (montado.current) {
+			setSessao({ status: "autenticado", user: resultado.user });
+		}
+
+		return null;
+	}, []);
+
+	const desconectar = useCallback(async (): Promise<void> => {
+		await sair();
+
+		if (montado.current) {
+			setSessao({ status: "anonimo" });
+		}
+	}, []);
+
+	const recarregar = useCallback((): void => {
+		setSessao(SESSION_INICIAL);
+		setTentativa((n) => n + 1);
+	}, []);
+
+	const valor = useMemo(
+		() => ({ sessao, config, entrar, desconectar, recarregar }),
+		[sessao, config, entrar, desconectar, recarregar]
+	);
+
+	return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
+}
+
+/** Sessao da aplicacao. Precisa estar sob `ProvedorDeSessao` (ver o layout). */
+export function useSessao(): UseSession {
+	const valor = useContext(Contexto);
+
+	if (!valor) {
+		throw new Error("useSessao exige o ProvedorDeSessao no layout");
+	}
+
+	return valor;
+}
+
+export type { PublicUser, SessionState };

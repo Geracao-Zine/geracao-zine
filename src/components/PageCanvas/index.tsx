@@ -8,6 +8,7 @@ import type {
 import { useId, useRef, useState } from "react";
 import { DEFAULT_FONT_ID } from "@/lib/fonts";
 import type { FontId } from "@/lib/fonts";
+import { shapePoints } from "@/lib/shape-geometry";
 import type { PanelLayout } from "@/lib/preview";
 import {
         DEFAULT_SNAP_THRESHOLD,
@@ -249,7 +250,7 @@ export default function PageCanvas({
                                 viewBox={`0 0 ${layout.width} ${layout.height}`}
                                 role="group"
                                 aria-label="Canvas do painel"
-                                className="w-full touch-none rounded-lg border border-zinc-300 bg-white select-none"
+                                className="w-full touch-none rounded-lg border border-zinc-400 dark:border-zinc-600 bg-white select-none"
                                 onPointerMove={move}
                                 onPointerUp={end}
                                 onPointerCancel={end}
@@ -308,7 +309,7 @@ export default function PageCanvas({
                                         />
                                 )}
                         </svg>
-                        <p className="text-xs text-zinc-500">
+                        <p className="text-xs text-[var(--muted)]">
                                 Clique para selecionar. Arraste para mover. Foque uma alça e use as
                                 setas para redimensionar; Shift acelera. Blocos travados só podem
                                 ser selecionados.
@@ -398,6 +399,34 @@ function CanvasElement({
                                                 strokeDasharray="4 4"
                                         />
                                 )}
+                                <rect
+                                        x={element.rect.x}
+                                        y={element.rect.y}
+                                        width={element.rect.width}
+                                        height={element.rect.height}
+                                        fill="transparent"
+                                        stroke={selected ? SELECTION_COLOR : "transparent"}
+                                        strokeWidth={1.5}
+                                        pointerEvents="none"
+                                />
+                                <LockBadge element={element} />
+                        </g>
+                );
+        }
+
+        if (element.type === "shape") {
+                const points = shapePoints(element.shape, element.rect);
+
+                return (
+                        <g {...common}>
+                                <polyline
+                                        points={points
+                                                .map((point) => `${point.x},${point.y}`)
+                                                .join(" ")}
+                                        fill="none"
+                                        stroke={gray(element.content.color)}
+                                        strokeWidth={element.content.thickness}
+                                />
                                 <rect
                                         x={element.rect.x}
                                         y={element.rect.y}
@@ -555,6 +584,17 @@ function ariaLabel(element: PanelElement, index: number): string {
 
         if (element.type === "image") {
                 return `Imagem ${number}: arraste para mover${sufixo}`;
+        }
+
+        if (element.type === "shape") {
+                const nome =
+                        element.shape === "line"
+                                ? "Linha"
+                                : element.shape === "rect"
+                                        ? "Retângulo"
+                                        : "Arco";
+
+                return `${nome} ${number}: arraste para mover${sufixo}`;
         }
 
         if (element.type === "rule") {

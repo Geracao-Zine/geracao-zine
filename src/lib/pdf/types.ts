@@ -1,12 +1,13 @@
 import type { ZineFormat } from "../../domain/format.ts";
 import type { PageImage } from "../../domain/image.ts";
 import type { PageFields } from "../../domain/page.ts";
+import type { ShapeBlock } from "../../domain/shape-block.ts";
 import type { TextBlock } from "../../domain/text-block.ts";
 import type { PrintMode } from "../../domain/print.ts";
 import type { FontId } from "../fonts";
 
 /** Uma pagina do zine pronta para diagramar: campos do modelo e blocos posicionados. */
-export type PdfPoem = PageFields & { blocks?: TextBlock[] };
+export type PdfPoem = PageFields & { blocks?: TextBlock[]; shapes?: ShapeBlock[] };
 
 /**
  * Poema com a imagem opcional do painel.
@@ -31,6 +32,10 @@ export type ZinePdfInput = {
         marks?: boolean;
         /** Margem de seguranca dentro de cada painel, em milimetros. */
         safetyMarginMm?: number;
+        /** Pagina final com o passo a passo de dobra e montagem. */
+        foldGuide?: boolean;
+        /** Numero da pagina no pe de cada painel; a capa nunca e numerada. */
+        pageNumbers?: boolean;
         poems: PdfPoemWithImage[];
         /**
          * Bytes das imagens por `assetId`. Sem a chave, a imagem e ignorada em
