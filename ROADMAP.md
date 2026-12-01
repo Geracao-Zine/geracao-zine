@@ -42,7 +42,7 @@ Levantamento refeito em 01/12/2026, sobre a `master` em `361e991`, depois das fa
 | P1 | Upload e armazenamento persistente de imagens, com limites e recomposição | `src/lib/image-store.ts`, issue #49 |
 | P2 | Redimensionar com proporção travada, recorte e aviso de DPI | issues #50, #51 e #52 |
 | P3 | Migrar o rascunho local para a conta no primeiro login | issue #59 |
-| P4 | Reaproveitar zine alheio e concluir a página pública | issues #61 e #62 |
+| P4 | Reaproveitar zine alheio (bloqueada por decisão de schema) | issue #61 |
 | P5 | Cota, moderação e remoção de conteúdo público (decisão pendente) | issue #63 |
 | P6 | Templates prontos, imagem no canvas, área segura e persistência do layout livre | issues #70 a #75 |
 | P7 | Upload de avatar, links no perfil, destaque e moderação do perfil | itens 10.2, 10.4, 10.7 e 10.8 |
@@ -242,15 +242,15 @@ O rascunho local continua existindo, mas quem entra com Google passa a ter o zin
 | 8.5 Meus zines — feito | feito | M | 8.2 | Lista com título, data, dobra e miniatura; abrir e excluir com confirmação. Duplicar fica adiado para revisão póstuma. |
 | 8.6 Biblioteca pública — feito | [#60](https://github.com/Geracao-Zine/geracao-zine/issues/60) | M | 8.1 | A home lista os zines `public` de outros autores, com busca por título/autor, filtro por dobra, miniatura e estado vazio. `/Library` redireciona para `/#biblioteca`. |
 | 8.7 Alternar público e privado — feito | [#58](https://github.com/Geracao-Zine/geracao-zine/issues/58) | P | 8.3 | Interruptor no editor e na lista. Privado é o padrão; publicar é ação explícita. |
-| 8.8 Reaproveitar o zine de outra pessoa — pronta por dependência | [#61](https://github.com/Geracao-Zine/geracao-zine/issues/61) | P | 8.5, 8.6 | "Usar como base": copia o conteúdo para um zine novo do usuário, com atribuição ao autor original. Nunca edita o original. |
+| 8.8 Reaproveitar o zine de outra pessoa — bloqueada por decisão de modelo | [#61](https://github.com/Geracao-Zine/geracao-zine/issues/61) | P | 8.5, 8.6 | "Usar como base": copia o conteúdo para um zine novo do usuário, com atribuição ao autor original. Nunca edita o original. Travada: `Zine` não tem campo para guardar de qual zine a cópia veio, e escolher entre coluna `sourceZineId`, campo em `content` ou crédito textual é decisão de schema. |
 | 8.9 Cota, moderação e remoção — aberta (decisão pendente) | [#63](https://github.com/Geracao-Zine/geracao-zine/issues/63) | M | 8.6 | Limite de zines e de armazenamento por conta, denúncia de conteúdo público e remoção pelo dono do espaço. |
-| 8.10 Página de um zine público — metadados prontos, falta o reaproveitar | [#62](https://github.com/Geracao-Zine/geracao-zine/issues/62) | P | 8.6 | A rota `/Library/[id]`, o 404 de zine privado e o `generateMetadata` (layout do segmento, `src/lib/zines/share.ts`) estão entregues. Falta só o botão de reaproveitar, que depende da 8.8. |
+| 8.10 Página de um zine público — metadados entregues, botão travado | [#62](https://github.com/Geracao-Zine/geracao-zine/issues/62) | P | 8.6 | A rota `/Library/[id]`, o 404 de zine privado e o `generateMetadata` (layout do segmento, `src/lib/zines/share.ts`) estão entregues e a issue foi fechada. O botão de reaproveitar é a 8.8, que está bloqueada. |
 
-Ordem restante: 8.4 (#59) → 8.8 (#61) → 8.10 (#62) → 8.9 (#63). As três primeiras estão liberadas: a label `blocked` foi removida na reauditoria de 19/11/2026. A 8.9 continua travada pela decisão sobre conteúdo público.
+Ordem restante: 8.4 (#59) → 8.9 (#63). A 8.8 (#61) e a 8.10 (#62) saíram da fila: a #62 foi entregue e a #61 espera decisão de schema sobre a atribuição da cópia. A 8.9 continua travada pela decisão sobre conteúdo público.
 
 Riscos: conteúdo público é conteúdo de terceiros — precisa de regra de remoção e de termos antes de abrir, não depois. E `content` em JSON livre dificulta migração futura; versionar o JSON desde o início (como já é feito com `DRAFT_VERSION`) custa pouco agora e muito depois.
 
-**Conclusão:** quem entra com Google acha os próprios zines em qualquer navegador, marca um como público, e outra pessoa consegue partir dele para criar o seu — sem que ninguém edite o zine alheio.
+**Conclusão:** quem entra com Google acha os próprios zines em qualquer navegador e marca um como público; outra pessoa abre o zine pela rota própria, com metadados de compartilhamento. Partir do zine alheio para criar o seu fica para quando a atribuição tiver onde morar no schema (8.8, bloqueada) — sem que ninguém edite o zine alheio.
 
 ## Fase 9 — Layout livre por componentes
 
@@ -438,7 +438,7 @@ Para pedir uma segunda tentativa em uma issue já processada, remova e reaplique
 | 5 — Padronização | #19, #20, #21 | #19, #20 e #21 entregues; restam 5.7 e 5.8 |
 | 6 — Fluxo e diagramação | #22 a #29 | #22 a #29 entregues; restam 6.2.5 (hifenização), 6.3.6 e 6.4.7 |
 | 7 — Imagem | #46 a #54 | #46, #47 e #48 entregues; #52 é a próxima (next-up); #49, #50, #51 e #53 bloqueadas por #49; #54 liberada |
-| 8 — Conta e biblioteca | #45, #55 a #63 | #45, #55, #56, #57, #58 e #60 entregues; #62 com metadados entregues (falta o reaproveitar); #59 e #61 liberadas; #63 travada por decisão |
+| 8 — Conta e biblioteca | #45, #55 a #63 | #45, #55, #56, #57, #58, #60 e #62 entregues; #59 liberada; #61 bloqueada por decisão de schema; #63 travada por decisão |
 | 9 — Layout livre | #44, #64 a #75 | #44, #64, #65, #66, #67, #68 e #69 entregues; 9.14 (cor de fundo) entregue fora da numeração; #70 a #75 abertas |
 | 10 — Perfil do autor | 10.1 a 10.8 | 10.1, 10.3, 10.5 e 10.6 entregues; 10.2, 10.4, 10.7 e 10.8 abertas |
 
@@ -452,15 +452,13 @@ Fechadas: #3 (lint), #4 (versão do Node), #5 (dependências e audit), #6 (`jspd
 |---|---|---|---|
 | 1 | [#52](https://github.com/Geracao-Zine/geracao-zine/issues/52) | 7.7 aviso de DPI | 7.2 entregue |
 | 2 | [#59](https://github.com/Geracao-Zine/geracao-zine/issues/59) | 8.4 migrar rascunho | 8.3 entregue |
-| 3 | [#61](https://github.com/Geracao-Zine/geracao-zine/issues/61) | 8.8 reaproveitar zine | 8.5 e 8.6 entregues |
-| 4 | [#62](https://github.com/Geracao-Zine/geracao-zine/issues/62) | 8.10 página pública | 8.6 entregue; metadados entregues, falta o reaproveitar (8.8) |
-| 5 | [#54](https://github.com/Geracao-Zine/geracao-zine/issues/54) | 7.9 texto alternativo | 7.1 entregue |
-| 6 | [#70](https://github.com/Geracao-Zine/geracao-zine/issues/70) | 9.6 templates prontos | 9.1 entregue |
-| 7 | [#72](https://github.com/Geracao-Zine/geracao-zine/issues/72) | 9.11 área segura | 9.4 entregue |
-| 8 | [#73](https://github.com/Geracao-Zine/geracao-zine/issues/73) | 9.12 persistir layout | 9.1 e 8.1 entregues |
-| 9 | [#75](https://github.com/Geracao-Zine/geracao-zine/issues/75) | 9.13 blocos reutilizáveis | 9.2 e 8.3 entregues |
+| 3 | [#54](https://github.com/Geracao-Zine/geracao-zine/issues/54) | 7.9 texto alternativo | 7.1 entregue |
+| 4 | [#70](https://github.com/Geracao-Zine/geracao-zine/issues/70) | 9.6 templates prontos | 9.1 entregue |
+| 5 | [#72](https://github.com/Geracao-Zine/geracao-zine/issues/72) | 9.11 área segura | 9.4 entregue |
+| 6 | [#73](https://github.com/Geracao-Zine/geracao-zine/issues/73) | 9.12 persistir layout | 9.1 e 8.1 entregues |
+| 7 | [#75](https://github.com/Geracao-Zine/geracao-zine/issues/75) | 9.13 blocos reutilizáveis | 9.2 e 8.3 entregues |
 
-Fora da fila por decisão: #49 (armazenamento de imagens), #50, #51, #53 e #71 (dependem de #49), #63 (moderação) e #74 (arquivo impresso). As issues #54, #70, #72, #73 e #75 também já têm a dependência entregue e estão liberadas desde a reauditoria de 19/11/2026; ao assumir, adicionar `openhands`.
+Fora da fila por decisão: #49 (armazenamento de imagens), #50, #51, #53 e #71 (dependem de #49), #63 (moderação), #74 (arquivo impresso) e #61 (reaproveitar — bloqueada por decisão de schema). As issues #54, #70, #72, #73 e #75 também já têm a dependência entregue e estão liberadas desde a reauditoria de 19/11/2026; ao assumir, adicionar `openhands`.
 
 **Histórico da fila anterior.** A fila anterior foi #8 → #6 → #21 → #19 → #9. A #16 veio antes porque só tocava `layout.tsx`, `globals.css` e a navbar. A #14 veio depois da #20 porque mexia em três camadas. A #21 veio depois da #20 para usar o `src/domain` já separado. A #19 ficou por último porque reformataria arquivos que as anteriores escrevem. A #22 veio depois porque era funcionalidade grande e precisava do modelo de data e capa estável; foi entregue pelo PR #36.
 
@@ -477,6 +475,7 @@ ENTREGUES
                         └─> #57 8.5
   #46 7.1 ──> #47 7.2 ──> #48 7.6
   #60 8.6 biblioteca publica
+  #62 8.10 pagina publica (metadados; o botao de reaproveitar segue na #61)
   #44 + #45 ──> #73 9.12 (pronta)
   #64 + #56 ──> #75 9.13 (pronta)
   9.14 cor de fundo
@@ -485,8 +484,6 @@ PRONTAS (dependencia entregue; label pode estar desatualizada)
   #52 7.7 aviso de dpi (7.2)
   #54 7.9 texto alternativo (7.1)
   #59 8.4 migrar rascunho (8.3)
-  #61 8.8 reaproveitar (8.5 + 8.6)
-  #62 8.10 pagina publica (8.6)
   #70 9.6 templates prontos (9.1)
   #72 9.11 area segura (9.4)
   #73 9.12 persistir layout (9.1 + 8.1)
@@ -498,6 +495,7 @@ BLOQUEADAS
     ├─> #53 7.8 limites
     ├─> #71 9.8 imagem no canvas
     └─> 10.2 avatar
+  #61 8.8 reaproveitar (decisao de schema: onde mora a atribuicao)
   #63 8.9 moderacao (decisao de conteudo publico)
   #74 9.10 arquivo (decisao sobre arquivo impresso)
 ```
@@ -506,7 +504,7 @@ BLOQUEADAS
 
 1. **Próxima:** #52 (7.7), a única com `next-up`.
 2. **Fase 6 encerrada:** #22 a #29 entregues. Restam nela 6.3.6 (validação com impressão física) e 6.4.7 (girar a folha). A 6.4.4 foi feita fora do fluxo: `zineFileName` em `src/lib/zine-file-name.ts`, coberta por `tests/zine-file-name.test.mjs`.
-3. **Fases 7 a 10 abertas:** a Fase 7 tem 6 issues abertas, a Fase 8 tem 4, a Fase 9 tem 6 e a Fase 10 tem 4 itens sem issue. As dependências já entregues estão marcadas como "prontas" acima; as demais esperam decisão ou outra issue.
+3. **Fases 7 a 10 abertas:** a Fase 7 tem 6 issues abertas, a Fase 8 tem 3 (#59, #61 e #63), a Fase 9 tem 6 e a Fase 10 tem 4 itens sem issue. As dependências já entregues estão marcadas como "prontas" acima; as demais esperam decisão ou outra issue.
 4. **Fundação entregue:** 9.1, 9.2, 9.3, 9.4, 9.5, 9.7, 9.9 e 9.14 já estão no código. O próximo trabalho de layout é 9.6 ou 9.11, não mais a fundação.
 
 ### Por que a fundação veio antes, mesmo não sendo o pedido mais visível
