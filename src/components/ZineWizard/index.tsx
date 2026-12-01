@@ -87,6 +87,10 @@ export default function ZineWizard({
 								doc={editor.doc}
 								poems={editor.poems}
 								issues={editor.issuesOf("poems")}
+								background={editor.background}
+								onBackgroundChange={editor.setBackground}
+								onPoemBackgroundChange={editor.setPoemBackground}
+								onPoemBackgroundClear={editor.clearPoemBackground}
 								onChange={editor.changeField}
 								onAdd={editor.addPoem}
 								onMove={editor.movePoem}
@@ -110,6 +114,7 @@ export default function ZineWizard({
 								cover={editor.cover}
 								formattedDate={editor.formattedDate}
 								doc={editor.doc}
+								background={editor.background}
 								format={editor.format}
 								safetyMargin={editor.safetyMarginPt}
 								pageNumbers={editor.pageNumbers}
@@ -118,6 +123,8 @@ export default function ZineWizard({
 								issues={editor.issues}
 								diagrammable={editor.diagrammable}
 								onChange={editor.changeField}
+								onBackgroundChange={editor.setPoemBackground}
+								onBackgroundClear={editor.clearPoemBackground}
 								onAdd={editor.addPoem}
 								onMove={editor.movePoem}
 								onRemove={askRemove}

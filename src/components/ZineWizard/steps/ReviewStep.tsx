@@ -28,6 +28,7 @@ type Props = {
 	cover: Cover;
 	formattedDate: string;
 	doc: ZineDoc;
+	background: string;
 	format: ZineFormat;
 	/** Margem de seguranca do PDF, em pontos. */
 	safetyMargin: number;
@@ -39,6 +40,8 @@ type Props = {
 	issues: DraftIssue[];
 	diagrammable: boolean;
 	onChange: (id: string, field: PageField, value: string) => void;
+	onBackgroundChange: (id: string, color: string) => void;
+	onBackgroundClear: (id: string) => void;
 	onAdd: () => void;
 	onMove: (id: string, direction: -1 | 1) => void;
 	onRemove: (id: string) => void;
@@ -66,6 +69,7 @@ export default function ReviewStep({
 	cover,
 	formattedDate,
 	doc,
+	background,
 	format,
 	safetyMargin,
 	pageNumbers,
@@ -74,6 +78,8 @@ export default function ReviewStep({
 	issues,
 	diagrammable,
 	onChange,
+	onBackgroundChange,
+	onBackgroundClear,
 	onAdd,
 	onMove,
 	onRemove,
@@ -134,7 +140,10 @@ export default function ReviewStep({
 				<PoemGrid
 					doc={doc}
 					poems={poems}
+					background={background}
 					onChange={onChange}
+					onBackgroundChange={onBackgroundChange}
+					onBackgroundClear={onBackgroundClear}
 					onAdd={onAdd}
 					onMove={onMove}
 					onRemove={onRemove}
@@ -168,6 +177,7 @@ export default function ReviewStep({
 							body={poem.body}
 							blocks={poem.blocks}
 							shapes={poem.shapes}
+							background={poem.background ?? background}
 							font={cover.titleFont}
 							format={format}
 							safetyMargin={safetyMargin}

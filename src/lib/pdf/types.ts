@@ -7,7 +7,12 @@ import type { PrintMode } from "../../domain/print.ts";
 import type { FontId } from "../fonts";
 
 /** Uma pagina do zine pronta para diagramar: campos do modelo e blocos posicionados. */
-export type PdfPoem = PageFields & { blocks?: TextBlock[]; shapes?: ShapeBlock[] };
+export type PdfPoem = PageFields & {
+        blocks?: TextBlock[];
+        shapes?: ShapeBlock[];
+        /** Cor de fundo ja resolvida (override da pagina ou cor global). */
+        background?: string;
+};
 
 /**
  * Poema com a imagem opcional do painel.
@@ -36,6 +41,8 @@ export type ZinePdfInput = {
         foldGuide?: boolean;
         /** Numero da pagina no pe de cada painel; a capa nunca e numerada. */
         pageNumbers?: boolean;
+        /** Cor de fundo padrao do zine, aplicada a capa e as paginas sem override. */
+        background?: string;
         poems: PdfPoemWithImage[];
         /**
          * Bytes das imagens por `assetId`. Sem a chave, a imagem e ignorada em

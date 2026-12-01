@@ -16,7 +16,10 @@ import { positionOf } from "@/domain";
 type Props = {
 	doc: ZineDoc;
 	poems: PoemPage[];
+	background: string;
 	onChange: (id: string, field: PageField, value: string) => void;
+	onBackgroundChange: (id: string, color: string) => void;
+	onBackgroundClear: (id: string) => void;
 	onAdd: () => void;
 	onMove: (id: string, direction: -1 | 1) => void;
 	onRemove: (id: string) => void;
@@ -40,7 +43,10 @@ type Props = {
 export default function PoemGrid({
 	doc,
 	poems,
+	background,
 	onChange,
+	onBackgroundChange,
+	onBackgroundClear,
 	onAdd,
 	onMove,
 	onRemove,
@@ -80,6 +86,10 @@ export default function PoemGrid({
 						subtitle={poem.subtitle}
 						date={poem.date}
 						body={poem.body}
+						background={poem.background ?? background}
+						backgroundInherited={poem.background === undefined}
+						onBackgroundChange={onBackgroundChange}
+						onBackgroundClear={onBackgroundClear}
 						position={positionOf(doc, poem.id)}
 						canMoveUp={index > 0}
 						canMoveDown={index < poems.length - 1}

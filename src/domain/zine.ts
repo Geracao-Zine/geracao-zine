@@ -19,6 +19,8 @@ export type PoemPage = PageFields & {
 	blocks?: TextBlock[];
 	/** Formas posicionadas por cima do layout da pagina. */
 	shapes?: ShapeBlock[];
+	/** Sobrescreve a cor de fundo do zine; ausente herda a global. */
+	background?: string;
 };
 
 export type ZinePage = CoverPage | PoemPage;
@@ -166,6 +168,32 @@ export function setPoemShapes(
                         return { ...page, shapes };
                 }),
         };
+}
+
+/** Define a cor propria da pagina; ausente volta a herdar a cor do zine. */
+export function setPoemBackground(
+	doc: ZineDoc,
+	id: string,
+	background: string | null
+): ZineDoc {
+	return {
+		...doc,
+		pages: doc.pages.map((page) => {
+			if (page.id !== id || page.kind !== "poem") {
+				return page;
+			}
+
+			if (background === null) {
+				const rest = { ...page };
+
+				delete rest.background;
+
+				return rest;
+			}
+
+			return { ...page, background };
+		}),
+	};
 }
 
 export function coverOf(doc: ZineDoc): CoverPage | undefined {

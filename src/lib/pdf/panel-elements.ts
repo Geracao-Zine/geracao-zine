@@ -108,6 +108,8 @@ export type PanelElement =
 export type PanelLayout = {
         width: number;
         height: number;
+        /** Cor de fundo em hexadecimal; ausente mantem o papel branco. */
+        background?: string;
         /** Margem de seguranca aplicada aos elementos; ausente equivale a zero. */
         inset?: number;
         /**

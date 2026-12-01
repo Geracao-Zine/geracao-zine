@@ -48,6 +48,15 @@ export default function PaginaDesenhada({
 			aria-label={label}
 			className={`${className} rounded-lg border border-zinc-400 bg-white dark:border-zinc-600`}
 		>
+			{layout.background ? (
+				<rect
+					x={0}
+					y={0}
+					width={layout.width}
+					height={layout.height}
+					fill={layout.background}
+				/>
+			) : null}
 			{panelDrawables(layout).map((item, itemIndex) => {
 				if (item.kind === "image") {
 					if (!imageUrl) {

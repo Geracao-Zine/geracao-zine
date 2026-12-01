@@ -2,6 +2,7 @@
 
 import type { JSX } from "react";
 import IssueList from "@/components/IssueList";
+import SeletorDeCor from "@/components/SeletorDeCor";
 import type {
 	DraftIssue,
 	PageField,
@@ -18,6 +19,10 @@ type Props = {
 	doc: ZineDoc;
 	poems: PoemPage[];
 	issues: DraftIssue[];
+	background: string;
+	onBackgroundChange: (color: string) => void;
+	onPoemBackgroundChange: (id: string, color: string) => void;
+	onPoemBackgroundClear: (id: string) => void;
 	onChange: (id: string, field: PageField, value: string) => void;
 	onAdd: () => void;
 	onMove: (id: string, direction: -1 | 1) => void;
@@ -43,6 +48,10 @@ export default function PoemsStep({
 	doc,
 	poems,
 	issues,
+	background,
+	onBackgroundChange,
+	onPoemBackgroundChange,
+	onPoemBackgroundClear,
 	onChange,
 	onAdd,
 	onMove,
@@ -66,10 +75,28 @@ export default function PoemsStep({
 				<IssueList issues={issues} emptyMessage="Todas as poesias estão prontas." />
 			</section>
 
+			<section className="space-y-3 rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800">
+				<div>
+					<h2 className="font-semibold">Cor de fundo do zine</h2>
+					<p className="text-sm text-[var(--muted)]">
+						Vale para a capa e para as poesias sem cor própria. Branco é o padrão e
+						o que gasta menos tinta.
+					</p>
+				</div>
+				<SeletorDeCor
+					id="cor-de-fundo-do-zine"
+					value={background}
+					onChange={onBackgroundChange}
+				/>
+			</section>
+
 			<PoemGrid
 				doc={doc}
 				poems={poems}
+				background={background}
 				onChange={onChange}
+				onBackgroundChange={onPoemBackgroundChange}
+				onBackgroundClear={onPoemBackgroundClear}
 				onAdd={onAdd}
 				onMove={onMove}
 				onRemove={onRemove}

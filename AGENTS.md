@@ -213,10 +213,13 @@ entao tela e papel nao divergem. `PoemPreview` (revisao) e `CarrosselDoZine`
 teste `tests/preview-parity.test.mjs` reprova — dois desenhos viram duas coisas
 para manter em sincronia.
 
-O PDF **nao pinta fundo nenhum**: o papel e branco em todas as paginas,
-inclusive na capa. Qualquer cor de fundo na tela que o PDF nao reproduza e
-mentira sobre a impressao. A cor de fundo por pagina esta anotada como
-pendencia no ROADMAP (6.4.8 e 9.14), com branco como padrao.
+O fundo sai do mesmo `PanelLayout`: `layoutPanelElements` resolve
+`page.background` para hexadecimal e devolve `layout.background`, que
+`PaginaDesenhada` pinta como `<rect>` e o PDF como `drawRectangle`. Branco e o
+padrao e nao gera retangulo, para nao gastar tinta. A cor do zine
+(`draft.background`) vale para a capa e para as poesias sem override; a cor
+propria da pagina (`poem.background`) vence. Tela e papel precisam continuar
+lendo o mesmo `layout.background`, senao a previa mente sobre a impressao.
 
 ## Hooks que medem com fontes reais
 

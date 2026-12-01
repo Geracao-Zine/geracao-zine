@@ -76,10 +76,21 @@ export {
 	poemPages,
 	positionOf,
 	removePage,
+	setPoemBackground,
 	setPoemBlocks,
 	setPoemField,
 	setPoemShapes,
 } from "./zine.ts";
+export type { PageBackgroundPreset } from "./page-color.ts";
+export {
+	DEFAULT_PAGE_BACKGROUND,
+	PAGE_BACKGROUND_PRESETS,
+	hexToRgb,
+	isDarkPageBackground,
+	pageBackgroundFrom,
+	pageBackgroundLuminance,
+	pageBackgroundOrNull,
+} from "./page-color.ts";
 export type {
 	ZineStep,
 	StepOption,
