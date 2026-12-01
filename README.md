@@ -13,8 +13,8 @@ Plataforma web para criadores independentes transformarem poesias e textos autor
 - [Estrutura](#estrutura)
 - [Fluxo do produto](#fluxo-do-produto)
 - [Convenções de código](#convenções-de-código)
-- [Deploy em VPS com Nginx e TLS](#deploy-em-vps-com-nginx-e-tls)
-- [Deploy automático](#deploy-automático)
+- [Deploy manual em VPS com Nginx e TLS](#deploy-manual-em-vps-com-nginx-e-tls)
+- [Deploy com Coolify](#deploy-com-coolify)
 - [Roadmap](#roadmap)
 - [Contribuindo](#contribuindo)
 - [Licença](#licença)
@@ -38,7 +38,7 @@ O projeto está em desenvolvimento ativo. O roadmap completo, com fases, tarefas
 - Ajuste automático de fonte por área limitada, com página de continuação identificada.
 - Login com Google, sessão em cookie e tabela de usuários no Postgres.
 - 340 testes automatizados; build, tipagem e lint verdes.
-- Empacotamento em Docker para hospedagem em VPS, com deploy, TLS e rollback documentados.
+- Empacotamento em Docker para hospedagem em VPS, com deploy via Coolify, TLS e rollback documentados.
 
 **Em desenvolvimento**
 
@@ -182,7 +182,9 @@ A folha de instruções sai depois do pareamento do duplex, e não dentro dele: 
 - Constantes de diagramação (medidas A4, margens, corpos de fonte) centralizadas, sem números mágicos.
 - Nomes em português para o domínio do produto e em inglês para infraestrutura e APIs.
 
-## Deploy em VPS com Nginx e TLS
+## Deploy manual em VPS com Nginx e TLS
+
+> Se você usa Coolify, o roteiro manual abaixo não é necessário. Veja [Deploy com Coolify](#deploy-com-coolify).
 
 O roteiro abaixo publica a aplicação em um domínio próprio, com HTTPS. Ele assume Ubuntu 22.04 ou 24.04 e acesso root por SSH.
 
@@ -406,11 +408,19 @@ O segundo caminho não recompila nada e volta em segundos; ele depende de a tag 
 | HTTPS funciona, HTTP não redireciona | O `--redirect` não foi aplicado; rode o certbot de novo. |
 | Site abre sem estilo | `/_next/static/` não está sendo servido; confira o `location` do proxy. |
 
-## Deploy automático
+## Deploy com Coolify
 
-Depois que o servidor está configurado como acima, o deploy passa a ser automático: cada push na `master` roda os testes e, se passarem, publica a imagem e atualiza a produção.
+Se a VPS é gerenciada pelo Coolify, o Coolify não precisa construir a aplicação. O GitHub Actions continua rodando os testes e publicando a imagem no GHCR; o Coolify só puxa essa imagem e troca o container.
 
-O roteiro manual das seções anteriores continua valendo para a primeira instalação. Daí em diante, quem atualiza é o GitHub Actions.
+```text
+push na master
+   ↓
+GitHub Actions: testes → build → GHCR (latest + sha-xxxxxxx)
+   ↓
+webhook do Coolify
+   ↓
+Coolify puxa a imagem e recria o container
+```
 
 ### O que acontece a cada push na `master`
 
@@ -420,126 +430,128 @@ O workflow é `.github/workflows/deploy.yml` e tem três etapas encadeadas:
 |---|---|---|
 | `testes` | `lint`, `typecheck` e a suíte completa, contra um Postgres real | Runner do GitHub |
 | `imagem` | Constrói a imagem Docker e publica no GHCR com duas tags | Runner do GitHub |
-| `deploy` | Puxa a imagem no servidor e troca o container | Sua VPS |
+| `deploy` | Dispara o webhook do Coolify, que puxa a imagem e recria o container | Coolify + VPS |
 
-Em pull request só a etapa de testes roda. Ela é obrigatória para o merge, mas não publica imagem nem toca na produção — e PR vindo de fork não teria permissão de escrita no registro de qualquer forma.
+Em pull request só a etapa de testes roda. Ela é obrigatória para o merge, mas não publica imagem nem toca na produção.
 
 Se os testes falharem, nada é publicado. A imagem e o deploy nem começam.
 
 ### Por que o build não acontece na VPS
 
-O build do Next consome cerca de 1 GB de RAM, e o requisito mínimo da VPS é justamente 1 GB. Compilar no servidor durante a atualização é o caminho mais curto para o container morrer por falta de memória — e o app fica fora do ar no meio do processo.
+O build do Next consome cerca de 1 GB de RAM, e o requisito mínimo da VPS é justamente 1 GB. Compilar no servidor durante a atualização é o caminho mais curto para o container morrer por falta de memória.
 
-Por isso o build é feito no runner do GitHub e a VPS só baixa a imagem pronta. O `docker compose up` usa `--no-build`.
+Por isso o build é feito no runner do GitHub e o Coolify só baixa a imagem pronta. Se você preferir que o Coolify construa direto do Git, configure um **Build Server** separado; não use a própria VPS de produção para isso.
 
 ### Configuração única
 
-Estes passos são feitos uma vez, no repositório e no servidor.
+Estes passos são feitos uma vez, no Coolify e no GitHub.
 
 **1. Permissão de leitura do pacote**
 
-A imagem vai para `ghcr.io/geracao-zine/geracao-zine`. O `GITHUB_TOKEN` do workflow já tem permissão de escrita (`packages: write`), mas o pacote nasce privado. Para a VPS poder puxá-lo, faça login uma vez com um token com escopo `read:packages`:
+A imagem vai para `ghcr.io/geracao-zine/geracao-zine`. O `GITHUB_TOKEN` do workflow tem permissão de escrita (`packages: write`), mas o pacote nasce privado.
 
-```bash
-echo "$TOKEN" | docker login ghcr.io -u SEU_USUARIO --password-stdin
+No Coolify, abra **Registries → GHCR** e faça login com um token que tenha `read:packages`. Alternativa: torne o pacote público em *Packages → geracao-zine → Package settings → Change visibility*. A imagem não guarda segredo; os valores entram por variável de ambiente no Coolify.
+
+**2. Criar o recurso no Coolify**
+
+Crie um recurso do tipo **Docker Image**:
+
+| Campo | Valor |
+|---|---|
+| Image Name | `ghcr.io/geracao-zine/geracao-zine` |
+| Tag | `latest`, ou uma tag imutável `sha-xxxxxxx` |
+| Porta interna | `3000` |
+| Healthcheck | path `/`, porta `3000`, start period `60` |
+| Domínio | o domínio público da aplicação |
+
+Não use o `docker-compose.yml` do repositório como recurso do Coolify: ele sobe um Postgres junto e tenta construir a imagem. No Coolify, a aplicação e o banco são recursos separados.
+
+**3. Variáveis de ambiente**
+
+Na aplicação do Coolify:
+
+```env
+NODE_ENV=production
+PORT=3000
+HOSTNAME=0.0.0.0
+NEXT_TELEMETRY_DISABLED=1
+
+DATABASE_URL=postgresql://usuario:senha@host-interno:5432/banco?schema=public
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+JWT_SECRET=...
 ```
 
-Alternativa: torne o pacote público em *Packages → geracao-zine → Package settings → Change visibility*. O repositório já é público, e a imagem não guarda segredo nenhum — os valores vêm por variável de ambiente no compose, não da imagem.
+Crie um recurso **PostgreSQL** no Coolify e use a URL interna dele em `DATABASE_URL`. O `docker-entrypoint.sh` aplica as migrations antes de abrir a porta, com novas tentativas caso o banco ainda não aceite conexões.
 
-**2. Chave SSH de deploy**
+**4. Webhook e token**
 
-Crie um par de chaves dedicado a isso, sem senha:
+No Coolify:
 
-```bash
-ssh-keygen -t ed25519 -C "deploy geracao-zine" -f ~/.ssh/deploy_zine -N ""
-```
+1. **Keys & Tokens → API tokens** → crie um token com permissão de **deploy**.
+2. Abra a aplicação → **Webhooks** → copie o **Deploy Webhook (auth required)**.
 
-No servidor, autorize a chave pública:
+O webhook atual aceita **POST**; um GET responde `405`.
 
-```bash
-mkdir -p ~/.ssh && chmod 700 ~/.ssh
-cat >> ~/.ssh/authorized_keys <<'FIM'
-cole aqui o conteúdo de ~/.ssh/deploy_zine.pub
-FIM
-chmod 600 ~/.ssh/authorized_keys
-```
-
-**3. Segredos e variáveis no GitHub**
-
-Em *Settings → Environments*, crie o environment `production`. É nele que ficam os segredos do servidor, e não no escopo do repositório: assim só o job de deploy os enxerga. Se quiser uma trava extra, adicione *Required reviewers* — o deploy passa a esperar uma aprovação manual.
-
-Segredos do environment:
+No GitHub, em *Settings → Environments → production*, crie os segredos:
 
 | Nome | Valor |
 |---|---|
-| `DEPLOY_HOST` | IP ou domínio da VPS |
-| `DEPLOY_USER` | usuário do SSH (não use `root` se puder) |
-| `DEPLOY_SSH_KEY` | conteúdo **completo** de `~/.ssh/deploy_zine`, incluindo as linhas `BEGIN` e `END` |
-| `DEPLOY_KNOWN_HOSTS` | saída de `ssh-keyscan -H seu.servidor` |
-| `DEPLOY_PORT` | opcional, padrão `22` |
+| `COOLIFY_WEBHOOK` | URL completa do Deploy Webhook copiada do Coolify |
+| `COOLIFY_TOKEN` | token de API com permissão de deploy |
 
-Variável do repositório (*Settings → Secrets and variables → Actions → Variables*):
+O environment `production` restringe quem lê os segredos. Se quiser uma trava extra, adicione *Required reviewers* — o deploy passa a esperar uma aprovação manual.
 
-| Nome | Valor |
+### O que o workflow faz
+
+Depois que a imagem é publicada, o job de deploy:
+
+1. Confere se `COOLIFY_WEBHOOK` e `COOLIFY_TOKEN` existem, falhando com uma mensagem clara se faltar algum.
+2. Envia um `POST` para o webhook com `Authorization: Bearer $COOLIFY_TOKEN`.
+3. Escreve no resumo a imagem, o destino Coolify e o commit.
+
+O webhook apenas **enfileira** o deploy. O status real fica na aba **Deployments** do Coolify; um `200` ou `202` no GitHub Actions significa que o pedido foi aceito.
+
+### Migrations e banco
+
+O `docker-entrypoint.sh` roda `prisma migrate deploy` antes de iniciar o servidor. Como o Postgres do Coolify pode subir alguns segundos depois da aplicação, o entrypoint tenta novamente antes de desistir.
+
+Se as migrations falharem:
+
+- confira se `DATABASE_URL` aponta para o host interno do Postgres do Coolify;
+- confira se o banco e o usuário existem;
+- veja os logs da aplicação no Coolify. O deploy fica marcado como falho em vez de servir uma versão com o schema errado.
+
+### Rollback
+
+O Coolify mantém o histórico de deployments e permite reimplantar uma versão anterior. Para rollback previsível, use uma tag imutável `sha-xxxxxxx` ou um digest, em vez de `latest`: uma tag mutável pode apontar para outra imagem no próximo deploy.
+
+O workflow já publica `latest` e `sha-<commit>`. Se quiser usar a tag exata no Coolify, troque a tag do recurso **Docker Image** antes de disparar o deploy.
+
+### Acompanhar e diagnosticar
+
+- *Actions → Testes e deploy* mostra cada etapa e o tempo de cada uma.
+- *Coolify → aplicação → Deployments* mostra o deploy enfileirado e o log do container.
+- Para olhar depois, use os logs da aplicação no Coolify ou `docker logs` no servidor.
+
+| Sintoma | Causa provável |
 |---|---|
-| `DEPLOY_PATH` | caminho do clone na VPS, padrão `/opt/geracao-zine` |
-
-`DEPLOY_KNOWN_HOSTS` é opcional, mas preencha. Sem ele o workflow roda `ssh-keyscan` e confia no que a rede entregar no primeiro contato — funciona, mas abre espaço para interceptação.
-
-**4. Usuário no grupo `docker`**
-
-O usuário do SSH precisa rodar `docker` sem `sudo`:
-
-```bash
-usermod -aG docker USUARIO
-```
-
-Saia e entre de novo na sessão para o grupo valer.
-
-### O que o servidor faz
-
-O workflow chama `scripts/deploy.sh` dentro do clone, passando a tag exata da imagem:
-
-```bash
-cd /opt/geracao-zine && git pull --ff-only origin master && ./scripts/deploy.sh ghcr.io/geracao-zine/geracao-zine:sha-1a2b3c4
-```
-
-O script:
-
-1. Guarda a imagem em uso como `geracao-zine:anterior`.
-2. Puxa a tag nova e a marca como `geracao-zine:latest`.
-3. Sobe o container com `--no-build --force-recreate`.
-4. Espera o healthcheck ficar `healthy`, por até 45 tentativas de 5 segundos. A folga cobre o `start_period` de 60s mais as 3 tentativas de 30s do healthcheck do compose — o entrypoint aplica as migrations antes de abrir a porta, e um banco lento não pode ser confundido com deploy quebrado.
-5. Se não ficar saudável, mostra as últimas 50 linhas do log, volta para `geracao-zine:anterior` e sai com código 1 — o job fica vermelho e o app não fica servindo a versão quebrada.
-
-O rollback é automático e não depende de o registro ainda ter a versão antiga, porque a imagem foi marcada localmente antes do pull.
+| `401` ou `403` no webhook | `COOLIFY_TOKEN` ausente, inválido ou sem permissão de deploy. |
+| `404` no webhook | URL do `COOLIFY_WEBHOOK` errada ou recurso removido do Coolify. |
+| `denied: permission_denied` no pull | O Coolify não está autenticado no GHCR, ou o pacote é privado e falta login. |
+| Aplicação unhealthy | Migrations, `DATABASE_URL` ou variáveis de ambiente erradas. Veja os logs no Coolify. |
+| Deploy passa, mas o site não muda | O Coolify não recriou o container ou a tag da imagem não foi atualizada. |
+| Migration falha por conexão | O `DATABASE_URL` não usa o host interno do Postgres do Coolify. |
 
 ### Deploy manual
 
-Para publicar sem passar pelo GitHub, ou para testar o script:
+No Coolify, use **Redeploy** na aplicação. Para o roteiro alternativo com Nginx, sem Coolify, o `scripts/deploy.sh` continua disponível:
 
 ```bash
 cd /opt/geracao-zine
 git pull
 ./scripts/deploy.sh ghcr.io/geracao-zine/geracao-zine:latest
 ```
-
-Para reverter a um commit específico sem depender da tag `anterior`, use o roteiro da seção [Rollback](#9-rollback) — ele reconstrói a partir do código, que continua sendo o caminho quando a imagem antiga já saiu do registro.
-
-### Acompanhar e diagnosticar
-
-- *Actions → Testes e deploy* mostra cada etapa e o tempo de cada uma.
-- A etapa de deploy escreve um resumo com a imagem, o servidor e o commit aplicados.
-- Deploy que falhou no healthcheck: o log do container já sai no próprio job. Para olhar depois, `docker compose logs -f app` no servidor.
-
-| Sintoma | Causa provável |
-|---|---|
-| `denied: permission_denied` no `docker pull` | A VPS não está autenticada no GHCR, ou o pacote é privado e falta login. |
-| `Permission denied (publickey)` | `DEPLOY_SSH_KEY` sem as linhas `BEGIN`/`END`, ou a pública não está no `authorized_keys`. |
-| `Host key verification failed` | `DEPLOY_KNOWN_HOSTS` desatualizado depois de recriar a VPS. |
-| `permission denied while trying to connect to the Docker daemon` | O usuário do SSH não está no grupo `docker`. |
-| Deploy passa, mas o site não muda | O container não foi recriado: confira se o compose usa `image: geracao-zine:latest` e não `build: .`. |
-| `git pull` recusa por alteração local | Alguém editou o clone direto na VPS. Use `git status` e `git checkout -- .` antes. |
 
 ## Roadmap
 

@@ -344,12 +344,26 @@ test("nenhum segredo e interpolado dentro de um script", async () => {
 	}
 });
 
-test("a chave SSH entra por variavel de ambiente, com permissao restrita", async () => {
+test("o deploy dispara o webhook do Coolify com POST e Bearer", async () => {
+	const texto = await ler(workflow);
+	const deploy = texto.slice(texto.indexOf("  deploy:"));
+
+	assert.match(deploy, /COOLIFY_WEBHOOK/);
+	assert.match(deploy, /COOLIFY_TOKEN/);
+	assert.match(deploy, /--request POST/);
+	assert.match(deploy, /Authorization: Bearer \$COOLIFY_TOKEN/);
+	assert.match(deploy, /--max-time 30/);
+});
+
+test("o workflow nao usa mais SSH nem o script antigo de deploy", async () => {
 	const texto = await ler(workflow);
 
-	assert.match(texto, /DEPLOY_SSH_KEY/);
-	assert.match(texto, /chmod 600/);
-	assert.match(texto, /IdentitiesOnly=yes/);
+	// O Coolify e quem troca o container. Manter os dois caminhos faria o
+	// mesmo push tentar atualizar a producao duas vezes.
+	assert.doesNotMatch(texto, /DEPLOY_SSH_KEY/);
+	assert.doesNotMatch(texto, /DEPLOY_HOST/);
+	assert.doesNotMatch(texto, /ssh-keyscan/);
+	assert.doesNotMatch(texto, /\.\/scripts\/deploy\.sh/);
 });
 
 test("o caminho da imagem evita maiuscula", async () => {
@@ -361,20 +375,30 @@ test("o caminho da imagem evita maiuscula", async () => {
 	assert.ok(!/\$\{\{\s*github\.repository\s*\}\}/.test(texto), "github.repository tem maiuscula");
 });
 
-test("o job de deploy falha cedo se faltar segredo, com mensagem util", async () => {
+test("o job de deploy falha cedo se faltar segredo do Coolify, com mensagem util", async () => {
 	const texto = await ler(workflow);
 	const deploy = texto.slice(texto.indexOf("  deploy:"));
 
 	// Sem isso, o primeiro push de quem ainda nao configurou o environment
-	// morre em `ssh-keyscan` com `exit code 1` e nenhuma pista.
+	// morre num `curl` com 401 e nenhuma pista de qual segredo falta.
 	assert.match(deploy, /Confere a configuracao/);
-	assert.match(deploy, /DEPLOY_SSH_KEY/);
+	assert.match(deploy, /COOLIFY_WEBHOOK/);
+	assert.match(deploy, /COOLIFY_TOKEN/);
 	assert.match(deploy, /::error::Segredos ausentes/);
 });
 
-test("o deploy chama o script versionado em vez de repetir comandos", async () => {
-	const texto = await ler(workflow);
+test("o script antigo continua no repositorio como fallback manual", () => {
+	// Quem nao usa Coolify ainda pode seguir o roteiro com Nginx e rodar o
+	// script na VPS; o workflow e que nao o chama mais.
+	assert.ok(existsSync(script), "scripts/deploy.sh precisa continuar existindo");
+});
 
-	assert.match(texto, /\.\/scripts\/deploy\.sh/);
-	assert.ok(existsSync(script), "scripts/deploy.sh precisa existir no repositorio");
+test("o README documenta a configuracao do Coolify", async () => {
+	const texto = await ler(join(raiz, "README.md"));
+
+	assert.match(texto, /Deploy com Coolify/);
+	assert.match(texto, /Docker Image/);
+	assert.match(texto, /COOLIFY_WEBHOOK/);
+	assert.match(texto, /COOLIFY_TOKEN/);
+	assert.match(texto, /ghcr\.io\/geracao-zine\/geracao-zine/);
 });
