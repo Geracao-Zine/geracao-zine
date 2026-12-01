@@ -1,6 +1,7 @@
 "use client";
 
 import type { JSX } from "react";
+import { HiCheckCircle } from "react-icons/hi2";
 import type { SalvarNaConta } from "@/hooks/useSalvarNaConta";
 
 const ROTULOS: Record<SalvarNaConta["estado"], string> = {
@@ -79,8 +80,9 @@ export default function SalvarNaContaBotao({ conta, autenticado }: Props): JSX.E
 							? "Salvar este zine na sua conta"
 							: "Dê um título ao zine para salvar na conta"
 					}
-					className="ml-auto rounded-md bg-[var(--purple-dark)] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+					className="ml-auto flex items-center gap-2 rounded-md bg-[var(--purple-dark)] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
 				>
+					<HiCheckCircle aria-hidden className="h-4 w-4 shrink-0" />
 					Salvar na conta
 				</button>
 			</div>
