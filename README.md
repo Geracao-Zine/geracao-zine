@@ -35,19 +35,28 @@ O projeto está em desenvolvimento ativo. O roadmap completo, com fases, tarefas
 - Site institucional (`/`), cadastro em quatro etapas (`/Create`) e editor (`/Editor`) com pré-visualização fiel ao PDF.
 - Geração de PDF com imposição para as 12 dobras do catálogo, com a capa como página 1, título, autor e data.
 - Frente única ou frente e verso, com o verso espelhado na borda da dobra.
-- Marcas de corte e dobra opcionais e margem de segurança configurável, com o texto sempre fora da faixa de corte.
+- Marcas de corte e dobra opcionais, margem de segurança configurável, numeração de páginas e página final de instruções.
 - Ajuste automático de fonte por área limitada, com página de continuação identificada.
+- Imagem no PDF e como capa, inclusive imagem local escolhida no editor; ainda sem upload persistente.
 - Login com Google, sessão em cookie e tabela de usuários no Postgres.
-- 340 testes automatizados; build, tipagem e lint verdes.
-- Empacotamento em Docker para hospedagem em VPS, com deploy via Coolify, TLS e rollback documentados.
+- Rascunho local com debounce e espelhamento automático na conta para quem está logado.
+- Salvar zines na conta, lista "Meus zines", visibilidade privada/pública, biblioteca pública com busca e filtro por dobra, favoritos e leitura de zine público.
+- Perfil público do autor com `@handle`, bio, edição pelo dono, perfil desligável, seguir/deixar de seguir e lista de conexões.
+- Editor livre com texto, título, formas, seleção, arraste, redimensionamento, ordem de empilhamento, trava, página em branco e cor de fundo.
+- Termos de Uso, Política de Privacidade e aceite legal obrigatório.
+- Página de Apoio (`/Support`) com Pix, Apoia.se e transparência de custos.
+- 858 testes automatizados no CI com Postgres; build, tipagem e lint verdes.
+- Empacotamento em Docker para VPS, com deploy via GitHub Actions + GHCR + Coolify, TLS e rollback documentados.
 
 **Em desenvolvimento**
 
-- Imagem na página, com escala uniforme e enquadramento.
-- Salvar zines na conta, com biblioteca pública e reaproveitamento entre autores.
-- Editor de layout livre por componentes, no estilo Canva.
-
-A Biblioteca (`/Library`) lista zines públicos de outros autores; a página de Apoio (`/Support`) recebe Pix e Apoia.se.
+- Upload e armazenamento persistente de imagens, com limites, recomposição e texto alternativo.
+- Redimensionamento com proporção travada, recorte e aviso de resolução para impressão.
+- Migração do rascunho local para a conta no primeiro login.
+- Reaproveitamento de zine alheio, botão de reaproveitar e metadados da página pública.
+- Cota, moderação e remoção de conteúdo público.
+- Templates prontos, imagem no canvas, área segura, persistência do layout livre, arquivo e biblioteca de blocos.
+- Upload de avatar, links, destaque e moderação do perfil.
 
 ## Documentos legais
 
@@ -72,6 +81,7 @@ a sessão. A data e a versão aceitas ficam registradas na tabela `users`.
 
 - Node.js 26 LTS e npm 11 ou superior. A versão está fixada em [`.nvmrc`](./.nvmrc); o `package.json` declara `engines.node` como `26.x`.
 - Git
+- Docker, para o Postgres local do `docker-compose.yml` (opcional para abrir a landing e o editor; necessário para login, conta e biblioteca).
 
 ## Como rodar
 
@@ -83,7 +93,18 @@ npm install
 npm run dev
 ```
 
-A aplicação sobe em [http://localhost:3000](http://localhost:3000).
+A aplicação sobe em [http://localhost:3000](http://localhost:3000). A landing e o editor funcionam sem banco; login, salvamento na conta, biblioteca e perfis precisam do Postgres.
+
+Para subir o banco local e aplicar as migrations:
+
+```bash
+cp .env.example .env
+# Edite o .env e defina JWT_SECRET (mínimo de 32 caracteres).
+docker compose up -d db
+set -a; . ./.env; set +a
+npm run prisma:deploy
+npm run dev
+```
 
 Para simular produção localmente:
 
@@ -101,6 +122,9 @@ npm start
 | `npm start` | Executa o build de produção |
 | `npm run lint` | Análise estática com ESLint |
 | `npm run typecheck` | Verificação de tipos sem emitir arquivos |
+| `npm test` | Suíte completa em `node:test`; sem `DATABASE_URL`, os blocos de banco são pulados |
+| `npm run prisma:deploy` | Aplica as migrations no banco configurado |
+| `npm run prisma:migrate` | Cria e aplica uma migration em desenvolvimento |
 
 ## Estrutura
 
@@ -110,14 +134,18 @@ src/
 │   ├── page.tsx          # Landing page
 │   ├── Create/           # Cadastro do zine (capa e autoria)
 │   ├── Editor/           # Editor de páginas e geração do PDF
-│   ├── Library/          # Biblioteca de zines públicos
+│   ├── Library/          # Biblioteca pública e leitura de um zine
+│   ├── Perfil/           # Perfil público e edição do próprio perfil
 │   ├── Support/          # Apoio via Pix e Apoia.se
+│   ├── api/              # Auth, zines, autores e aceite legal
+│   ├── termos/           # Termos de Uso
+│   ├── privacidade/      # Política de Privacidade
 │   ├── layout.tsx        # Layout raiz e metadados
 │   └── globals.css       # Tokens de cor e fontes
 ├── components/           # Componentes reutilizáveis
-│   ├── Navbar/
-│   ├── FontSelector/
-│   └── FormatSelector/
+├── domain/               # Tipos e regras do zine
+├── hooks/                # Sessão, editor e salvamento
+├── lib/                  # PDF, preview, zines e perfis
 └── assets/               # Imagens e logotipos
 ```
 
@@ -130,9 +158,17 @@ O objetivo do fluxo é pedir pouca informação por vez, permitindo que o autor 
 3. **Revisão** — conferência do conteúdo e das pendências antes de diagramar.
 4. **Dobra e impressão** — escolha do modelo de dobra, opção de apenas frente ou frente e verso, marcas de corte e dobra, margem de segurança e download do PDF. Nas dobras que exigem um modo fixo, o seletor mostra o modo efetivo e fica travado: o minizine sai só frente; cadernos e dobras de leitura saem frente e verso.
 
-O rascunho é salvo no navegador (`localStorage`, chave `geracao-zine:draft`) a cada alteração, junto com a etapa atual. Recarregar a página, trocar de etapa ou abrir o link antigo `/Editor?coverTitle=...` não perde o que já foi escrito: um rascunho salvo sempre tem prioridade sobre os parâmetros da URL.
+O rascunho é salvo no navegador (`localStorage`, chave `geracao-zine:draft`) com debounce de 250 ms, junto com a etapa atual. Quem está logado também tem o rascunho espelhado na conta, com debounce de 800 ms e liberação ao sair ou esconder a aba. Recarregar a página, trocar de etapa ou abrir o link antigo `/Editor?coverTitle=...` não perde o que já foi escrito: um rascunho salvo sempre tem prioridade sobre os parâmetros da URL.
 
 As pendências aparecem já na etapa de poesias e se repetem na revisão, sempre em linguagem direta: "2 poesias sem título", "1 página vazia". A etapa de dobra só é liberada quando existe capa completa e ao menos uma poesia com texto; até lá o botão de avançar fica desabilitado.
+
+### Conta, biblioteca e perfil
+
+Quem entra com Google guarda os zines na conta. "Meus zines" lista o que é seu, permite abrir, excluir e alternar entre privado e público; privado é o padrão. A biblioteca pública mostra apenas zines de outros autores, com busca por título/autor e filtro por dobra. A leitura de um zine público mostra o autor e permite favoritar; o botão de reaproveitar ainda está pendente.
+
+Cada autor tem um perfil em `/Perfil/@handle` (ou pelo uuid), com bio e zines públicos. O dono edita nome, handle, bio e visibilidade do perfil; os demais só leem. Também é possível seguir e deixar de seguir autores, ver seguidores e quem o autor segue.
+
+O aceite dos Termos de Uso e da Política de Privacidade é obrigatório depois do login. Sem ele, as ações da conta ficam bloqueadas.
 
 ### Anatomia de uma página do zine
 
@@ -565,14 +601,20 @@ git pull
 
 ## Roadmap
 
-O planejamento completo está em [ROADMAP.md](./ROADMAP.md), organizado em seis fases:
+O planejamento completo está em [ROADMAP.md](./ROADMAP.md), organizado em dez fases:
 
-1. Node e dependências
-2. Docker e hospedagem em VPS
-3. Caça e correção de bugs
-4. Otimização
-5. Padronização de código
-6. Fluxo de criação e diagramação
+1. Node e dependências — concluída
+2. Docker e hospedagem em VPS — concluída
+3. Caça e correção de bugs — concluída, restando validações de estados vazios e telas pequenas
+4. Otimização — concluída, restando a medição com Lighthouse
+5. Padronização de código — concluída, restando design system e acessibilidade básica
+6. Fluxo de criação e diagramação — concluída, restando hifenização, validação física e giro da folha
+7. Imagem — em andamento; a próxima issue é [#52](https://github.com/Geracao-Zine/geracao-zine/issues/52), aviso de DPI
+8. Conta e biblioteca — em andamento; restam migração do rascunho, reaproveitamento, página pública e moderação
+9. Layout livre por componentes — em andamento; a fundação, o canvas, as formas e a cor de fundo já estão no código
+10. Perfil do autor — em andamento; restam avatar, links, destaque e moderação
+
+A fila detalhada, as dependências e o status de cada issue ficam no ROADMAP.
 
 ## Contribuindo
 
