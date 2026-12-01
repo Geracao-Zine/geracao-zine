@@ -163,3 +163,15 @@ test("a migration do aceite adiciona as quatro colunas", async () => {
                 assert.match(sql, new RegExp(`ADD COLUMN\\s+"${coluna}"`));
         }
 });
+
+test("o model User guarda a data de inativacao da conta", () => {
+  const bloco = schema.slice(schema.indexOf("model User"));
+
+  assert.match(bloco, /deactivatedAt\s+DateTime\?/);
+});
+
+test("a migration de inativacao existe e adiciona a coluna", async () => {
+  const sql = await ler("prisma/migrations/20261202140000_add_account_deactivation/migration.sql");
+
+  assert.match(sql, /ALTER TABLE "users" ADD COLUMN\s+"deactivatedAt" TIMESTAMP\(3\)/);
+});

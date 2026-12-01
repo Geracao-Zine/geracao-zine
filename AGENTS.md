@@ -196,6 +196,22 @@ teclado com editar perfil, configuracoes e sair. A tela `/Configuracoes` fica em
 `src/components/Configuracoes` e usa `obterPerfilProprio`/`salvarPerfil` para o
 interruptor de perfil publico.
 
+## Conta: inativar e excluir
+
+`User.deactivatedAt` pausa a conta sem apagar dados. Enquanto a data existe, o
+perfil e os zines publicos somem das consultas publicas, `ownerIdFromSession`
+recusa o JWT e `/api/auth/me` responde 401 `conta_inativa`. O proximo login com
+Google limpa a data; `profilePublic` e as escolhas do perfil continuam intactos.
+
+As acoes ficam em `PATCH /api/conta` (corpo `{ "acao": "inativar" }`) e
+`DELETE /api/conta`. As duas exigem sessao e mesma origem, e respondem limpando
+o cookie. A exclusao apaga a conta em cascata: zines, favoritos e relacoes de
+seguir saem junto.
+
+A confirmacao fica em `ModalConfirmacaoConta`. Excluir exige digitar `EXCLUIR`;
+sem isso o botao fica desabilitado. O modal usa `<dialog>` nativo para foco preso
+e fechamento com Esc.
+
 Alturas ficam em tokens de `globals.css`:
 
 - `--navbar-height` e `0rem` no celular e ganha a altura medida pelo `Navbar`

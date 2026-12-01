@@ -167,8 +167,12 @@ export async function listPublicZines(
                 // A biblioteca e dos outros. Quem esta logado encontra os proprios
                 // zines em listOwnZines, sem eles aparecerem duas vezes.
                 where: viewerId
-                        ? { visibility: "public", ownerId: { not: viewerId } }
-                        : { visibility: "public" },
+                        ? {
+                                visibility: "public",
+                                ownerId: { not: viewerId },
+                                owner: { deactivatedAt: null },
+                        }
+                        : { visibility: "public", owner: { deactivatedAt: null } },
                 orderBy: { updatedAt: "desc" },
                 include: { owner: AUTOR },
         });
@@ -187,7 +191,11 @@ export async function listPublicZines(
  */
 export async function listFavoritedZines(db: PrismaClient, userId: string): Promise<PublicZine[]> {
         const zines = await db.zine.findMany({
-                where: { visibility: "public", favorites: { some: { userId } } },
+                where: {
+                        visibility: "public",
+                        owner: { deactivatedAt: null },
+                        favorites: { some: { userId } },
+                },
                 orderBy: { updatedAt: "desc" },
                 include: { owner: AUTOR },
         });
@@ -246,7 +254,7 @@ export async function getPublicZine(
         assertUuid(id);
 
         const zine = await db.zine.findFirst({
-                where: { id, visibility: "public" },
+                where: { id, visibility: "public", owner: { deactivatedAt: null } },
                 include: { owner: AUTOR },
         });
 
@@ -381,7 +389,7 @@ export async function favoriteZine(db: PrismaClient, userId: string, zineId: str
         assertUuid(zineId);
 
         const zine = await db.zine.findFirst({
-                where: { id: zineId, visibility: "public" },
+                where: { id: zineId, visibility: "public", owner: { deactivatedAt: null } },
                 include: { owner: AUTOR },
         });
 
@@ -452,10 +460,11 @@ export async function getPublicProfile(
                         username: true,
                         bio: true,
                         profilePublic: true,
+                        deactivatedAt: true,
                 },
         });
 
-        if (!autor) {
+        if (!autor || (autor.deactivatedAt && viewerId !== autorId)) {
                 throw new ZineError("autor_nao_encontrado", 404);
         }
 
@@ -470,8 +479,8 @@ export async function getPublicProfile(
                         orderBy: { updatedAt: "desc" },
                         include: { owner: AUTOR },
                 }),
-                db.follow.count({ where: { followingId: autorId } }),
-                db.follow.count({ where: { followerId: autorId } }),
+                db.follow.count({ where: { followingId: autorId, follower: { deactivatedAt: null } } }),
+                db.follow.count({ where: { followerId: autorId, following: { deactivatedAt: null } } }),
                 isFollowing(db, viewerId, autorId),
         ]);
 

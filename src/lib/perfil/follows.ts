@@ -54,10 +54,10 @@ async function autorOu404(
 
         const autor = await db.user.findUnique({
                 where: { id: autorId },
-                select: { id: true, profilePublic: true },
+                select: { id: true, profilePublic: true, deactivatedAt: true },
         });
 
-        if (!autor || (!autor.profilePublic && viewerId !== autorId)) {
+        if (!autor || autor.deactivatedAt || (!autor.profilePublic && viewerId !== autorId)) {
                 throw new ZineError("autor_nao_encontrado", 404);
         }
 
@@ -155,7 +155,10 @@ export async function listConnections(
         await autorOu404(db, autorId, viewerId);
 
         const follows = await db.follow.findMany({
-                where: tipo === "followers" ? { followingId: autorId } : { followerId: autorId },
+                where:
+                        tipo === "followers"
+                                ? { followingId: autorId, follower: { deactivatedAt: null } }
+                                : { followerId: autorId, following: { deactivatedAt: null } },
                 orderBy: { createdAt: "desc" },
                 select: {
                         follower: USUARIO_PUBLICO,

@@ -55,7 +55,12 @@ export async function upsertGoogleUser(db: PrismaClient, profile: GoogleProfile)
 	const byGoogleId = await db.user.findUnique({ where: { googleId: profile.sub } });
 
 	if (byGoogleId) {
-		return db.user.update({ where: { id: byGoogleId.id }, data: profileFields(profile) });
+		// Entrar de novo e a forma de reativar uma conta pausada. A data
+		// e limpa sem tocar em `profilePublic` nem nas escolhas do perfil.
+		return db.user.update({
+			where: { id: byGoogleId.id },
+			data: { ...profileFields(profile), deactivatedAt: null },
+		});
 	}
 
 	if (!profile.emailVerified) {
@@ -71,7 +76,7 @@ export async function upsertGoogleUser(db: PrismaClient, profile: GoogleProfile)
 
 		return db.user.update({
 			where: { id: byEmail.id },
-			data: { googleId: profile.sub, ...profileFields(profile) },
+			data: { googleId: profile.sub, ...profileFields(profile), deactivatedAt: null },
 		});
 	}
 

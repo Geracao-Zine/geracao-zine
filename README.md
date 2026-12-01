@@ -42,6 +42,7 @@ O projeto está em desenvolvimento ativo. O roadmap completo, com fases, tarefas
 - Rascunho local com debounce e espelhamento automático na conta para quem está logado.
 - Salvar zines na conta, lista "Meus zines", visibilidade privada/pública, biblioteca pública na home com busca e filtro por dobra, favoritos e leitura de zine público.
 - Perfil público do autor com `@handle`, bio, edição pelo dono, perfil desligável, seguir/deixar de seguir e lista de conexões.
+- Configurações da conta com inativação reversível (o próximo login reativa) e exclusão definitiva, ambas com modal de confirmação.
 - Editor livre com texto, título, formas, seleção, arraste, redimensionamento, ordem de empilhamento, trava, página em branco e cor de fundo.
 - Termos de Uso, Política de Privacidade e aceite legal obrigatório.
 - Página de Apoio (`/Support`) com Pix, Apoia.se e transparência de custos.

@@ -262,6 +262,19 @@ if (semBanco) {
                 assert.equal(segunda.avatarUrl, "https://foto/nova.png");
         });
 
+        test("um novo login reativa a conta que o dono inativou", async () => {
+                const primeira = await upsertGoogleUser(db, perfil());
+
+                await db.user.update({
+                        where: { id: primeira.id },
+                        data: { deactivatedAt: new Date() },
+                });
+
+                const segunda = await upsertGoogleUser(db, perfil({ name: "Ana Maria" }));
+
+                assert.equal(segunda.deactivatedAt, null, "entrar de novo retira a pausa");
+        });
+
         test("um novo login nao religa o perfil que o dono desligou", async () => {
                 const primeira = await upsertGoogleUser(db, perfil());
 

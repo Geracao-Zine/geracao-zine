@@ -39,10 +39,6 @@ export async function ownerIdFromSession(
                 throw new ZineError("sessao_invalida", 401);
         }
 
-        if (opcoes.exigirAceite === false) {
-                return session.userId;
-        }
-
         const user = await prisma.user.findUnique({
                 where: { id: session.userId },
                 select: {
@@ -50,6 +46,7 @@ export async function ownerIdFromSession(
                         termsVersion: true,
                         privacyAcceptedAt: true,
                         privacyVersion: true,
+                        deactivatedAt: true,
                 },
         });
 
@@ -57,7 +54,13 @@ export async function ownerIdFromSession(
                 throw new ZineError("usuario_nao_encontrado", 401);
         }
 
-        if (!aceitouDocumentosAtuais(user)) {
+        // A conta pausada nao vale nem para leitura: o JWT pode ter sido emitido
+        // antes da inativacao e continuaria valido ate expirar.
+        if (user.deactivatedAt) {
+                throw new ZineError("conta_inativa", 401);
+        }
+
+        if (opcoes.exigirAceite !== false && !aceitouDocumentosAtuais(user)) {
                 throw new ZineError("termos_pendentes", 403);
         }
 

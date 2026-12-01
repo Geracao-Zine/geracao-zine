@@ -38,6 +38,10 @@ model User {
   /// Desligado, o perfil responde 404 para terceiros. O zine continua publico:
   /// some o perfil, nao o credito de quem publicou.
   profilePublic     Boolean   @default(true)
+  /// Conta pausada pelo dono. Enquanto preenchido, perfil e zines publicos somem
+  /// e a sessao deixa de valer. O proximo login com Google reativa a conta,
+  /// limpando esta data sem tocar nas escolhas do perfil.
+  deactivatedAt     DateTime?
   /// Aceite dos documentos legais. As versoes ficam ao lado da data para que
   /// uma mudanca nos Termos ou na Politica exija um novo aceite sem apagar o
   /// historico de quando o usuario aceitou a versao anterior.

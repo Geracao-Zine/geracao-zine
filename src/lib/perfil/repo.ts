@@ -61,9 +61,12 @@ export async function perfilPublico(
 	const eu = viewerId !== null && viewerId === id;
 
 	if (!eu) {
-		const dono = await db.user.findUnique({ where: { id }, select: { profilePublic: true } });
+		const dono = await db.user.findUnique({
+			where: { id },
+			select: { profilePublic: true, deactivatedAt: true },
+		});
 
-		if (!dono) {
+		if (!dono || dono.deactivatedAt) {
 			throw new ZineError("autor_nao_encontrado", 404);
 		}
 
@@ -88,10 +91,11 @@ export async function perfilProprio(db: PrismaClient, userId: string): Promise<P
 			bio: true,
 			username: true,
 			profilePublic: true,
+			deactivatedAt: true,
 		},
 	});
 
-	if (!user) {
+	if (!user || user.deactivatedAt) {
 		throw new ZineError("usuario_nao_encontrado", 404);
 	}
 

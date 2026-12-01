@@ -238,3 +238,62 @@ export async function aceitarDocumentosLegais(
 		return { ok: false, motivo: "Sem conexao com o servidor. Verifique sua rede." };
 	}
 }
+
+export type ResultadoConta = { ok: true } | { ok: false; motivo: string };
+
+async function codigoDoErro(resposta: Response): Promise<string> {
+        const corpo: unknown = await resposta.json().catch(() => null);
+
+        return typeof corpo === "object" &&
+                corpo !== null &&
+                typeof (corpo as { error?: unknown }).error === "string"
+                ? (corpo as { error: string }).error
+                : "falha_interna";
+}
+
+export async function inativarConta(fetcher: Fetcher = fetch): Promise<ResultadoConta> {
+        try {
+                const resposta = await fetcher("/api/conta", {
+                        method: "PATCH",
+                        credentials: "same-origin",
+                        headers: { "content-type": "application/json", accept: "application/json" },
+                        body: JSON.stringify({ acao: "inativar" }),
+                        signal: comPrazo(),
+                });
+
+                if (!resposta.ok) {
+                        return { ok: false, motivo: mensagemDeErro(await codigoDoErro(resposta)) };
+                }
+
+                return { ok: true };
+        } catch (erro) {
+                if (ehTimeout(erro)) {
+                        return { ok: false, motivo: "O servidor demorou demais para responder. Tente de novo." };
+                }
+
+                return { ok: false, motivo: mensagemDeErro("falha_ao_inativar") };
+        }
+}
+
+export async function excluirConta(fetcher: Fetcher = fetch): Promise<ResultadoConta> {
+        try {
+                const resposta = await fetcher("/api/conta", {
+                        method: "DELETE",
+                        credentials: "same-origin",
+                        headers: { accept: "application/json" },
+                        signal: comPrazo(),
+                });
+
+                if (!resposta.ok) {
+                        return { ok: false, motivo: mensagemDeErro(await codigoDoErro(resposta)) };
+                }
+
+                return { ok: true };
+        } catch (erro) {
+                if (ehTimeout(erro)) {
+                        return { ok: false, motivo: "O servidor demorou demais para responder. Tente de novo." };
+                }
+
+                return { ok: false, motivo: mensagemDeErro("falha_ao_excluir") };
+        }
+}

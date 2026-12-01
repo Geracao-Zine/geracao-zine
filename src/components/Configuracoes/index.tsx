@@ -1,17 +1,22 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, type JSX } from "react";
 import {
         HiOutlineArrowRight,
         HiOutlineDocumentText,
+        HiOutlinePauseCircle,
         HiOutlinePencil,
         HiOutlineShieldCheck,
+        HiOutlineTrash,
 } from "react-icons/hi2";
 import AvatarDoUsuario from "@/components/AvatarDoUsuario";
 import BotaoEntrar from "@/components/BotaoEntrar";
 import BotaoVoltar from "@/components/BotaoVoltar";
+import ModalConfirmacaoConta, { type AcaoDaConta } from "@/components/ModalConfirmacaoConta";
 import { useSession } from "@/hooks/useSession";
+import { excluirConta, inativarConta } from "@/lib/auth/client";
 import { obterPerfilProprio, salvarPerfil, type PerfilProprio } from "@/lib/zines/client";
 import type { PublicUser } from "@/lib/auth/users";
 
@@ -22,7 +27,7 @@ type EstadoDoPerfil =
 
 const CARTAO = "rounded-2xl border border-zinc-300 bg-[var(--surface)] p-6 shadow-sm dark:border-zinc-700";
 const LINK_DE_ACAO =
-        "inline-flex items-center gap-2 rounded-full border border-zinc-400 px-4 py-2 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--purple-dark)] hover:text-[var(--purple-dark)] dark:border-zinc-600";
+        "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-zinc-400 px-4 py-2 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--purple-dark)] hover:text-[var(--purple-dark)] dark:border-zinc-600";
 
 function Cabecalho(): JSX.Element {
         return (
@@ -42,9 +47,14 @@ function Cabecalho(): JSX.Element {
 }
 
 function ConfiguracoesDaConta({ user }: { user: PublicUser }): JSX.Element {
+        const roteador = useRouter();
+        const { desconectar } = useSession();
         const [estado, setEstado] = useState<EstadoDoPerfil>({ fase: "carregando" });
         const [salvando, setSalvando] = useState(false);
         const [erro, setErro] = useState<string | null>(null);
+        const [acaoDaConta, setAcaoDaConta] = useState<AcaoDaConta | null>(null);
+        const [processandoConta, setProcessandoConta] = useState(false);
+        const [erroDaConta, setErroDaConta] = useState<string | null>(null);
 
         useEffect(() => {
                 let vivo = true;
@@ -83,6 +93,42 @@ function ConfiguracoesDaConta({ user }: { user: PublicUser }): JSX.Element {
                 }
 
                 setSalvando(false);
+        };
+
+        const abrirAcaoDaConta = (acao: AcaoDaConta): void => {
+                setErroDaConta(null);
+                setAcaoDaConta(acao);
+        };
+
+        const cancelarAcaoDaConta = (): void => {
+                if (processandoConta) {
+                        return;
+                }
+
+                setAcaoDaConta(null);
+                setErroDaConta(null);
+        };
+
+        const confirmarAcaoDaConta = async (): Promise<void> => {
+                if (!acaoDaConta || processandoConta) {
+                        return;
+                }
+
+                setProcessandoConta(true);
+                setErroDaConta(null);
+
+                const resultado =
+                        acaoDaConta === "inativar" ? await inativarConta() : await excluirConta();
+
+                if (!resultado.ok) {
+                        setErroDaConta(resultado.motivo);
+                        setProcessandoConta(false);
+                        return;
+                }
+
+                setAcaoDaConta(null);
+                await desconectar();
+                roteador.push("/");
         };
 
         const nome = user.name?.trim() || user.email;
@@ -177,6 +223,67 @@ function ConfiguracoesDaConta({ user }: { user: PublicUser }): JSX.Element {
                                 ) : null}
                         </section>
 
+                        <section
+                                aria-labelledby="config-opcoes"
+                                className={`${CARTAO} mb-6 border-[var(--orange)]/40`}
+                                data-testid="config-opcoes-conta"
+                        >
+                                <div className="flex items-start gap-3">
+                                        <HiOutlinePauseCircle
+                                                aria-hidden
+                                                className="mt-0.5 h-5 w-5 shrink-0 text-[var(--orange)]"
+                                        />
+                                        <div className="min-w-0">
+                                                <h2 id="config-opcoes" className="text-lg font-bold">
+                                                        Conta
+                                                </h2>
+                                                <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+                                                        Pause a conta temporariamente ou apague tudo de forma definitiva.
+                                                </p>
+                                        </div>
+                                </div>
+
+                                <div className="mt-4 divide-y divide-zinc-200 dark:divide-zinc-700">
+                                        <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+                                                <div className="min-w-0">
+                                                        <p className="font-semibold">Inativar conta</p>
+                                                        <p className="mt-1 text-sm text-[var(--muted)]">
+                                                                Some da biblioteca e do perfil público. Seus dados ficam
+                                                                guardados e você pode reativar entrando novamente.
+                                                        </p>
+                                                </div>
+                                                <button
+                                                        type="button"
+                                                        onClick={() => abrirAcaoDaConta("inativar")}
+                                                        className={`${LINK_DE_ACAO} w-full justify-center sm:w-auto`}
+                                                        data-testid="botao-inativar-conta"
+                                                >
+                                                        <HiOutlinePauseCircle aria-hidden className="h-4 w-4" />
+                                                        Inativar conta
+                                                </button>
+                                        </div>
+
+                                        <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+                                                <div className="min-w-0">
+                                                        <p className="font-semibold">Excluir conta</p>
+                                                        <p className="mt-1 text-sm text-[var(--muted)]">
+                                                                Apaga definitivamente a conta, os zines, os favoritos e as
+                                                                conexões. Não há como desfazer.
+                                                        </p>
+                                                </div>
+                                                <button
+                                                        type="button"
+                                                        onClick={() => abrirAcaoDaConta("excluir")}
+                                                        className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[var(--orange)] px-4 py-2 text-sm font-semibold text-[var(--orange)] transition-colors hover:bg-[var(--orange)] hover:text-white sm:w-auto"
+                                                        data-testid="botao-excluir-conta"
+                                                >
+                                                        <HiOutlineTrash aria-hidden className="h-4 w-4" />
+                                                        Excluir conta
+                                                </button>
+                                        </div>
+                                </div>
+                        </section>
+
                         <section aria-labelledby="config-documentos" className={CARTAO}>
                                 <div className="flex items-start gap-3">
                                         <HiOutlineDocumentText
@@ -210,6 +317,15 @@ function ConfiguracoesDaConta({ user }: { user: PublicUser }): JSX.Element {
                                         </Link>
                                 </div>
                         </section>
+
+                        <ModalConfirmacaoConta
+                                aberto={acaoDaConta !== null}
+                                tipo={acaoDaConta ?? "inativar"}
+                                ocupado={processandoConta}
+                                erro={erroDaConta}
+                                onCancelar={cancelarAcaoDaConta}
+                                onConfirmar={() => void confirmarAcaoDaConta()}
+                        />
                 </>
         );
 }
