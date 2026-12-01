@@ -59,6 +59,17 @@ test("o botao existe e so aparece habilitado com titulo", () => {
 	assert.match(botao, /disabled=\{salvando \|\| !conta\.podeSalvar\}/);
 });
 
+test("o botao de salvar tem o check circle antes do texto", () => {
+	const icone = botao.indexOf("<HiCheckCircle");
+	const texto = botao.indexOf("Salvar na conta");
+
+	assert.match(botao, /import \{ HiCheckCircle \} from "react-icons\/hi2"/);
+	assert.ok(icone !== -1, "o botao precisa do icone de check");
+	assert.ok(texto !== -1, "o botao precisa do rotulo");
+	assert.ok(icone < texto, "o icone fica a esquerda do texto");
+	assert.match(botao, /<HiCheckCircle aria-hidden className="h-4 w-4 shrink-0" \/>/);
+});
+
 test("o estado do salvamento e anunciado para leitores de tela", () => {
 	assert.match(botao, /role="status"/);
 	assert.match(botao, /aria-live="polite"/);
