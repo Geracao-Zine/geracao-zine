@@ -243,9 +243,9 @@ O rascunho local continua existindo, mas quem entra com Google passa a ter o zin
 | 8.7 Alternar público e privado — feito | [#58](https://github.com/Geracao-Zine/geracao-zine/issues/58) | P | 8.3 | Interruptor no editor e na lista. Privado é o padrão; publicar é ação explícita. |
 | 8.8 Reaproveitar o zine de outra pessoa — pronta por dependência | [#61](https://github.com/Geracao-Zine/geracao-zine/issues/61) | P | 8.5, 8.6 | "Usar como base": copia o conteúdo para um zine novo do usuário, com atribuição ao autor original. Nunca edita o original. |
 | 8.9 Cota, moderação e remoção — aberta (decisão pendente) | [#63](https://github.com/Geracao-Zine/geracao-zine/issues/63) | M | 8.6 | Limite de zines e de armazenamento por conta, denúncia de conteúdo público e remoção pelo dono do espaço. |
-| 8.10 Página de um zine público — pronta por dependência | [#62](https://github.com/Geracao-Zine/geracao-zine/issues/62) | P | 8.6 | Rota com o zine, o autor e o botão de reaproveitar. |
+| 8.10 Página de um zine público — quase toda entregue | [#62](https://github.com/Geracao-Zine/geracao-zine/issues/62) | P | 8.6 | Rota com o zine, o autor e o botão de reaproveitar. A rota `/Library/[id]` e o 404 de zine privado já existem; falta `generateMetadata` e a ação de reaproveitar (8.8). |
 
-Ordem restante: 8.4 (#59) → 8.8 (#61) → 8.10 (#62) → 8.9 (#63). As três primeiras já têm a dependência entregue, mas ainda carregam a label `blocked`; ao iniciar, trocar por `openhands`. A 8.9 continua travada pela decisão sobre conteúdo público.
+Ordem restante: 8.4 (#59) → 8.8 (#61) → 8.10 (#62) → 8.9 (#63). As três primeiras estão liberadas: a label `blocked` foi removida na reauditoria de 19/11/2026. A 8.9 continua travada pela decisão sobre conteúdo público.
 
 Riscos: conteúdo público é conteúdo de terceiros — precisa de regra de remoção e de termos antes de abrir, não depois. E `content` em JSON livre dificulta migração futura; versionar o JSON desde o início (como já é feito com `DRAFT_VERSION`) custa pouco agora e muito depois.
 
@@ -274,7 +274,7 @@ A fundação já foi feita: `PanelLayout` aceita elementos em coordenadas absolu
 | 9.13 Biblioteca de blocos do usuário — pronta por dependência | [#75](https://github.com/Geracao-Zine/geracao-zine/issues/75) | G | 9.2, 8.3 | Salvar um bloco composto e reutilizar em outro zine. Depende da conta da Fase 8. |
 | 9.14 Cor de fundo da página | feito (fora da numeração) | P | 9.12 | Fundo escolhido num disco de cores, com **branco como padrão** por ser o que a impressão entrega sem tinta. A cor vale para todo o zine e cada página pode sobrescrever; o valor entra no JSON do rascunho e do zine. O `PanelLayout` carrega o fundo e o retângulo é desenhado antes dos elementos, tanto no preview quanto no PDF, então o verso espelhado herda a mesma cor sem tratamento especial. |
 
-Ordem restante: 9.6 → 9.11 → 9.12 → 9.8 (depois de 7.3) → 9.10 (decisão) → 9.13. As dependências de 9.6, 9.11, 9.12 e 9.13 já foram entregues; a label `blocked` dessas issues está desatualizada.
+Ordem restante: 9.6 → 9.11 → 9.12 → 9.8 (depois de 7.3) → 9.10 (decisão) → 9.13. As dependências de 9.6, 9.11, 9.12 e 9.13 já foram entregues; a label `blocked` dessas issues foi removida na reauditoria de 19/11/2026.
 
 Riscos: 9.1 é a tarefa de maior risco do roadmap inteiro, porque mexe no motor que hoje garante a paridade entre preview e PDF. Ela precisa entrar sozinha, com comportamento idêntico e sem nenhuma funcionalidade nova junto. 9.4 é a maior em esforço e a que mais muda de ideia durante a execução — convém prototipar antes de fechar escopo.
 
@@ -436,8 +436,8 @@ Para pedir uma segunda tentativa em uma issue já processada, remova e reaplique
 | 4 — Otimização | #17, #18 | #17 entregue; #18 fechada (o problema não existia); 4.5 (debounce) entregue; resta 4.6 (Lighthouse) |
 | 5 — Padronização | #19, #20, #21 | #19, #20 e #21 entregues; restam 5.7 e 5.8 |
 | 6 — Fluxo e diagramação | #22 a #29 | #22 a #29 entregues; restam 6.2.5 (hifenização), 6.3.6 e 6.4.7 |
-| 7 — Imagem | #46 a #54 | #46, #47 e #48 entregues; #52 é a próxima (next-up); #49, #50, #51, #53 e #54 abertas |
-| 8 — Conta e biblioteca | #45, #55 a #63 | #45, #55, #56, #57, #58 e #60 entregues; #59, #61 e #62 prontas por dependência, mas ainda com label `blocked`; #63 travada por decisão |
+| 7 — Imagem | #46 a #54 | #46, #47 e #48 entregues; #52 é a próxima (next-up); #49, #50, #51 e #53 bloqueadas por #49; #54 liberada |
+| 8 — Conta e biblioteca | #45, #55 a #63 | #45, #55, #56, #57, #58 e #60 entregues; #59, #61 e #62 liberadas; #63 travada por decisão |
 | 9 — Layout livre | #44, #64 a #75 | #44, #64, #65, #66, #67, #68 e #69 entregues; 9.14 (cor de fundo) entregue fora da numeração; #70 a #75 abertas |
 | 10 — Perfil do autor | 10.1 a 10.8 | 10.1, 10.3, 10.5 e 10.6 entregues; 10.2, 10.4, 10.7 e 10.8 abertas |
 
@@ -459,7 +459,7 @@ Fechadas: #3 (lint), #4 (versão do Node), #5 (dependências e audit), #6 (`jspd
 | 8 | [#73](https://github.com/Geracao-Zine/geracao-zine/issues/73) | 9.12 persistir layout | 9.1 e 8.1 entregues |
 | 9 | [#75](https://github.com/Geracao-Zine/geracao-zine/issues/75) | 9.13 blocos reutilizáveis | 9.2 e 8.3 entregues |
 
-Fora da fila por decisão: #49 (armazenamento de imagens), #50, #51, #53 e #71 (dependem de #49), #63 (moderação) e #74 (arquivo impresso). As issues #54, #70, #72, #73 e #75 também já têm a dependência entregue, mas ainda carregam `blocked`; ao assumir, trocar por `openhands`.
+Fora da fila por decisão: #49 (armazenamento de imagens), #50, #51, #53 e #71 (dependem de #49), #63 (moderação) e #74 (arquivo impresso). As issues #54, #70, #72, #73 e #75 também já têm a dependência entregue e estão liberadas desde a reauditoria de 19/11/2026; ao assumir, adicionar `openhands`.
 
 **Histórico da fila anterior.** A fila anterior foi #8 → #6 → #21 → #19 → #9. A #16 veio antes porque só tocava `layout.tsx`, `globals.css` e a navbar. A #14 veio depois da #20 porque mexia em três camadas. A #21 veio depois da #20 para usar o `src/domain` já separado. A #19 ficou por último porque reformataria arquivos que as anteriores escrevem. A #22 veio depois porque era funcionalidade grande e precisava do modelo de data e capa estável; foi entregue pelo PR #36.
 
