@@ -206,6 +206,24 @@ if (semBanco) {
                 assert.equal((await response.json()).error, "conta_inativa");
         });
 
+        test("me responde 401 para conta excluida, mesmo com JWT valido", async () => {
+                const user = await db.user.create({
+                        data: {
+                                email: "excluida@teste-rota.local",
+                                name: "Excluida",
+                                googleId: "sub-excluida",
+                                deletedAt: new Date(),
+                                deactivatedAt: new Date(),
+                        },
+                });
+                const token = await signSessionToken({ userId: user.id, email: user.email });
+
+                const response = await me(pedidoMe(`${SESSION_COOKIE}=${token}`));
+
+                assert.equal(response.status, 401);
+                assert.equal((await response.json()).error, "conta_excluida");
+        });
+
         test("o prisma compartilhado da aplicacao alcanca o banco", async () => {
                 // exercita o singleton de src/lib/prisma.ts, e nao uma conexao do teste
                 const total = await prisma.user.count();

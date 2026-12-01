@@ -275,6 +275,23 @@ if (semBanco) {
                 assert.equal(segunda.deactivatedAt, null, "entrar de novo retira a pausa");
         });
 
+        test("conta excluida nao volta pelo login", async () => {
+                const primeira = await upsertGoogleUser(db, perfil());
+
+                await db.user.update({
+                        where: { id: primeira.id },
+                        data: { deletedAt: new Date(), deactivatedAt: new Date() },
+                });
+
+                await assert.rejects(
+                        () => upsertGoogleUser(db, perfil()),
+                        (erro) =>
+                                erro instanceof AuthError &&
+                                erro.code === "conta_excluida" &&
+                                erro.status === 403,
+                );
+        });
+
         test("um novo login nao religa o perfil que o dono desligou", async () => {
                 const primeira = await upsertGoogleUser(db, perfil());
 

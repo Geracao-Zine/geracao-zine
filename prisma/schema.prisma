@@ -42,6 +42,10 @@ model User {
   /// e a sessao deixa de valer. O proximo login com Google reativa a conta,
   /// limpando esta data sem tocar nas escolhas do perfil.
   deactivatedAt     DateTime?
+  /// Exclusao logica. Diferente da pausa, nao ha reativacao pelo login: o
+  /// registro e os zines ficam guardados apenas para auditoria e recuperacao
+  /// administrativa, fora de todas as consultas publicas e de escrita.
+  deletedAt         DateTime?
   /// Aceite dos documentos legais. As versoes ficam ao lado da data para que
   /// uma mudanca nos Termos ou na Politica exija um novo aceite sem apagar o
   /// historico de quando o usuario aceitou a versao anterior.
@@ -86,6 +90,9 @@ model Zine {
   contentVersion Int            @default(1)
   /// Identificador curto da URL publica. Nulo enquanto o zine e privado.
   slug           String?        @unique
+  /// Exclusao logica. O zine deixa de aparecer e de aceitar escrita sem que a
+  /// linha seja apagada, preservando o historico da conta.
+  deletedAt      DateTime?
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 

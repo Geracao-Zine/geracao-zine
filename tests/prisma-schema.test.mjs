@@ -175,3 +175,18 @@ test("a migration de inativacao existe e adiciona a coluna", async () => {
 
   assert.match(sql, /ALTER TABLE "users" ADD COLUMN\s+"deactivatedAt" TIMESTAMP\(3\)/);
 });
+
+test("User e Zine guardam a data da exclusao logica", () => {
+  const usuarios = schema.slice(schema.indexOf("model User"), schema.indexOf("model Zine"));
+  const zines = schema.slice(schema.indexOf("model Zine"), schema.indexOf("model Favorite"));
+
+  assert.match(usuarios, /deletedAt\s+DateTime\?/);
+  assert.match(zines, /deletedAt\s+DateTime\?/);
+});
+
+test("a migration de exclusao logica adiciona as duas colunas", async () => {
+  const sql = await ler("prisma/migrations/20261202150000_add_logical_delete/migration.sql");
+
+  assert.match(sql, /ALTER TABLE "users" ADD COLUMN\s+"deletedAt" TIMESTAMP\(3\)/);
+  assert.match(sql, /ALTER TABLE "zines" ADD COLUMN\s+"deletedAt" TIMESTAMP\(3\)/);
+});

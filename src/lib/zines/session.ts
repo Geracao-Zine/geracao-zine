@@ -47,6 +47,7 @@ export async function ownerIdFromSession(
                         privacyAcceptedAt: true,
                         privacyVersion: true,
                         deactivatedAt: true,
+                        deletedAt: true,
                 },
         });
 
@@ -54,8 +55,12 @@ export async function ownerIdFromSession(
                 throw new ZineError("usuario_nao_encontrado", 401);
         }
 
-        // A conta pausada nao vale nem para leitura: o JWT pode ter sido emitido
-        // antes da inativacao e continuaria valido ate expirar.
+        // Excluida ou pausada nao vale nem para leitura: o JWT pode ter sido
+        // emitido antes e continuaria valido ate expirar.
+        if (user.deletedAt) {
+                throw new ZineError("conta_excluida", 401);
+        }
+
         if (user.deactivatedAt) {
                 throw new ZineError("conta_inativa", 401);
         }

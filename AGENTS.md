@@ -205,8 +205,11 @@ Google limpa a data; `profilePublic` e as escolhas do perfil continuam intactos.
 
 As acoes ficam em `PATCH /api/conta` (corpo `{ "acao": "inativar" }`) e
 `DELETE /api/conta`. As duas exigem sessao e mesma origem, e respondem limpando
-o cookie. A exclusao apaga a conta em cascata: zines, favoritos e relacoes de
-seguir saem junto.
+o cookie. A exclusao e logica: uma transacao grava `User.deletedAt` e
+`Zine.deletedAt` em todos os zines do dono. Nenhuma linha e apagada. O login
+recusa a conta excluida com 403 `conta_excluida`, e as consultas publicas,
+listas de conexoes e favoritos filtram `deletedAt`; a recuperacao e apenas
+administrativa.
 
 A confirmacao fica em `ModalConfirmacaoConta`. Excluir exige digitar `EXCLUIR`;
 sem isso o botao fica desabilitado. O modal usa `<dialog>` nativo para foco preso

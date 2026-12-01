@@ -55,6 +55,11 @@ export async function upsertGoogleUser(db: PrismaClient, profile: GoogleProfile)
 	const byGoogleId = await db.user.findUnique({ where: { googleId: profile.sub } });
 
 	if (byGoogleId) {
+		// Excluida nao volta pelo login: a recuperacao e administrativa.
+		if (byGoogleId.deletedAt) {
+			throw new AuthError("conta_excluida", 403, "Esta conta foi excluida");
+		}
+
 		// Entrar de novo e a forma de reativar uma conta pausada. A data
 		// e limpa sem tocar em `profilePublic` nem nas escolhas do perfil.
 		return db.user.update({
@@ -70,6 +75,10 @@ export async function upsertGoogleUser(db: PrismaClient, profile: GoogleProfile)
 	const byEmail = await db.user.findUnique({ where: { email: profile.email } });
 
 	if (byEmail) {
+		if (byEmail.deletedAt) {
+			throw new AuthError("conta_excluida", 403, "Esta conta foi excluida");
+		}
+
 		if (byEmail.googleId && byEmail.googleId !== profile.sub) {
 			throw new AuthError("email_taken", 409, "Este email ja esta vinculado a outra conta Google");
 		}
@@ -92,6 +101,10 @@ export async function upsertGoogleUser(db: PrismaClient, profile: GoogleProfile)
 			const raced = await db.user.findUnique({ where: { googleId: profile.sub } });
 
 			if (raced) {
+				if (raced.deletedAt) {
+					throw new AuthError("conta_excluida", 403, "Esta conta foi excluida");
+				}
+
 				return raced;
 			}
 		}

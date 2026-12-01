@@ -22,6 +22,10 @@ export async function GET(request: Request): Promise<Response> {
 		return json({ error: "usuario_nao_encontrado" }, 401);
 	}
 
+	if (user.deletedAt) {
+		return json({ error: "conta_excluida" }, 401);
+	}
+
 	if (user.deactivatedAt) {
 		return json({ error: "conta_inativa" }, 401);
 	}

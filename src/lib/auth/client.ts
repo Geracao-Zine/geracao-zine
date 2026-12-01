@@ -31,6 +31,12 @@ const MENSAGENS: Record<string, string> = {
 	termos_pendentes: "Aceite os Termos de Uso e a Politica de Privacidade para continuar.",
 	falha_ao_aceitar: "Nao foi possivel registrar o aceite agora. Tente de novo.",
 	usuario_nao_encontrado: "Sua conta nao foi encontrada. Entre de novo.",
+	conta_inativa: "Sua conta esta inativa. Entre novamente com o Google para reativa-la.",
+	conta_excluida: "Esta conta foi excluida e nao pode mais ser acessada.",
+	acao_invalida: "Acao invalida.",
+	falha_interna: "Nao foi possivel concluir a acao agora. Tente de novo.",
+	falha_ao_inativar: "Nao foi possivel inativar a conta agora. Tente de novo.",
+	falha_ao_excluir: "Nao foi possivel excluir a conta agora. Tente de novo.",
 };
 
 export function mensagemDeErro(codigo: string): string {

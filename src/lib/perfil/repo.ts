@@ -60,19 +60,17 @@ export async function perfilPublico(
 	const id = await idDoAutor(db, identificador);
 	const eu = viewerId !== null && viewerId === id;
 
-	if (!eu) {
-		const dono = await db.user.findUnique({
-			where: { id },
-			select: { profilePublic: true, deactivatedAt: true },
-		});
+	const dono = await db.user.findUnique({
+		where: { id },
+		select: { profilePublic: true, deactivatedAt: true, deletedAt: true },
+	});
 
-		if (!dono || dono.deactivatedAt) {
-			throw new ZineError("autor_nao_encontrado", 404);
-		}
+	if (!dono || dono.deletedAt) {
+		throw new ZineError("autor_nao_encontrado", 404);
+	}
 
-		if (!dono.profilePublic) {
-			throw new ZineError("autor_nao_encontrado", 404);
-		}
+	if (!eu && (dono.deactivatedAt || !dono.profilePublic)) {
+		throw new ZineError("autor_nao_encontrado", 404);
 	}
 
 	return { perfil: await getPublicProfile(db, id, viewerId), eu };
@@ -92,10 +90,11 @@ export async function perfilProprio(db: PrismaClient, userId: string): Promise<P
 			username: true,
 			profilePublic: true,
 			deactivatedAt: true,
+			deletedAt: true,
 		},
 	});
 
-	if (!user || user.deactivatedAt) {
+	if (!user || user.deactivatedAt || user.deletedAt) {
 		throw new ZineError("usuario_nao_encontrado", 404);
 	}
 

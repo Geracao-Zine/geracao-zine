@@ -267,8 +267,8 @@ function ConfiguracoesDaConta({ user }: { user: PublicUser }): JSX.Element {
                                                 <div className="min-w-0">
                                                         <p className="font-semibold">Excluir conta</p>
                                                         <p className="mt-1 text-sm text-[var(--muted)]">
-                                                                Apaga definitivamente a conta, os zines, os favoritos e as
-                                                                conexões. Não há como desfazer.
+                                                                Desativa definitivamente a conta e todos os zines. Eles
+                                                                somem da plataforma e não podem ser reativados pelo login.
                                                         </p>
                                                 </div>
                                                 <button

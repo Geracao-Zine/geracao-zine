@@ -103,6 +103,9 @@ const AUTOR = {
         },
 } as const;
 
+/** Conta que ainda aparece e pode assinar um zine publico. */
+const AUTOR_ATIVO = { deactivatedAt: null, deletedAt: null } as const;
+
 // O nome escolhido no perfil vence o do Google. Sem `displayName`, o `name` da
 // conta e o melhor palpite: e o nome que a pessoa ja usa ao entrar.
 function nomeExibido(
@@ -149,7 +152,7 @@ async function favoritedIds(db: PrismaClient, userId: string | null): Promise<Se
 
 export async function listOwnZines(db: PrismaClient, ownerId: string): Promise<PublicZine[]> {
         const zines = await db.zine.findMany({
-                where: { ownerId },
+                where: { ownerId, deletedAt: null },
                 orderBy: { updatedAt: "desc" },
                 include: { owner: AUTOR },
         });
@@ -166,13 +169,12 @@ export async function listPublicZines(
         const zines = await db.zine.findMany({
                 // A biblioteca e dos outros. Quem esta logado encontra os proprios
                 // zines em listOwnZines, sem eles aparecerem duas vezes.
-                where: viewerId
-                        ? {
-                                visibility: "public",
-                                ownerId: { not: viewerId },
-                                owner: { deactivatedAt: null },
-                        }
-                        : { visibility: "public", owner: { deactivatedAt: null } },
+                where: {
+                        visibility: "public",
+                        deletedAt: null,
+                        owner: AUTOR_ATIVO,
+                        ...(viewerId ? { ownerId: { not: viewerId } } : {}),
+                },
                 orderBy: { updatedAt: "desc" },
                 include: { owner: AUTOR },
         });
@@ -193,7 +195,8 @@ export async function listFavoritedZines(db: PrismaClient, userId: string): Prom
         const zines = await db.zine.findMany({
                 where: {
                         visibility: "public",
-                        owner: { deactivatedAt: null },
+                        deletedAt: null,
+                        owner: AUTOR_ATIVO,
                         favorites: { some: { userId } },
                 },
                 orderBy: { updatedAt: "desc" },
@@ -223,7 +226,7 @@ function assertUuid(id: string, codigo = "zine_nao_encontrado"): void {
 async function ownZineOr404(db: PrismaClient, ownerId: string, id: string): Promise<ZineModel> {
         assertUuid(id);
 
-        const zine = await db.zine.findFirst({ where: { id, ownerId } });
+        const zine = await db.zine.findFirst({ where: { id, ownerId, deletedAt: null } });
 
         if (!zine) {
                 throw new ZineError("zine_nao_encontrado", 404);
@@ -235,7 +238,10 @@ async function ownZineOr404(db: PrismaClient, ownerId: string, id: string): Prom
 export async function getOwnZine(db: PrismaClient, ownerId: string, id: string): Promise<PublicZine> {
         assertUuid(id);
 
-        const zine = await db.zine.findFirst({ where: { id, ownerId }, include: { owner: AUTOR } });
+        const zine = await db.zine.findFirst({
+                where: { id, ownerId, deletedAt: null },
+                include: { owner: AUTOR },
+        });
 
         if (!zine) {
                 throw new ZineError("zine_nao_encontrado", 404);
@@ -254,7 +260,7 @@ export async function getPublicZine(
         assertUuid(id);
 
         const zine = await db.zine.findFirst({
-                where: { id, visibility: "public", owner: { deactivatedAt: null } },
+                where: { id, visibility: "public", deletedAt: null, owner: AUTOR_ATIVO },
                 include: { owner: AUTOR },
         });
 
@@ -389,7 +395,7 @@ export async function favoriteZine(db: PrismaClient, userId: string, zineId: str
         assertUuid(zineId);
 
         const zine = await db.zine.findFirst({
-                where: { id: zineId, visibility: "public", owner: { deactivatedAt: null } },
+                where: { id: zineId, visibility: "public", deletedAt: null, owner: AUTOR_ATIVO },
                 include: { owner: AUTOR },
         });
 
@@ -461,10 +467,11 @@ export async function getPublicProfile(
                         bio: true,
                         profilePublic: true,
                         deactivatedAt: true,
+                        deletedAt: true,
                 },
         });
 
-        if (!autor || (autor.deactivatedAt && viewerId !== autorId)) {
+        if (!autor || autor.deletedAt || (autor.deactivatedAt && viewerId !== autorId)) {
                 throw new ZineError("autor_nao_encontrado", 404);
         }
 
@@ -475,12 +482,14 @@ export async function getPublicProfile(
 
         const [zines, followersCount, followingCount, following] = await Promise.all([
                 db.zine.findMany({
-                        where: proprio ? { ownerId: autorId } : { ownerId: autorId, visibility: "public" },
+                        where: proprio
+                                ? { ownerId: autorId, deletedAt: null }
+                                : { ownerId: autorId, visibility: "public", deletedAt: null },
                         orderBy: { updatedAt: "desc" },
                         include: { owner: AUTOR },
                 }),
-                db.follow.count({ where: { followingId: autorId, follower: { deactivatedAt: null } } }),
-                db.follow.count({ where: { followerId: autorId, following: { deactivatedAt: null } } }),
+                db.follow.count({ where: { followingId: autorId, follower: AUTOR_ATIVO } }),
+                db.follow.count({ where: { followerId: autorId, following: AUTOR_ATIVO } }),
                 isFollowing(db, viewerId, autorId),
         ]);
 

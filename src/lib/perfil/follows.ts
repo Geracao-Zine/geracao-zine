@@ -29,7 +29,7 @@ const USUARIO_PUBLICO = {
                 profilePublic: true,
                 _count: {
                         select: {
-                                zines: { where: { visibility: "public" as const } },
+                                zines: { where: { visibility: "public" as const, deletedAt: null } },
                         },
                 },
         },
@@ -54,10 +54,15 @@ async function autorOu404(
 
         const autor = await db.user.findUnique({
                 where: { id: autorId },
-                select: { id: true, profilePublic: true, deactivatedAt: true },
+                select: { id: true, profilePublic: true, deactivatedAt: true, deletedAt: true },
         });
 
-        if (!autor || autor.deactivatedAt || (!autor.profilePublic && viewerId !== autorId)) {
+        if (
+                !autor ||
+                autor.deactivatedAt ||
+                autor.deletedAt ||
+                (!autor.profilePublic && viewerId !== autorId)
+        ) {
                 throw new ZineError("autor_nao_encontrado", 404);
         }
 
@@ -77,8 +82,12 @@ async function estadoDeSeguir(
         following: boolean
 ): Promise<EstadoDeSeguir> {
         const [followersCount, followingCount] = await Promise.all([
-                db.follow.count({ where: { followingId } }),
-                db.follow.count({ where: { followerId: followingId } }),
+                db.follow.count({
+                        where: { followingId, follower: { deactivatedAt: null, deletedAt: null } },
+                }),
+                db.follow.count({
+                        where: { followerId: followingId, following: { deactivatedAt: null, deletedAt: null } },
+                }),
         ]);
 
         return { following, followersCount, followingCount };
@@ -157,8 +166,14 @@ export async function listConnections(
         const follows = await db.follow.findMany({
                 where:
                         tipo === "followers"
-                                ? { followingId: autorId, follower: { deactivatedAt: null } }
-                                : { followerId: autorId, following: { deactivatedAt: null } },
+                                ? {
+                                        followingId: autorId,
+                                        follower: { deactivatedAt: null, deletedAt: null },
+                                }
+                                : {
+                                        followerId: autorId,
+                                        following: { deactivatedAt: null, deletedAt: null },
+                                },
                 orderBy: { createdAt: "desc" },
                 select: {
                         follower: USUARIO_PUBLICO,

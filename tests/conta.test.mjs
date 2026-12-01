@@ -129,7 +129,10 @@ test("a API de conta exige sessao, CSRF e confirmacao no servidor", async () => 
         assert.match(rota, /export async function DELETE/);
         assert.match(rota, /acao !== "inativar"/);
         assert.match(rota, /deactivatedAt: new Date\(\)/);
-        assert.match(rota, /prisma\.user\.delete/);
+        assert.match(rota, /\$transaction/);
+        assert.match(rota, /deletedAt: agora/);
+        assert.match(rota, /prisma\.zine\.updateMany/);
+        assert.doesNotMatch(rota, /prisma\.user\.delete/);
         assert.match(rota, /withoutSessionCookie/);
         assert.match(rota, /isSameOrigin/);
 });
@@ -220,7 +223,7 @@ if (semBanco) {
                 await assert.rejects(() => perfilPublico(db, user.id, null), /autor_nao_encontrado/);
         });
 
-        test("excluir apaga a conta e os zines em cascata", async () => {
+        test("excluir faz exclusao logica e inativa os zines em cascata", async () => {
                 const user = await conta("excluir@teste-conta.local");
                 const zine = await db.zine.create({
                         data: {
@@ -231,11 +234,32 @@ if (semBanco) {
                         },
                 });
                 const token = await signSessionToken({ userId: user.id, email: user.email });
+                const cookie = `${SESSION_COOKIE}=${token}`;
 
-                const response = await DELETE(pedido("DELETE", `${SESSION_COOKIE}=${token}`));
+                const response = await DELETE(pedido("DELETE", cookie));
 
                 assert.equal(response.status, 200);
-                assert.equal(await db.user.findUnique({ where: { id: user.id } }), null);
-                assert.equal(await db.zine.findUnique({ where: { id: zine.id } }), null);
+                assert.match(response.headers.getSetCookie()[0], new RegExp(`^${SESSION_COOKIE}=;`));
+
+                const usuario = await db.user.findUnique({ where: { id: user.id } });
+                const zineExcluido = await db.zine.findUnique({ where: { id: zine.id } });
+
+                assert.ok(usuario, "a conta continua no banco para auditoria");
+                assert.ok(usuario.deletedAt instanceof Date);
+                assert.ok(usuario.deactivatedAt instanceof Date);
+                assert.ok(zineExcluido, "o zine continua no banco para auditoria");
+                assert.ok(zineExcluido.deletedAt instanceof Date);
+
+                const { getPublicZine, listOwnZines, listPublicZines } = await import("../src/lib/zines/repo.ts");
+                const { perfilPublico } = await import("../src/lib/perfil/repo.ts");
+
+                assert.ok(!(await listPublicZines(db)).some((item) => item.id === zine.id));
+                assert.equal((await listOwnZines(db, user.id)).length, 0);
+                await assert.rejects(() => getPublicZine(db, zine.id), /zine_nao_encontrado/);
+                await assert.rejects(() => perfilPublico(db, user.id, user.id), /autor_nao_encontrado/);
+
+                const segunda = await PATCH(pedido("PATCH", cookie, { acao: "inativar" }));
+                assert.equal(segunda.status, 401);
+                assert.equal((await segunda.json()).error, "conta_excluida");
         });
 }

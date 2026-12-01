@@ -55,7 +55,13 @@ export async function PATCH(request: Request): Promise<Response> {
         }
 }
 
-/** Exclui a conta e tudo que pertence a ela. A confirmacao fica no cliente. */
+/**
+ * Exclui a conta de forma logica, inativando os zines em cascata.
+ *
+ * Nada e apagado do banco: a conta e os zines ganham `deletedAt`, saem das
+ * consultas publicas e recusam escrita. A exclusao e diferente da pausa porque
+ * o login nao a desfaz; so uma recuperacao administrativa pode restaurar.
+ */
 export async function DELETE(request: Request): Promise<Response> {
         if (!isSameOrigin(request)) {
                 return json({ error: "origem_invalida" }, 403);
@@ -63,9 +69,18 @@ export async function DELETE(request: Request): Promise<Response> {
 
         try {
                 const userId = await ownerIdFromSession(request);
+                const agora = new Date();
 
-                // Zines, favoritos e relacoes de seguir usam ON DELETE CASCADE.
-                await prisma.user.delete({ where: { id: userId } });
+                await prisma.$transaction([
+                        prisma.user.update({
+                                where: { id: userId },
+                                data: { deletedAt: agora, deactivatedAt: agora },
+                        }),
+                        prisma.zine.updateMany({
+                                where: { ownerId: userId, deletedAt: null },
+                                data: { deletedAt: agora },
+                        }),
+                ]);
 
                 return withoutSessionCookie(json({ ok: true }, 200));
         } catch (error) {

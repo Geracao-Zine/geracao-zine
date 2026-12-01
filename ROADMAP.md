@@ -31,7 +31,7 @@ Levantamento refeito em 01/12/2026, sobre a `master` em `361e991`, depois das fa
 - Menu enxuto e igual em todas as telas: Criar e Apoie, sem o item Biblioteca; no celular, Home, Criar, Apoie e Menu.
 - Conta no menu: no desktop a foto redonda abre editar perfil, configurações e sair no hover; no celular o hambúrguer tem seções com separadores, perfil com foto e configurações no fim. `/Configuracoes` reúne conta, perfil público e documentos legais.
 - Perfil público do autor com `@handle`, bio, edição pelo dono, perfil desligável, seguir/deixar de seguir e lista de conexões.
-- Configurações da conta com inativação reversível e exclusão definitiva; inativar esconde perfil e zines públicos, e entrar de novo reativa.
+- Configurações da conta com inativação reversível e exclusão lógica em cascata; inativar esconde perfil e zines públicos e entrar de novo reativa, enquanto excluir desativa conta e zines sem apagar linhas.
 - Editor livre com texto, título, formas, seleção, arraste, redimensionamento, ordem de empilhamento, trava, página em branco e cor de fundo por zine/página.
 - Termos, Política de Privacidade e aceite legal obrigatório; página de apoio com Pix, Apoia.se e transparência de custos.
 - Deploy em Docker com Nginx, TLS e rollback documentados; deploy automatizado por GitHub Actions + GHCR + Coolify.

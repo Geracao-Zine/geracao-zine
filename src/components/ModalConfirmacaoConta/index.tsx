@@ -31,7 +31,7 @@ const CONTEUDO: Record<
         excluir: {
                 titulo: "Excluir conta?",
                 descricao:
-                        "Esta ação é permanente. Seus zines, favoritos, seguidores e dados de perfil serão apagados, sem possibilidade de desfazer.",
+                        "Esta ação é permanente. A conta e todos os zines serão desativados e somem da plataforma. Os dados ficam guardados apenas para auditoria, e você não poderá entrar novamente.",
                 botao: "Excluir conta",
                 ocupado: "Excluindo…",
         },
