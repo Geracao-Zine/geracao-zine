@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { FcGoogle } from "react-icons/fc";
 import { useSession } from "@/hooks/useSession";
 import { mensagemDeFalhaGis, prepararLogin, type ResultadoCode } from "@/lib/auth/gis";
 import ModalSair from "./ModalSair";
@@ -175,8 +176,19 @@ const BotaoEntrar: React.FC<Props> = ({ onNavegar }) => {
 				type="button"
 				onClick={clicar}
 				disabled={ocupado}
-				className="px-3 py-1.5 rounded-full bg-[var(--orange)] text-[var(--on-orange)] font-semibold transition-opacity hover:opacity-90 disabled:opacity-60"
+				className="
+					inline-flex items-center gap-2 rounded-full border border-zinc-400 bg-transparent
+					px-4 py-1.5 font-semibold text-[var(--foreground)]
+					transition-colors duration-300 ease-out
+					hover:border-zinc-500 hover:bg-zinc-900/5
+					disabled:cursor-not-allowed disabled:opacity-60
+					motion-reduce:transition-none
+					dark:border-zinc-600 dark:hover:border-zinc-500 dark:hover:bg-white/10
+				"
 			>
+				{/* O "G" colorido e a marca que o usuario reconhece; o rotulo acessivel
+				    vem do texto ao lado, entao o icone e decorativo. */}
+				<FcGoogle aria-hidden className="h-5 w-5 shrink-0" />
 				{ocupado
 					? "Entrando…"
 					: falhouCarga
