@@ -87,7 +87,7 @@ export function loadPanelFonts(id: FontId): Promise<PanelFonts> {
 
 /** Diagrama uma poesia para a tela com o mesmo motor e o mesmo tamanho de painel do PDF. */
 export function layoutPreview(
-	page: PageFields,
+	page: PageFields & { background?: string },
 	fonts: PanelFonts,
 	panel: PanelSize = { width: PREVIEW_WIDTH, height: PREVIEW_HEIGHT },
 	inset = 0,

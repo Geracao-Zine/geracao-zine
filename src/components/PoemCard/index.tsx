@@ -9,6 +9,7 @@ import type {
         TextBlockKind,
 } from "@/domain";
 import { MAX_SHAPE_THICKNESS, MIN_SHAPE_THICKNESS, shapeLabel } from "@/domain";
+import SeletorDeCor from "@/components/SeletorDeCor";
 import { useImageUrl } from "@/hooks/useImageUrl";
 
 type Props = {
@@ -17,6 +18,10 @@ type Props = {
 	subtitle: string;
 	date: string;
 	body: string;
+	background: string;
+	backgroundInherited: boolean;
+	onBackgroundChange: (id: string, color: string) => void;
+	onBackgroundClear: (id: string) => void;
 	position: number;
 	canMoveUp: boolean;
 	canMoveDown: boolean;
@@ -51,6 +56,10 @@ export default function PoemCard({
 	subtitle,
 	date,
 	body,
+	background,
+	backgroundInherited,
+	onBackgroundChange,
+	onBackgroundClear,
 	position,
 	canMoveUp,
 	canMoveDown,
@@ -339,6 +348,29 @@ export default function PoemCard({
 						))}
 					</div>
 				) : null}
+			</details>
+
+			<details className="mt-3 text-xs">
+				<summary className="cursor-pointer font-semibold text-[var(--muted)] hover:text-[var(--accent)]">
+					Cor de fundo {backgroundInherited ? "· do zine" : "· própria"}
+				</summary>
+				<div className="mt-2 space-y-2">
+					<p className="text-[var(--muted)]">
+						{backgroundInherited
+							? "Esta página usa a cor definida para o zine."
+							: "Esta página tem uma cor própria e não acompanha a cor do zine."}
+					</p>
+					<SeletorDeCor
+						id={`poem-background-${id}`}
+						value={background}
+						onChange={(color) => onBackgroundChange(id, color)}
+						onClear={
+							backgroundInherited
+								? undefined
+								: () => onBackgroundClear(id)
+						}
+					/>
+				</div>
 			</details>
 
 			<div className="flex items-center gap-2 mt-3">

@@ -23,6 +23,7 @@ type Entrada = {
 	format: ZineFormat;
 	safetyMargin: number;
 	pageNumbers: boolean;
+	background: string;
 };
 
 const VAZIO: PaginaDoZine[] = [];
@@ -47,23 +48,30 @@ export function usePaginasDoZine(
 	poems: PoemPage[],
 	format: ZineFormat,
 	safetyMargin: number,
-	pageNumbers: boolean
+	pageNumbers: boolean,
+	background: string
 ): PaginaDoZine[] {
 	const [estado, setEstado] = useState<Estado | null>(null);
-	const chave = JSON.stringify([cover, poems, format, safetyMargin, pageNumbers]);
+	const chave = JSON.stringify([cover, poems, format, safetyMargin, pageNumbers, background]);
 
 	// Congela as entradas por conteudo: `chave` e a unica dependencia do efeito,
 	// entao ele nao pode enxergar objetos novos recriados pelo pai a cada render.
 	const entrada = useMemo<Entrada>(
-		() => ({ cover, poems, format, safetyMargin, pageNumbers }),
+		() => ({ cover, poems, format, safetyMargin, pageNumbers, background }),
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[chave]
 	);
 
 	useEffect(() => {
 		let ativo = true;
-		const { cover: capaDoZine, poems: poesias, format: dobra, safetyMargin: margem, pageNumbers: numerar } =
-			entrada;
+		const {
+			cover: capaDoZine,
+			poems: poesias,
+			format: dobra,
+			safetyMargin: margem,
+			pageNumbers: numerar,
+			background: fundo,
+		} = entrada;
 		const painel = previewPanelFor(dobra);
 
 		Promise.all([loadPanelFonts(capaDoZine.titleFont), loadPanelFonts(capaDoZine.authorFont)]).then(
@@ -78,6 +86,7 @@ export function usePaginasDoZine(
 						subtitle: capaDoZine.author,
 						date: formatIsoDate(capaDoZine.date),
 						body: "",
+						background: fundo,
 					},
 					{ ...fontesDoTitulo, subtitle: fontesDoAutor.subtitle },
 					painel,
@@ -97,6 +106,7 @@ export function usePaginasDoZine(
 							subtitle: poem.subtitle,
 							date: formatIsoDate(poem.date),
 							body: poem.body,
+							background: poem.background ?? fundo,
 						},
 						fontesDoTitulo,
 						painel,

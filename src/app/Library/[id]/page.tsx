@@ -190,7 +190,8 @@ function LeituraDoZine({
                 poems,
                 draft.format,
                 draft.safetyMargin,
-                draft.pageNumbers
+                draft.pageNumbers,
+                draft.background
         );
 
         if (poems.length === 0) {

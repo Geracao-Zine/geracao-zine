@@ -256,6 +256,16 @@ export default function PageCanvas({
                                 onPointerCancel={end}
                                 onPointerDown={() => selectAt(null)}
                         >
+                                {layout.background ? (
+                                        <rect
+                                                x={0}
+                                                y={0}
+                                                width={layout.width}
+                                                height={layout.height}
+                                                fill={layout.background}
+                                        />
+                                ) : null}
+
                                 <rect
                                         x={inset}
                                         y={inset}

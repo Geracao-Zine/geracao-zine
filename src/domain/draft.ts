@@ -17,6 +17,11 @@ import {
 } from "./print.ts";
 import type { PageFields } from "./page.ts";
 import { pageFieldsFrom } from "./page.ts";
+import {
+	DEFAULT_PAGE_BACKGROUND,
+	pageBackgroundFrom,
+	pageBackgroundOrNull,
+} from "./page-color.ts";
 import type { PoemPage, ZineDoc } from "./zine.ts";
 import { shapeBlocksFrom } from "./shape-block.ts";
 import { textBlockHasText, textBlocksFrom } from "./text-block.ts";
@@ -76,6 +81,8 @@ export type ZineDraft = {
 	foldGuide: boolean;
 	/** Numero da pagina impresso no pe de cada painel. */
 	pageNumbers: boolean;
+	/** Cor de fundo padrao do zine; cada pagina pode sobrescrever. */
+	background: string;
 };
 
 export type DraftIssue = {
@@ -105,6 +112,7 @@ export function createDraft(): ZineDraft {
 		safetyMargin: DEFAULT_SAFETY_MARGIN_MM,
 		foldGuide: DEFAULT_FOLD_GUIDE,
 		pageNumbers: DEFAULT_PAGE_NUMBERS,
+		background: DEFAULT_PAGE_BACKGROUND,
 	};
 }
 
@@ -165,6 +173,7 @@ export function parseDraft(raw: string | null): ZineDraft | null {
 		safetyMargin: safetyMarginFrom(source.safetyMargin),
 		foldGuide: foldGuideFrom(source.foldGuide),
 		pageNumbers: pageNumbersFrom(source.pageNumbers),
+		background: pageBackgroundFrom(source.background),
 		cover: {
 			title: text(coverSource.title),
 			author: text(coverSource.author),
@@ -204,6 +213,7 @@ function parseDoc(source: Record<string, unknown>, fallback: ZineDoc): ZineDoc {
 		const fields: PageFields = pageFieldsFrom(page);
 		const blocks = textBlocksFrom(page.blocks);
 		const shapes = shapeBlocksFrom(page.shapes);
+		const background = pageBackgroundOrNull(page.background);
 		const poem: PoemPage = { id, kind: "poem", ...fields };
 
 		if (blocks.length > 0) {
@@ -212,6 +222,10 @@ function parseDoc(source: Record<string, unknown>, fallback: ZineDoc): ZineDoc {
 
 		if (shapes.length > 0) {
 			poem.shapes = shapes;
+		}
+
+		if (background) {
+			poem.background = background;
 		}
 
 		poems.push(poem);

@@ -36,7 +36,9 @@ import {
 	poemPages,
 	removeShapeBlock,
 	removePage,
+	pageBackgroundFrom,
 	removeTextBlock,
+	setPoemBackground,
 	setPoemBlocks,
 	setPoemField,
 	setPoemShapes,
@@ -107,6 +109,11 @@ export type ZineEditor = {
 	/** Numero da pagina no pe de cada painel do PDF. */
 	pageNumbers: boolean;
 	setPageNumbers: (pageNumbers: boolean) => void;
+	/** Cor de fundo padrao do zine. */
+	background: string;
+	setBackground: (background: string) => void;
+	setPoemBackground: (id: string, background: string) => void;
+	clearPoemBackground: (id: string) => void;
 	changeField: (id: string, field: PageField, value: string) => void;
 	/** Imagem de cada poema, so em memoria: nao vai para o rascunho. */
 	images: Record<string, PageImage>;
@@ -275,6 +282,24 @@ export function useZineEditor(
 
 	const setPageNumbers = (pageNumbers: boolean): void => {
 		update((current) => ({ ...current, pageNumbers }));
+	};
+
+	const setBackground = (background: string): void => {
+		update((current) => ({ ...current, background: pageBackgroundFrom(background) }));
+	};
+
+	const setPoemBackgroundColor = (id: string, background: string): void => {
+		update((current) => ({
+			...current,
+			doc: setPoemBackground(current.doc, id, pageBackgroundFrom(background)),
+		}));
+	};
+
+	const clearPoemBackground = (id: string): void => {
+		update((current) => ({
+			...current,
+			doc: setPoemBackground(current.doc, id, null),
+		}));
 	};
 
 	const goToStep = (step: ZineStep): void => {
@@ -572,6 +597,7 @@ export function useZineEditor(
 			safetyMarginMm: draft.safetyMargin,
 			foldGuide: draft.foldGuide,
 			pageNumbers: draft.pageNumbers,
+			background: draft.background,
 			poems: poems.map((poem) => ({
 				title: poem.title,
 				subtitle: poem.subtitle,
@@ -579,6 +605,7 @@ export function useZineEditor(
 				body: poem.body,
 				blocks: poem.blocks,
 				shapes: poem.shapes,
+				background: poem.background ?? draft.background,
 				image: images[poem.id] ?? null,
 			})),
 			images: imageBytesFor(images),
@@ -702,6 +729,10 @@ export function useZineEditor(
 		setFoldGuide,
 		pageNumbers: draft.pageNumbers,
 		setPageNumbers,
+		background: draft.background,
+		setBackground,
+		setPoemBackground: setPoemBackgroundColor,
+		clearPoemBackground,
 		changeField,
 		images,
 		setPoemImage,

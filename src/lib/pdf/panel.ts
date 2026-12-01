@@ -2,6 +2,10 @@ import type { PDFFont } from "pdf-lib";
 import type { PageImage } from "../../domain/image.ts";
 import type { PageFields } from "../../domain/page.ts";
 import { DEFAULT_TEXT_BLOCK_SIZE } from "../../domain/text-block.ts";
+import {
+        DEFAULT_PAGE_BACKGROUND,
+        pageBackgroundOrNull,
+} from "../../domain/page-color.ts";
 import type { ShapeBlock } from "../../domain/shape-block.ts";
 import type { TextBlock } from "../../domain/text-block.ts";
 import { wrapText } from "../wrap-text.ts";
@@ -150,7 +154,7 @@ type PlacedBlock = {
  * continuacao identificada, sem perder linha.
  */
 export function layoutPanelElements(
-	page: PageFields & { blocks?: TextBlock[]; shapes?: ShapeBlock[] },
+	page: PageFields & { blocks?: TextBlock[]; shapes?: ShapeBlock[]; background?: string },
 	fonts: PanelFonts,
 	panelHeight: number = PANEL_HEIGHT,
 	width: number = A4_CONTENT_WIDTH,
@@ -167,6 +171,11 @@ export function layoutPanelElements(
 	pageNumbers = false
 ): PanelLayout[] {
 	const shapes = page.shapes ?? [];
+	const cor = pageBackgroundOrNull(page.background);
+	const background =
+		cor && cor !== DEFAULT_PAGE_BACKGROUND ? cor : undefined;
+	const comFundo = (layout: PanelLayout): PanelLayout =>
+		background ? { ...layout, background } : layout;
 
 	if (page.blocks && page.blocks.length > 0) {
 		const layout = layoutBlockPage(
@@ -178,7 +187,7 @@ export function layoutPanelElements(
 			inset
 		);
 
-		return [pageNumbers ? { ...layout, pageNumbers: POEM_PAGE_NUMBER_BAND } : layout];
+		return [comFundo(pageNumbers ? { ...layout, pageNumbers: POEM_PAGE_NUMBER_BAND } : layout)];
 	}
 
 	const contentWidth = Math.max(1, width - inset * 2);
@@ -299,7 +308,7 @@ export function layoutPanelElements(
 			},
 			z: z++,
 		});
-		layouts.push({ width, height: panelHeight, inset, elements, pageNumbers: footer || undefined });
+		layouts.push(comFundo({ width, height: panelHeight, inset, elements, pageNumbers: footer || undefined }));
 		remaining = body.overflow;
 		blocks = continuationBlocks();
 		first = false;

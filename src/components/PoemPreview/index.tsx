@@ -32,6 +32,8 @@ type Props = {
 	blocks?: TextBlock[];
 	/** Formas posicionadas por cima do layout da pagina. */
 	shapes?: ShapeBlock[];
+	/** Cor de fundo resolvida para esta pagina. */
+	background?: string;
 	/** Persiste a geometria dos blocos ajustada no canvas. */
 	onBlocksChange?: (blocks: TextBlock[]) => void;
 	/** Persiste a geometria das formas ajustada no canvas. */
@@ -72,6 +74,7 @@ export default function PoemPreview({
 	image = null,
 	blocks,
 	shapes,
+	background,
 	onBlocksChange,
 	onShapesChange,
 	editable = false,
@@ -118,7 +121,7 @@ export default function PoemPreview({
 		() =>
 			fonts
 				? layoutPreview(
-					{ title, subtitle, date, body },
+					{ title, subtitle, date, body, background },
 					fonts,
 					painel,
 					safetyMargin,
@@ -140,6 +143,7 @@ export default function PoemPreview({
 			subtitle,
 			date,
 			body,
+			background,
 			image,
 			blocks,
 			shapes,

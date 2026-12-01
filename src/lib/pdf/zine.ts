@@ -1,4 +1,5 @@
 import { fontById } from "../fonts.ts";
+import { hexToRgb } from "../../domain/page-color.ts";
 import { embedZineFonts } from "./fonts.ts";
 import { effectivePrintMode, imposeZine } from "./imposition.ts";
 import type { ImposedFace, ImposedSheet } from "./imposition.ts";
@@ -230,6 +231,7 @@ function coverPanel(
                         subtitle: input.authorName,
                         date: input.date,
                         body: "",
+                        background: input.background,
                 },
                 fonts,
                 panel.height,
@@ -272,6 +274,21 @@ function drawFace(
                 const pageY = (y: number) => slot.y + slot.height - inset - (y - inset);
                 const place = (x: number, y: number) =>
                         rotated ? { x: 2 * centerX - x, y: 2 * centerY - y } : { x, y };
+
+                // O fundo cobre o painel inteiro, inclusive a margem de seguranca:
+                // a cor e do papel, nao da area de texto. Desenhar antes dos
+                // elementos mantem texto, formas e imagem por cima.
+                if (layout.background) {
+                        const { r, g, b } = hexToRgb(layout.background);
+
+                        page.drawRectangle({
+                                x: slot.x,
+                                y: slot.y,
+                                width: slot.width,
+                                height: slot.height,
+                                color: rgb(r, g, b),
+                        });
+                }
 
                 for (const item of panelDrawables(layout)) {
                         if (item.kind === "image") {
