@@ -365,7 +365,8 @@ O primeiro passo já está no código: `/Perfil/[id]` mostra avatar, nome e os z
 ### Pendências jurídicas para o MVP
 
 - [ ] Revisar os Termos de Uso e a Política de Privacidade com profissional jurídico antes do lançamento oficial.
-- [ ] Definir se a marca Geração Zine será registrada antes da divulgação oficial. O registro não é requisito para publicar os documentos, mas é recomendável para exclusividade do nome.
+- [ ] **Busca de anterioridade oficial da marca.** Consultar o INPI para “GERAÇÃO ZINE” (nominativa e mista), variantes com e sem acento e classes 09, 16, 41 e 42 antes de decidir o registro. A consulta preliminar de 01/12/2026 não encontrou o nome exato, mas há marcas ativas com “ZINE” nas classes 16 e 35 e um pedido pendente na classe 41. Ver [MARCA.md](./MARCA.md).
+- [ ] **Brainstorm de marca que pode alterar `MARCA.md`.** Decidir nome definitivo, identidade visual, titularidade e estratégia de registro (nominativa, mista ou ambas). Se o nome ou o logotipo mudarem, atualizar `MARCA.md`, os ativos em `src/assets/`, o README e o AGENTS. O brainstorm deve acontecer antes da divulgação oficial e depois da busca de anterioridade.
 - [ ] Confirmar com jurídico/contábil os prazos de retenção adotados na Política: até 30 dias para dados da conta após exclusão e até 12 meses para mensagens de contato.
 
 ## Convenções de código

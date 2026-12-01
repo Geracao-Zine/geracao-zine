@@ -45,6 +45,30 @@ Consequencias praticas:
 - O CLI roda como o usuario `nextjs`, entao o diretorio copiado precisa manter
   permissao de leitura e execucao.
 
+## Marca e identidade
+
+`MARCA.md` e a fonte de verdade sobre nome, logotipo, cores, tipografia, ativos
+digitais e estrategia de registro. Leia antes de mexer em branding, textos
+institucionais ou imagens de compartilhamento.
+
+- **Nome de exibicao:** `Geração Zine` (duas palavras, acento, G e Z
+  maiusculos). Em URL, pacote, imagem Docker e identificador tecnico, use
+  `geracao-zine` ou `Geracao-Zine`, sem acento. Nao use a forma tecnica em texto
+  publico.
+- **Cores de marca:** os tokens vivem em `src/app/globals.css` (`--orange`,
+  `--purple`, `--purple-dark`, `--background`, `--foreground`). Nao invente hex
+  novo sem atualizar o token e `MARCA.md`.
+- **Logotipo:** `src/assets/GeraçãoZine.png` e a versao usada na UI, com fundo
+  off-white opaco. `src/assets/logo_transparente.png` tem alfa e hoje so serve
+  de fixture em `tests/cover-image.test.mjs`; ao adotar na interface, valide
+  contraste nos dois temas.
+- **Marca em revisao:** existe um brainstorm pendente no `ROADMAP.md` que pode
+  mudar nome, logotipo e paleta. Nao trate "Geração Zine" como marca registrada
+  nem prometa exclusividade.
+- **Ativos novos:** antes de criar favicon simplificado, versao monocromatica,
+  avatar social, imagem Open Graph ou arquivo vetorial, registre a decisao e o
+  caminho em `MARCA.md`.
+
 ## Login com Google
 
 O fluxo tem dois pontos de espera, e cada um tem prazo proprio:
