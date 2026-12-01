@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSession } from "@/hooks/useSession";
 import { mensagemDeFalhaGis, prepararLogin, type ResultadoCode } from "@/lib/auth/gis";
+import ModalSair from "./ModalSair";
 
 const aleatorio = (bytes: number): Uint8Array => crypto.getRandomValues(new Uint8Array(bytes));
 
@@ -15,6 +16,8 @@ const BotaoEntrar: React.FC<Props> = ({ onNavegar }) => {
 	const clientId = config.googleClientId ?? "";
 	const [erro, setErro] = useState<string | null>(null);
 	const [ocupado, setOcupado] = useState(false);
+	const [confirmandoSaida, setConfirmandoSaida] = useState(false);
+	const [saindo, setSaindo] = useState(false);
 	const [falhouCarga, setFalhouCarga] = useState(false);
 	// Muda a cada nova tentativa e esta nas dependencias do efeito: e o que faz o
 	// carregamento do script ser retomado depois de um timeout.
@@ -110,6 +113,18 @@ const BotaoEntrar: React.FC<Props> = ({ onNavegar }) => {
 		pedido.current.pedirCode();
 	}, [falhouCarga]);
 
+	const confirmarSaida = useCallback(async (): Promise<void> => {
+		setSaindo(true);
+
+		try {
+			await desconectar();
+			setConfirmandoSaida(false);
+			aoNavegar.current?.();
+		} finally {
+			setSaindo(false);
+		}
+	}, [desconectar]);
+
 	// Quem ja tem sessao continua podendo sair mesmo que o client id tenha sido
 	// removido do servidor; so o botao de entrar depende da configuracao.
 	if (sessao.status === "autenticado") {
@@ -125,13 +140,19 @@ const BotaoEntrar: React.FC<Props> = ({ onNavegar }) => {
 				</span>
 				<button
 					type="button"
-					onClick={() => {
-						void desconectar();
-					}}
+					onClick={() => setConfirmandoSaida(true)}
 					className="px-3 py-1.5 rounded-full hover:text-[var(--accent-warm)] transition-colors"
 				>
 					Sair
 				</button>
+				<ModalSair
+					aberto={confirmandoSaida}
+					ocupado={saindo}
+					onCancelar={() => setConfirmandoSaida(false)}
+					onConfirmar={() => {
+						void confirmarSaida();
+					}}
+				/>
 			</div>
 		);
 	}
