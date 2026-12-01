@@ -245,3 +245,33 @@ matiz — e mais confiavel que olhar. Crie uma rota temporaria de fixture em
 O dev server nem sempre esta na porta que se espera: `npm run dev` reclama
 "Another next dev server is already running" e reaproveita a que existir
 (aqui, 3000). Confira a porta no log antes de testar.
+
+## Componentes que somem sem configuracao
+
+`BotaoEntrar` devolve `null` quando `GOOGLE_CLIENT_ID` nao esta definido, e o
+`.env` de desenvolvimento so traz `DATABASE_URL`. Para ver o botao de verdade,
+acrescente um id ficticio ao `.env` (o Next recarrega sozinho), capture o que
+precisa e **restaure o arquivo**. Guarde o backup fora do repositorio: `.env*`
+esta no `.gitignore`, mas restaurar depois da captura e o que evita commitar
+segredo por acidente.
+
+Com id ficticio o script do Google nao carrega e o botao cai no estado "Tentar
+de novo" — que e util, porque prova que o fallback herdou o mesmo desenho. Para
+o estado normal, espere o botao aparecer com `button:has-text('Entrar com
+Google')`; se o texto virar "Tentar de novo", o script falhou e nao adianta
+insistir.
+
+Nao tente rodar um segundo `next dev` no mesmo diretorio: o Next 16 detecta o
+servidor existente e sai com codigo 7. Copiar o projeto para outro diretorio
+tambem nao resolve de imediato — o Turbopack nao segue `node_modules` por
+symlink e hardlink falha entre dispositivos (`Invalid cross-device link`).
+Use o servidor que ja esta de pe e confie no hot reload.
+
+## Estetica de botao neste projeto
+
+Botao secundario (entrar, sair) e pilula `rounded-full` transparente com borda
+`zinc-400`/`zinc-600` e texto em `--foreground`; o hover tonaliza (tinta de 5%
+no claro, 10% no escuro) em `duration-300 ease-out`, com
+`motion-reduce:transition-none`. Cor de marca solida fica para a acao principal
+da tela, senao os dois botoes disputam a mesma atencao. Icone de provedor e
+`aria-hidden`: o texto ao lado ja nomeia a acao.
