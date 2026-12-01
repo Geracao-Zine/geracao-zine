@@ -61,7 +61,7 @@ test("o botao existe e so aparece habilitado com titulo", () => {
 
 test("o botao de salvar tem o check circle antes do texto", () => {
 	const icone = botao.indexOf("<Icone");
-	const texto = botao.indexOf("Salvar na conta");
+	const texto = botao.indexOf("{rotuloBotao}");
 
 	assert.match(
 		botao,
@@ -82,6 +82,20 @@ test("o check fica verde quando salvo e muda quando ha alteracao pendente", () =
 	assert.match(botao, /salvando: HiArrowPath/);
 	assert.match(botao, /salvando: "h-4 w-4 shrink-0 animate-spin"/);
 	assert.match(botao, /erro: HiExclamationCircle/);
+});
+
+test("o botao muda para Salvo na conta quando o zine esta salvo", () => {
+	assert.match(
+		botao,
+		/const rotuloBotao = conta\.estado === "salvo" \? "Salvo na conta" : "Salvar na conta"/
+	);
+	assert.match(botao, /\{rotuloBotao\}/);
+});
+
+test("o texto duplicado abaixo do botao some quando salvo", () => {
+	assert.match(botao, /conta\.estado === "salvo" && !conta\.erro/);
+	assert.match(botao, /\? "sr-only"/);
+	assert.match(botao, /: "flex flex-wrap items-center justify-center gap-2"/);
 });
 
 test("o estado do salvamento e anunciado para leitores de tela", () => {
@@ -107,7 +121,7 @@ test("o editor divulga e priva pelo interruptor, sem tocar no conteudo", () => {
 
 test("a barra coloca o checkbox a esquerda e o botao a direita", () => {
 	const checkbox = botao.indexOf('data-testid="interruptor-visibilidade"');
-	const salvar = botao.indexOf("Salvar na conta");
+	const salvar = botao.indexOf("{rotuloBotao}");
 
 	assert.ok(checkbox !== -1, "a barra precisa do interruptor de visibilidade");
 	assert.ok(salvar !== -1, "a barra precisa do botao de salvar");

@@ -54,6 +54,7 @@ export default function SalvarNaContaBotao({ conta, autenticado }: Props): JSX.E
 	const salvando = conta.estado === "salvando";
 	const publico = conta.visibility === "public";
 	const Icone = ICONE_POR_ESTADO[conta.estado];
+	const rotuloBotao = conta.estado === "salvo" ? "Salvo na conta" : "Salvar na conta";
 
 	const alternarVisibilidade = (): void => {
 		if (
@@ -94,18 +95,26 @@ export default function SalvarNaContaBotao({ conta, autenticado }: Props): JSX.E
 					}}
 					disabled={salvando || !conta.podeSalvar}
 					title={
-						conta.podeSalvar
-							? "Salvar este zine na sua conta"
-							: "Dê um título ao zine para salvar na conta"
+						conta.estado === "salvo"
+							? "Zine salvo na conta"
+							: conta.podeSalvar
+								? "Salvar este zine na sua conta"
+								: "Dê um título ao zine para salvar na conta"
 					}
 					className="ml-auto flex items-center gap-2 rounded-md bg-[var(--purple-dark)] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
 				>
 					<Icone aria-hidden className={ESTILO_ICONE[conta.estado]} />
-					Salvar na conta
+					{rotuloBotao}
 				</button>
 			</div>
 
-			<div className="flex flex-wrap items-center justify-center gap-2">
+			<div
+				className={
+					conta.estado === "salvo" && !conta.erro
+						? "sr-only"
+						: "flex flex-wrap items-center justify-center gap-2"
+				}
+			>
 				<span
 					role="status"
 					aria-live="polite"
