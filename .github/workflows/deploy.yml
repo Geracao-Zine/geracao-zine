@@ -133,6 +133,27 @@ jobs:
       DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/geracao-zine' }}
 
     steps:
+      # Sem esta checagem o job morre em `ssh-keyscan` com um `exit code 1`
+      # sem explicacao, que e o erro de quem ainda nao configurou os segredos.
+      - name: Confere a configuracao
+        env:
+          CHAVE: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USUARIO: ${{ secrets.DEPLOY_USER }}
+        run: |
+          set -eu
+          faltando=""
+          [ -n "$HOST" ] || faltando="$faltando DEPLOY_HOST"
+          [ -n "$USUARIO" ] || faltando="$faltando DEPLOY_USER"
+          [ -n "$CHAVE" ] || faltando="$faltando DEPLOY_SSH_KEY"
+
+          if [ -n "$faltando" ]; then
+            echo "::error::Segredos ausentes no environment 'production':$faltando"
+            echo "Configure em Settings > Environments > production." >&2
+            echo "Passo a passo na secao 'Deploy automatico' do README." >&2
+            exit 1
+          fi
+
       # A chave vai por `env` e nao interpolada no script: `${{ }}` dentro do
       # corpo do `run` transforma o segredo em codigo shell.
       - name: Prepara a chave SSH
@@ -150,7 +171,11 @@ jobs:
           else
             # Sem a chave do host fixada, o primeiro contato confia no que a
             # rede entregar. Funciona, mas o ideal e preencher DEPLOY_KNOWN_HOSTS.
-            ssh-keyscan -p "$DEPLOY_PORT" -H "$DEPLOY_HOST" >> "$HOME/.ssh/known_hosts"
+            if ! ssh-keyscan -p "$DEPLOY_PORT" -H "$DEPLOY_HOST" >> "$HOME/.ssh/known_hosts" 2>/dev/null; then
+              echo "::error::Nao foi possivel ler a chave do host $DEPLOY_HOST:$DEPLOY_PORT."
+              echo "Confira DEPLOY_HOST e DEPLOY_PORT, ou preencha DEPLOY_KNOWN_HOSTS." >&2
+              exit 1
+            fi
           fi
 
       - name: Aplica a imagem no servidor

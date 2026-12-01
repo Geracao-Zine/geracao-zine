@@ -361,6 +361,17 @@ test("o caminho da imagem evita maiuscula", async () => {
 	assert.ok(!/\$\{\{\s*github\.repository\s*\}\}/.test(texto), "github.repository tem maiuscula");
 });
 
+test("o job de deploy falha cedo se faltar segredo, com mensagem util", async () => {
+	const texto = await ler(workflow);
+	const deploy = texto.slice(texto.indexOf("  deploy:"));
+
+	// Sem isso, o primeiro push de quem ainda nao configurou o environment
+	// morre em `ssh-keyscan` com `exit code 1` e nenhuma pista.
+	assert.match(deploy, /Confere a configuracao/);
+	assert.match(deploy, /DEPLOY_SSH_KEY/);
+	assert.match(deploy, /::error::Segredos ausentes/);
+});
+
 test("o deploy chama o script versionado em vez de repetir comandos", async () => {
 	const texto = await ler(workflow);
 
