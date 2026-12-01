@@ -50,55 +50,59 @@ export default function SalvarNaContaBotao({ conta, autenticado }: Props): JSX.E
 	};
 
 	return (
-		<div className="flex flex-wrap items-center justify-center gap-3" data-testid="conta-barra">
-			<button
-				type="button"
-				onClick={() => {
-					void conta.salvarAgora();
-				}}
-				disabled={salvando || !conta.podeSalvar}
-				title={
-					conta.podeSalvar
-						? "Salvar este zine na sua conta"
-						: "Dê um título ao zine para salvar na conta"
-				}
-				className="rounded-md bg-[var(--purple-dark)] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-			>
-				Salvar na conta
-			</button>
+		<div className="space-y-2" data-testid="conta-barra">
+			<div className="flex flex-wrap items-center justify-between gap-3">
+				{/* Antes do primeiro salvamento nao existe zine para divulgar, entao o
+				    interruptor so aparece depois que a conta tem o texto. */}
+				{conta.visibility === null ? null : (
+					<label className="flex items-center gap-2 text-sm text-[var(--foreground)]">
+						<input
+							type="checkbox"
+							checked={publico}
+							onChange={alternarVisibilidade}
+							disabled={salvando}
+							className="h-4 w-4 accent-[var(--purple-dark)]"
+							data-testid="interruptor-visibilidade"
+						/>
+						{publico ? "Divulgado" : "Privado"}
+					</label>
+				)}
 
-			{/* Antes do primeiro salvamento nao existe zine para divulgar, entao o
-			    interruptor so aparece depois que a conta tem o texto. */}
-			{conta.visibility === null ? null : (
-				<label className="flex items-center gap-2 text-sm text-[var(--foreground)]">
-					<input
-						type="checkbox"
-						checked={publico}
-						onChange={alternarVisibilidade}
-						disabled={salvando}
-						className="h-4 w-4 accent-[var(--purple-dark)]"
-						data-testid="interruptor-visibilidade"
-					/>
-					{publico ? "Divulgado" : "Privado"}
-				</label>
-			)}
+				<button
+					type="button"
+					onClick={() => {
+						void conta.salvarAgora();
+					}}
+					disabled={salvando || !conta.podeSalvar}
+					title={
+						conta.podeSalvar
+							? "Salvar este zine na sua conta"
+							: "Dê um título ao zine para salvar na conta"
+					}
+					className="ml-auto rounded-md bg-[var(--purple-dark)] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+				>
+					Salvar na conta
+				</button>
+			</div>
 
-			<span
-				role="status"
-				aria-live="polite"
-				data-estado={conta.estado}
-				className={
-					conta.estado === "erro"
-						? "text-sm text-red-600 dark:text-red-400"
-						: "text-sm text-[var(--muted)]"
-				}
-			>
-				{ROTULOS[conta.estado]}
-			</span>
+			<div className="flex flex-wrap items-center justify-center gap-2">
+				<span
+					role="status"
+					aria-live="polite"
+					data-estado={conta.estado}
+					className={
+						conta.estado === "erro"
+							? "text-sm text-red-600 dark:text-red-400"
+							: "text-sm text-[var(--muted)]"
+					}
+				>
+					{ROTULOS[conta.estado]}
+				</span>
 
-			{conta.erro ? (
-				<span className="text-sm text-red-600 dark:text-red-400">{conta.erro}</span>
-			) : null}
+				{conta.erro ? (
+					<span className="text-sm text-red-600 dark:text-red-400">{conta.erro}</span>
+				) : null}
+			</div>
 		</div>
 	);
 }

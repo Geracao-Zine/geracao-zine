@@ -80,6 +80,17 @@ test("o editor divulga e priva pelo interruptor, sem tocar no conteudo", () => {
         assert.match(hook, /definirVisibilidade as alterarVisibilidade/);
 });
 
+test("a barra coloca o checkbox a esquerda e o botao a direita", () => {
+	const checkbox = botao.indexOf('data-testid="interruptor-visibilidade"');
+	const salvar = botao.indexOf("Salvar na conta");
+
+	assert.ok(checkbox !== -1, "a barra precisa do interruptor de visibilidade");
+	assert.ok(salvar !== -1, "a barra precisa do botao de salvar");
+	assert.ok(checkbox < salvar, "o checkbox vem antes do botao no DOM");
+	assert.match(botao, /justify-between/, "os dois lados precisam ser separados");
+	assert.match(botao, /className="ml-auto /, "sem checkbox, o botao ainda fica a direita");
+});
+
 test("divulgar pede confirmacao antes de sair do privado", () => {
         // Publicar tem link publico e nao desfaz o que ja foi visto; privar, sim,
         // e seguro. Por isso so a ida para `public` pergunta.
