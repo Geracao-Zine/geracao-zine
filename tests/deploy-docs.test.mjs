@@ -8,7 +8,7 @@ const ler = (rel) => readFileSync(join(raiz, rel), "utf8");
 const readme = ler("README.md");
 
 function secaoDeploy() {
-  const inicio = readme.indexOf("## Deploy em VPS com Nginx e TLS");
+  const inicio = readme.indexOf("## Deploy manual em VPS com Nginx e TLS");
   assert.notEqual(inicio, -1, "README sem secao de deploy");
   const fim = readme.indexOf("\n## ", inicio + 10);
   return readme.slice(inicio, fim === -1 ? undefined : fim);
@@ -24,7 +24,7 @@ function blocoNginx(rotulo) {
 }
 
 test("o sumario aponta para a secao de deploy", () => {
-  assert.match(readme, /\[Deploy em VPS com Nginx e TLS\]\(#deploy-em-vps-com-nginx-e-tls\)/);
+  assert.match(readme, /\[Deploy manual em VPS com Nginx e TLS\]\(#deploy-manual-em-vps-com-nginx-e-tls\)/);
 });
 
 function secaoRollback() {
