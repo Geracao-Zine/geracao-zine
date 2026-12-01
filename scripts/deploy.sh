@@ -1,4 +1,7 @@
 #!/bin/sh
+# Fallback manual para quem nao usa Coolify. No fluxo normal, o workflow
+# dispara o webhook do Coolify e o proprio Coolify troca o container.
+#
 # Troca a imagem em producao por uma referencia ja publicada no registro.
 #
 # O build acontece no GitHub Actions, e nao aqui: a VPS do README tem 1 GB de

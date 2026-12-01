@@ -122,71 +122,42 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
 
-    # Agrupa os segredos do servidor. Sem `environment` eles ficariam no escopo
+    # Agrupa os segredos do Coolify. Sem `environment` eles ficariam no escopo
     # do repositorio inteiro, visiveis a qualquer job.
     environment: production
 
     env:
-      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-      DEPLOY_PORT: ${{ secrets.DEPLOY_PORT || '22' }}
-      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/geracao-zine' }}
+      COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
+      COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
 
     steps:
-      # Sem esta checagem o job morre em `ssh-keyscan` com um `exit code 1`
-      # sem explicacao, que e o erro de quem ainda nao configurou os segredos.
+      # Sem esta checagem o job morre num `curl` com 401 e nenhuma pista de
+      # qual segredo falta, que e o erro de quem ainda nao configurou o Coolify.
       - name: Confere a configuracao
         env:
-          CHAVE: ${{ secrets.DEPLOY_SSH_KEY }}
-          HOST: ${{ secrets.DEPLOY_HOST }}
-          USUARIO: ${{ secrets.DEPLOY_USER }}
+          WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
+          TOKEN: ${{ secrets.COOLIFY_TOKEN }}
         run: |
           set -eu
           faltando=""
-          [ -n "$HOST" ] || faltando="$faltando DEPLOY_HOST"
-          [ -n "$USUARIO" ] || faltando="$faltando DEPLOY_USER"
-          [ -n "$CHAVE" ] || faltando="$faltando DEPLOY_SSH_KEY"
+          [ -n "$WEBHOOK" ] || faltando="$faltando COOLIFY_WEBHOOK"
+          [ -n "$TOKEN" ] || faltando="$faltando COOLIFY_TOKEN"
 
           if [ -n "$faltando" ]; then
             echo "::error::Segredos ausentes no environment 'production':$faltando"
             echo "Configure em Settings > Environments > production." >&2
-            echo "Passo a passo na secao 'Deploy automatico' do README." >&2
+            echo "Passo a passo na secao 'Deploy com Coolify' do README." >&2
             exit 1
           fi
 
-      # A chave vai por `env` e nao interpolada no script: `${{ }}` dentro do
-      # corpo do `run` transforma o segredo em codigo shell.
-      - name: Prepara a chave SSH
-        env:
-          CHAVE: ${{ secrets.DEPLOY_SSH_KEY }}
-          HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      - name: Dispara deploy no Coolify
         run: |
           set -eu
-          install -m 700 -d "$HOME/.ssh"
-          printf '%s\n' "$CHAVE" > "$HOME/.ssh/id_deploy"
-          chmod 600 "$HOME/.ssh/id_deploy"
-
-          if [ -n "$HOSTS" ]; then
-            printf '%s\n' "$HOSTS" > "$HOME/.ssh/known_hosts"
-          else
-            # Sem a chave do host fixada, o primeiro contato confia no que a
-            # rede entregar. Funciona, mas o ideal e preencher DEPLOY_KNOWN_HOSTS.
-            if ! ssh-keyscan -p "$DEPLOY_PORT" -H "$DEPLOY_HOST" >> "$HOME/.ssh/known_hosts" 2>/dev/null; then
-              echo "::error::Nao foi possivel ler a chave do host $DEPLOY_HOST:$DEPLOY_PORT."
-              echo "Confira DEPLOY_HOST e DEPLOY_PORT, ou preencha DEPLOY_KNOWN_HOSTS." >&2
-              exit 1
-            fi
-          fi
-
-      - name: Aplica a imagem no servidor
-        env:
-          REF: ${{ needs.imagem.outputs.ref }}
-        run: |
-          set -eu
-          ssh -i "$HOME/.ssh/id_deploy" -p "$DEPLOY_PORT" \
-            -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
-            "$DEPLOY_USER@$DEPLOY_HOST" \
-            "cd '$DEPLOY_PATH' && git pull --ff-only origin master && ./scripts/deploy.sh '$REF'"
+          # O webhook so enfileira o deploy. O status real fica na aba
+          # Deployments do Coolify; aceitar 200/202 aqui e o esperado.
+          curl --fail --silent --show-error --max-time 30 \
+            --request POST "$COOLIFY_WEBHOOK" \
+            --header "Authorization: Bearer $COOLIFY_TOKEN"
 
       - name: Resumo
         if: always()
@@ -197,6 +168,6 @@ jobs:
             echo "### Deploy"
             echo ""
             echo "- Imagem: \`$REF\`"
-            echo "- Servidor: \`$DEPLOY_HOST\`"
+            echo "- Destino: Coolify"
             echo "- Commit: \`${GITHUB_SHA::7}\`"
           } >> "$GITHUB_STEP_SUMMARY"
