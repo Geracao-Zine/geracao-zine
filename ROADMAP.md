@@ -249,7 +249,7 @@ Hoje o zine vive só em `localStorage`: trocar de navegador perde tudo. A tabela
 | 8.2 API de zines com sessão | [#55](https://github.com/Geracao-Zine/geracao-zine/issues/55) | M | 8.1 | `POST`, `GET`, `PATCH`, `DELETE` em `/api/zines`, sempre filtrando por `ownerId` da sessão. Sem sessão, 401. |
 | 8.3 Salvar na conta | [#56](https://github.com/Geracao-Zine/geracao-zine/issues/56) | M | 8.2 | Botão explícito "Salvar na conta" e salvamento automático para quem está logado. Anônimo continua em `localStorage`. |
 | 8.4 Migrar o rascunho local no primeiro login | [#59](https://github.com/Geracao-Zine/geracao-zine/issues/59) | P | 8.3 | Ao entrar, oferecer levar o rascunho de `localStorage` para a conta. Sem isso o autor perde o que escreveu antes de criar conta. |
-| 8.5 Meus zines | [#57](https://github.com/Geracao-Zine/geracao-zine/issues/57) | M | 8.2 | Lista com título, data, dobra e miniatura; abrir e excluir com confirmação. Duplicar fica adiado para revisão póstuma. |
+| 8.5 Meus zines | feito | M | 8.2 | Lista com título, data, dobra e miniatura; abrir e excluir com confirmação. Duplicar fica adiado para revisão póstuma. |
 | 8.6 Biblioteca pública | [#60](https://github.com/Geracao-Zine/geracao-zine/issues/60) | M | 8.1 | `/Library` deixa de ser placeholder: lista os zines `public`, com busca e filtro por dobra. |
 | 8.7 Alternar público e privado | [#58](https://github.com/Geracao-Zine/geracao-zine/issues/58) | P | 8.3 | Interruptor no editor e na lista. Privado é o padrão; publicar é ação explícita. |
 | 8.8 Reaproveitar o zine de outra pessoa | [#61](https://github.com/Geracao-Zine/geracao-zine/issues/61) | P | 8.5, 8.6 | "Usar como base": copia o conteúdo para um zine novo do usuário, com atribuição ao autor original. Nunca edita o original. |
@@ -272,11 +272,11 @@ O modelo atual é **algorítmico**: `layoutPanel` recebe quatro campos e devolve
 |---|---|---|---|---|
 | 9.1 Representação de página posicionada | [#44](https://github.com/Geracao-Zine/geracao-zine/issues/44) | M | — | Um `PanelLayout` com elementos em coordenadas absolutas (tipo, retângulo, conteúdo, ordem). O layout algorítmico atual passa a **produzir** essa representação. Nenhuma mudança visível: é refatoração com os 340 testes como rede. |
 | 9.2 Componentes de texto e título | [#64](https://github.com/Geracao-Zine/geracao-zine/issues/64) | P | 9.1 | Bloco de título e bloco de texto posicionáveis, com fonte, corpo, cor e alinhamento próprios. |
-| 9.3 Renderizador de elementos no PDF e no preview | [#65](https://github.com/Geracao-Zine/geracao-zine/issues/65) | M | 9.1 | O mesmo `PanelLayout` alimenta `pdf-lib` e o SVG do preview, mantendo a paridade que já existe hoje. |
-| 9.4 Selecionar, arrastar e redimensionar | [#66](https://github.com/Geracao-Zine/geracao-zine/issues/66) | G | 9.3 | Canvas com seleção, arraste e alças. Encaixe nas margens e no centro do painel, guias de alinhamento. |
+| 9.3 Renderizador de elementos no PDF e no preview | feito | M | 9.1 | O mesmo `PanelLayout` alimenta `pdf-lib` e o SVG do preview, mantendo a paridade que já existe hoje. |
+| 9.4 Selecionar, arrastar e redimensionar | feito | G | 9.3 | Canvas com seleção, arraste e alças. Encaixe nas margens e no centro do painel, guias de alinhamento. |
 | 9.5 Ordem de empilhamento | [#67](https://github.com/Geracao-Zine/geracao-zine/issues/67) | P | 9.4 | Trazer para frente, enviar para trás, travar elemento. |
 | 9.6 Templates prontos como layout inicial | [#70](https://github.com/Geracao-Zine/geracao-zine/issues/70) | M | 9.1 | As doze dobras continuam funcionando; cada uma ganha um layout de exemplo que o autor pode editar depois de aplicar. |
-| 9.7 Página em branco | [#68](https://github.com/Geracao-Zine/geracao-zine/issues/68) | P | 9.4 | Começar sem nada e adicionar blocos. |
+| 9.7 Página em branco | feito | P | 9.4 | Começar sem nada e adicionar blocos. |
 | 9.8 Componente de imagem no canvas | [#71](https://github.com/Geracao-Zine/geracao-zine/issues/71) | M | 9.4, 7.2 | Reaproveita 7.1 a 7.5 dentro do editor livre. |
 | 9.9 Componente de traço e arco | [#69](https://github.com/Geracao-Zine/geracao-zine/issues/69) | P | 9.3 | Linha, retângulo e arco com espessura e cor. Serve de divisória e de moldura. |
 | 9.10 Componente de arquivo | [#74](https://github.com/Geracao-Zine/geracao-zine/issues/74) | M | 9.3 | Ver "Decisões pendentes": no papel, arquivo anexado não existe. A entrega imprimível é um QR code com link; o anexo real só faz sentido no PDF lido na tela. |
