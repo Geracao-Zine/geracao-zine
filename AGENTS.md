@@ -156,6 +156,15 @@ evitam corrida entre eles:
   Criar, Apoie e Menu. `/Library` redireciona para `/#biblioteca`, e
   `/Library/[id]` continua sendo a leitura de um zine. O titulo da aba fica
   embaixo do icone (`flex-col`) no celular e ao lado no desktop.
+- **Metadados de rota que e `"use client"` vao no `layout.tsx` do segmento.**
+  `/Library/[id]` e cliente, e componente de cliente nao exporta
+  `generateMetadata`. O layout do segmento roda no servidor e resolve isso sem
+  transformar a pagina em server component. Nesta versao do Next, `params` e
+  `Promise` e precisa de `await`. A montagem do titulo/descricao fica em
+  `src/lib/zines/share.ts`, que e testavel sem banco; o layout so delega.
+  Metadado de zine privado cai no mesmo texto generico do inexistente — o
+  cartao social circula fora do site, entao ele nao pode revelar o que o corpo
+  da pagina esconde.
 - **`--purple-dark` nao serve como cor de texto no tema escuro.** Sobre
   `#0D0D0D` ele da 2.0:1 de contraste — ilegivel. O token `--purple-light`
   (`#C084FC`, 7.4:1) existe para isso: use `dark:text-[var(--purple-light)]` em

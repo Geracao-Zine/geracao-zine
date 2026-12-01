@@ -244,7 +244,7 @@ O rascunho local continua existindo, mas quem entra com Google passa a ter o zin
 | 8.7 Alternar público e privado — feito | [#58](https://github.com/Geracao-Zine/geracao-zine/issues/58) | P | 8.3 | Interruptor no editor e na lista. Privado é o padrão; publicar é ação explícita. |
 | 8.8 Reaproveitar o zine de outra pessoa — pronta por dependência | [#61](https://github.com/Geracao-Zine/geracao-zine/issues/61) | P | 8.5, 8.6 | "Usar como base": copia o conteúdo para um zine novo do usuário, com atribuição ao autor original. Nunca edita o original. |
 | 8.9 Cota, moderação e remoção — aberta (decisão pendente) | [#63](https://github.com/Geracao-Zine/geracao-zine/issues/63) | M | 8.6 | Limite de zines e de armazenamento por conta, denúncia de conteúdo público e remoção pelo dono do espaço. |
-| 8.10 Página de um zine público — quase toda entregue | [#62](https://github.com/Geracao-Zine/geracao-zine/issues/62) | P | 8.6 | Rota com o zine, o autor e o botão de reaproveitar. A rota `/Library/[id]` e o 404 de zine privado já existem; falta `generateMetadata` e a ação de reaproveitar (8.8). |
+| 8.10 Página de um zine público — metadados prontos, falta o reaproveitar | [#62](https://github.com/Geracao-Zine/geracao-zine/issues/62) | P | 8.6 | A rota `/Library/[id]`, o 404 de zine privado e o `generateMetadata` (layout do segmento, `src/lib/zines/share.ts`) estão entregues. Falta só o botão de reaproveitar, que depende da 8.8. |
 
 Ordem restante: 8.4 (#59) → 8.8 (#61) → 8.10 (#62) → 8.9 (#63). As três primeiras estão liberadas: a label `blocked` foi removida na reauditoria de 19/11/2026. A 8.9 continua travada pela decisão sobre conteúdo público.
 
@@ -438,7 +438,7 @@ Para pedir uma segunda tentativa em uma issue já processada, remova e reaplique
 | 5 — Padronização | #19, #20, #21 | #19, #20 e #21 entregues; restam 5.7 e 5.8 |
 | 6 — Fluxo e diagramação | #22 a #29 | #22 a #29 entregues; restam 6.2.5 (hifenização), 6.3.6 e 6.4.7 |
 | 7 — Imagem | #46 a #54 | #46, #47 e #48 entregues; #52 é a próxima (next-up); #49, #50, #51 e #53 bloqueadas por #49; #54 liberada |
-| 8 — Conta e biblioteca | #45, #55 a #63 | #45, #55, #56, #57, #58 e #60 entregues; #59, #61 e #62 liberadas; #63 travada por decisão |
+| 8 — Conta e biblioteca | #45, #55 a #63 | #45, #55, #56, #57, #58 e #60 entregues; #62 com metadados entregues (falta o reaproveitar); #59 e #61 liberadas; #63 travada por decisão |
 | 9 — Layout livre | #44, #64 a #75 | #44, #64, #65, #66, #67, #68 e #69 entregues; 9.14 (cor de fundo) entregue fora da numeração; #70 a #75 abertas |
 | 10 — Perfil do autor | 10.1 a 10.8 | 10.1, 10.3, 10.5 e 10.6 entregues; 10.2, 10.4, 10.7 e 10.8 abertas |
 
@@ -453,7 +453,7 @@ Fechadas: #3 (lint), #4 (versão do Node), #5 (dependências e audit), #6 (`jspd
 | 1 | [#52](https://github.com/Geracao-Zine/geracao-zine/issues/52) | 7.7 aviso de DPI | 7.2 entregue |
 | 2 | [#59](https://github.com/Geracao-Zine/geracao-zine/issues/59) | 8.4 migrar rascunho | 8.3 entregue |
 | 3 | [#61](https://github.com/Geracao-Zine/geracao-zine/issues/61) | 8.8 reaproveitar zine | 8.5 e 8.6 entregues |
-| 4 | [#62](https://github.com/Geracao-Zine/geracao-zine/issues/62) | 8.10 página pública | 8.6 entregue |
+| 4 | [#62](https://github.com/Geracao-Zine/geracao-zine/issues/62) | 8.10 página pública | 8.6 entregue; metadados entregues, falta o reaproveitar (8.8) |
 | 5 | [#54](https://github.com/Geracao-Zine/geracao-zine/issues/54) | 7.9 texto alternativo | 7.1 entregue |
 | 6 | [#70](https://github.com/Geracao-Zine/geracao-zine/issues/70) | 9.6 templates prontos | 9.1 entregue |
 | 7 | [#72](https://github.com/Geracao-Zine/geracao-zine/issues/72) | 9.11 área segura | 9.4 entregue |
