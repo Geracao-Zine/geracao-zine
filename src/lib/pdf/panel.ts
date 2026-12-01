@@ -11,7 +11,7 @@ import type { TextBlock } from "../../domain/text-block.ts";
 import { wrapText } from "../wrap-text.ts";
 import { fitBody } from "./fit-body.ts";
 import type { BodyMetrics } from "./fit-body.ts";
-import { imageRect } from "./image-layout.ts";
+import { coverImageRect, imageRect } from "./image-layout.ts";
 import type { ImageBox } from "./image-layout.ts";
 import type {
 	PanelElement,
@@ -26,6 +26,8 @@ import { shapeBlockRect } from "../shape-geometry.ts";
 import { layoutTextBlock } from "./text-block.ts";
 import {
 	A4_CONTENT_WIDTH,
+	COVER_IMAGE_OVERLAY_COLOR,
+	COVER_IMAGE_OVERLAY_OPACITY,
 	IMAGE_BAND_RATIO,
 	PANEL_HEIGHT,
 	POEM_BLANK_LINE_RATIO,
@@ -323,6 +325,63 @@ export function layoutPanelElements(
 	}
 
 	return layouts;
+}
+
+/**
+ * Diagrama a capa com a imagem de fundo opcional.
+ *
+ * Sem imagem o layout e exatamente o da capa de texto. Com imagem, ela cobre o
+ * painel inteiro e um veu claro entra entre a foto e o texto, para o titulo
+ * continuar legivel tanto sobre foto clara quanto escura.
+ */
+export function layoutCoverPanel(
+        page: PageFields & { background?: string },
+        fonts: PanelFonts,
+        panelHeight: number = PANEL_HEIGHT,
+        width: number = A4_CONTENT_WIDTH,
+        inset = 0,
+        image: PageImage | null = null
+): PanelLayout {
+        const [base] = layoutPanelElements(
+                { ...page, body: "" },
+                fonts,
+                panelHeight,
+                width,
+                inset,
+                null,
+                false
+        );
+
+        if (!image) {
+                return base;
+        }
+
+        const rect = coverImageRect(image, { width, height: panelHeight });
+
+        if (!rect) {
+                return base;
+        }
+
+        const elements: PanelElement[] = [
+                {
+                        type: "image",
+                        rect,
+                        clip: { x: 0, y: 0, width, height: panelHeight },
+                        fullBleed: true,
+                        content: { assetId: image.assetId },
+                        z: 0,
+                },
+                ...base.elements.map((element) => ({ ...element, z: element.z + 1 })),
+        ];
+
+        return {
+                ...base,
+                elements,
+                overlay: {
+                        color: COVER_IMAGE_OVERLAY_COLOR,
+                        opacity: COVER_IMAGE_OVERLAY_OPACITY,
+                },
+        };
 }
 
 function shapeElements(

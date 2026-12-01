@@ -84,8 +84,12 @@ export default function ZineWizard({
 						{editor.step === "cover" ? (
 							<CoverStep
 								cover={editor.cover}
+								formattedDate={editor.formattedDate}
 								issues={editor.issuesOf("cover")}
+								image={editor.coverImage}
 								onChange={editor.setCoverField}
+								onImageChange={editor.setCoverImage}
+								onImageClear={editor.clearCoverImage}
 							/>
 						) : null}
 

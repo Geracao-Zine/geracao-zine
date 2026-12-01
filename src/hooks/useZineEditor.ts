@@ -19,6 +19,7 @@ import type {
 	TextBlockKind,
 } from "@/domain";
 import {
+	COVER_PAGE_ID,
 	STEPS,
 	addShapeBlock,
 	addPage,
@@ -117,8 +118,12 @@ export type ZineEditor = {
 	changeField: (id: string, field: PageField, value: string) => void;
 	/** Imagem de cada poema, so em memoria: nao vai para o rascunho. */
 	images: Record<string, PageImage>;
+	/** Imagem de fundo da capa, tambem so em memoria. */
+	coverImage: PageImage | null;
 	setPoemImage: (id: string, file: File) => Promise<void>;
 	clearPoemImage: (id: string) => void;
+	setCoverImage: (file: File) => Promise<void>;
+	clearCoverImage: () => void;
 	addPoem: () => void;
 	removePoem: (id: string) => void;
 	movePoem: (id: string, direction: -1 | 1) => void;
@@ -371,6 +376,10 @@ export function useZineEditor(
 		});
 	};
 
+	const setCoverImage = (file: File): Promise<void> => setPoemImage(COVER_PAGE_ID, file);
+
+	const clearCoverImage = (): void => clearPoemImage(COVER_PAGE_ID);
+
 	const changeField = (id: string, field: PageField, value: string): void => {
 		update((current) => ({
 			...current,
@@ -598,6 +607,7 @@ export function useZineEditor(
 			foldGuide: draft.foldGuide,
 			pageNumbers: draft.pageNumbers,
 			background: draft.background,
+			coverImage: images[COVER_PAGE_ID] ?? null,
 			poems: poems.map((poem) => ({
 				title: poem.title,
 				subtitle: poem.subtitle,
@@ -735,8 +745,11 @@ export function useZineEditor(
 		clearPoemBackground,
 		changeField,
 		images,
+		coverImage: images[COVER_PAGE_ID] ?? null,
 		setPoemImage,
 		clearPoemImage,
+		setCoverImage,
+		clearCoverImage,
 		addPoem,
 		removePoem,
 		movePoem,

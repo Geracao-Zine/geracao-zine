@@ -50,6 +50,7 @@ export type PanelImageDrawable = {
         clipWidth: number;
         clipHeight: number;
         assetId: string;
+        fullBleed?: boolean;
         z: number;
 };
 
@@ -80,6 +81,7 @@ export function panelDrawables(layout: PanelLayout): PanelDrawable[] {
                                         clipWidth: element.clip.width,
                                         clipHeight: element.clip.height,
                                         assetId: element.content.assetId,
+                                        fullBleed: element.fullBleed,
                                         z: element.z,
                                 },
                         ];

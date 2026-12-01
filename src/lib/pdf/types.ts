@@ -43,6 +43,8 @@ export type ZinePdfInput = {
         pageNumbers?: boolean;
         /** Cor de fundo padrao do zine, aplicada a capa e as paginas sem override. */
         background?: string;
+        /** Imagem de fundo da capa; os bytes vem em `images`. */
+        coverImage?: PageImage | null;
         poems: PdfPoemWithImage[];
         /**
          * Bytes das imagens por `assetId`. Sem a chave, a imagem e ignorada em

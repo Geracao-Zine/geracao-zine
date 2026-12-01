@@ -21,6 +21,45 @@ export type ImageBox = {
 };
 
 /**
+ * Encaixa a imagem cobrindo a caixa, para o fundo da capa.
+ *
+ * Diferente de `imageRect`, que deixa a imagem inteira visivel, aqui o fator e
+ * o maior dos dois lados: a imagem preenche a caixa e o excedente fica para o
+ * recorte. A proporcao natural continua intacta.
+ */
+export function coverImageRect(image: PageImage, box: ImageBox): ImageRect | null {
+        if (!hasDrawableSize(image)) {
+                return null;
+        }
+
+        const larguraCaixa = Math.max(0, box.width);
+        const alturaCaixa = Math.max(0, box.height);
+
+        if (larguraCaixa === 0 || alturaCaixa === 0) {
+                return null;
+        }
+
+        const escala = Math.min(Math.max(image.scale, IMAGE_MIN_SCALE), IMAGE_MAX_SCALE);
+        // O maior dos fatores faz a imagem cobrir a caixa; o excedente fica para
+        // o recorte, sem alterar a proporcao natural.
+        const fator = Math.max(
+                larguraCaixa / image.naturalWidth,
+                alturaCaixa / image.naturalHeight
+        ) * escala;
+        const width = image.naturalWidth * fator;
+        const height = image.naturalHeight * fator;
+        const sobraX = Math.max(0, width - larguraCaixa);
+        const sobraY = Math.max(0, height - alturaCaixa);
+
+        return {
+                x: -sobraX / 2 + image.offsetX * sobraX,
+                y: -sobraY / 2 + image.offsetY * sobraY,
+                width,
+                height,
+        };
+}
+
+/**
  * Encaixa a imagem na caixa mantendo a proporcao, sem nunca esticar.
  *
  * `scale = 1` significa "cabe inteira na caixa": o lado maior encosta na borda.

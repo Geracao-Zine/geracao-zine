@@ -20,8 +20,9 @@ import type {
 	ZineFormat,
 	ZineStep,
 } from "@/domain";
-import { formatIsoDate } from "@/domain";
+import { COVER_PAGE_ID, formatIsoDate } from "@/domain";
 import type { FontId } from "@/lib/fonts";
+import { useImageUrl } from "@/hooks/useImageUrl";
 import { usePreviewPageStarts } from "@/hooks/usePreviewPageStarts";
 
 type Props = {
@@ -99,6 +100,7 @@ export default function ReviewStep({
 	onShapesChange,
 }: Props): JSX.Element {
 	const starts = usePreviewPageStarts(poems, font, format, safetyMargin, images, pageNumbers);
+	const coverImageUrl = useImageUrl(images[COVER_PAGE_ID]?.assetId ?? null);
 
 	return (
 		<div className="space-y-10">
@@ -106,7 +108,7 @@ export default function ReviewStep({
 				<div>
 					<h2 className="font-semibold mb-3">Capa</h2>
 					<div className="max-w-xs">
-						<CoverCard cover={cover} formattedDate={formattedDate} />
+						<CoverCard cover={cover} formattedDate={formattedDate} imageUrl={coverImageUrl} />
 					</div>
 					<button
 						type="button"

@@ -16,7 +16,7 @@ import {
         mmToPt,
 } from "./layout.ts";
 import { markLines } from "./marks.ts";
-import { layoutPanelElements } from "./panel.ts";
+import { layoutCoverPanel } from "./panel.ts";
 import type { PanelFonts, PanelLayout } from "./panel.ts";
 import { panelDrawables } from "./panel-render.ts";
 import { shapePoints } from "../shape-geometry.ts";
@@ -25,6 +25,7 @@ import { panelFontsFrom } from "./panel-fonts.ts";
 import { panelSize, templateFor } from "./templates.ts";
 import { drawFoldGuidePage } from "./fold-guide-page.ts";
 import type { ImpositionTemplate } from "./templates.ts";
+import type { PageImage } from "../../domain/image.ts";
 import type { ZinePdfInput } from "./types.ts";
 import { drawPanelImage } from "./image-draw.ts";
 import type { ImageOperators } from "./image-draw.ts";
@@ -98,7 +99,7 @@ export async function generateZinePdf(input: ZinePdfInput): Promise<Uint8Array> 
         const coverFonts: PanelFonts = { ...fonts, subtitle: authorFonts.regular };
         const mode = effectivePrintMode(template, input.printMode);
         const inset = mmToPt(input.safetyMarginMm ?? 0);
-        const cover = coverPanel(template, input, coverFonts, inset);
+        const cover = coverPanel(template, input, coverFonts, inset, input.coverImage ?? null);
         const sheets = imposeZine({
                 template,
                 poems: input.poems,
@@ -221,11 +222,12 @@ function coverPanel(
         template: ImpositionTemplate,
         input: ZinePdfInput,
         fonts: PanelFonts,
-        inset: number
+        inset: number,
+        image: PageImage | null
 ): PanelLayout {
         const panel = panelSize(template);
 
-        return layoutPanelElements(
+        return layoutCoverPanel(
                 {
                         title: input.coverTitle,
                         subtitle: input.authorName,
@@ -236,8 +238,9 @@ function coverPanel(
                 fonts,
                 panel.height,
                 panel.width,
-                inset
-        )[0];
+                inset,
+                image
+        );
 }
 
 /**
@@ -274,6 +277,24 @@ function drawFace(
                 const pageY = (y: number) => slot.y + slot.height - inset - (y - inset);
                 const place = (x: number, y: number) =>
                         rotated ? { x: 2 * centerX - x, y: 2 * centerY - y } : { x, y };
+                const drawOverlay = (): void => {
+                        if (!layout.overlay) {
+                                return;
+                        }
+
+                        page.drawRectangle({
+                                x: slot.x,
+                                y: slot.y,
+                                width: slot.width,
+                                height: slot.height,
+                                color: rgb(
+                                        layout.overlay.color,
+                                        layout.overlay.color,
+                                        layout.overlay.color
+                                ),
+                                opacity: layout.overlay.opacity,
+                        });
+                };
 
                 // O fundo cobre o painel inteiro, inclusive a margem de seguranca:
                 // a cor e do papel, nao da area de texto. Desenhar antes dos
@@ -290,7 +311,17 @@ function drawFace(
                         });
                 }
 
+                let overlayPending = Boolean(layout.overlay);
+
                 for (const item of panelDrawables(layout)) {
+                        // O veu da capa fica entre a foto e o texto, nunca por cima
+                        // do texto: por isso ele entra depois do primeiro desenho de
+                        // imagem e antes do primeiro elemento que nao e imagem.
+                        if (overlayPending && item.kind !== "image") {
+                                drawOverlay();
+                                overlayPending = false;
+                        }
+
                         if (item.kind === "image") {
                                 const embedded = images.get(item.assetId);
 
@@ -301,15 +332,22 @@ function drawFace(
                                 drawPanelImage(
                                         page,
                                         embedded,
-                                        {
-                                                x: item.x - inset,
-                                                y: item.y - inset,
-                                                width: item.width,
-                                                height: item.height,
-                                        },
+                                        item.fullBleed
+                                                ? {
+                                                        x: item.x,
+                                                        y: item.y,
+                                                        width: item.width,
+                                                        height: item.height,
+                                                }
+                                                : {
+                                                        x: item.x - inset,
+                                                        y: item.y - inset,
+                                                        width: item.width,
+                                                        height: item.height,
+                                                },
                                         { width: item.clipWidth, height: item.clipHeight },
-                                        slot.x + inset,
-                                        slot.y + slot.height - inset,
+                                        item.fullBleed ? slot.x : slot.x + inset,
+                                        item.fullBleed ? slot.y + slot.height : slot.y + slot.height - inset,
                                         imageOperators,
                                         angle
                                 );
@@ -358,6 +396,10 @@ function drawFace(
                                 color: rgb(item.color, item.color, item.color),
                                 ...(rotated ? { rotate: degrees(angle) } : {}),
                         });
+                }
+
+                if (overlayPending) {
+                        drawOverlay();
                 }
         });
 }

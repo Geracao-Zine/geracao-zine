@@ -151,6 +151,11 @@ export const IMAGE_BAND_RATIO = 0.4;
 // Folga entre a imagem e o cabecalho, para o titulo nao encostar na imagem.
 export const POEM_GAP_AFTER_IMAGE = 14;
 
+// Veu claro sobre a imagem de capa: o texto continua escuro e legivel tanto
+// sobre foto clara quanto escura, sem precisar trocar a cor do texto.
+export const COVER_IMAGE_OVERLAY_COLOR = 1;
+export const COVER_IMAGE_OVERLAY_OPACITY = 0.7;
+
 // As formas livres vivem no dominio; o PDF so reexporta os mesmos numeros.
 export {
         DEFAULT_SHAPE_COLOR,

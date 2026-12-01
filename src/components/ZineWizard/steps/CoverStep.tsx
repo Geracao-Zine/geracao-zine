@@ -1,16 +1,22 @@
 "use client";
 
 import type { JSX } from "react";
+import CoverCard from "@/components/CoverCard";
 import FontSelector from "@/components/FontSelector";
 import IssueList from "@/components/IssueList";
-import type { Cover, DraftIssue } from "@/domain";
+import type { Cover, DraftIssue, PageImage } from "@/domain";
+import { useImageUrl } from "@/hooks/useImageUrl";
 import type { FontId } from "@/lib/fonts";
 import { FONTS } from "@/lib/fonts";
 
 type Props = {
 	cover: Cover;
+	formattedDate: string;
 	issues: DraftIssue[];
+	image: PageImage | null;
 	onChange: (field: keyof Cover, value: string) => void;
+	onImageChange: (file: File) => void;
+	onImageClear: () => void;
 };
 
 const INPUT_CLASS = `
@@ -32,7 +38,16 @@ const REQUIRED_MARK = (
 	</span>
 );
 
-export default function CoverStep({ cover, issues, onChange }: Props): JSX.Element {
+export default function CoverStep({
+	cover,
+	formattedDate,
+	issues,
+	image,
+	onChange,
+	onImageChange,
+	onImageClear,
+}: Props): JSX.Element {
+	const imageUrl = useImageUrl(image?.assetId ?? null);
 	const fontes = FONTS.map((font) => ({
 		id: font.id,
 		label: font.label,
@@ -103,6 +118,57 @@ export default function CoverStep({ cover, issues, onChange }: Props): JSX.Eleme
 					Deixe em branco para publicar sem data na capa.
 				</p>
 			</div>
+
+			<section className="space-y-2" aria-labelledby="cover-image-heading">
+				<h2 id="cover-image-heading" className="text-sm font-semibold">
+					Imagem de fundo{" "}
+					<span className="font-normal text-[var(--muted)]">(opcional)</span>
+				</h2>
+
+				<div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+					<div className="space-y-2">
+						<label
+							htmlFor="cover-image"
+							className="inline-block text-sm font-semibold text-[var(--accent)] underline cursor-pointer"
+						>
+							{image ? "Trocar imagem" : "Adicionar imagem"}
+						</label>
+						<input
+							id="cover-image"
+							type="file"
+							accept="image/png,image/jpeg"
+							className="sr-only"
+							onChange={(e) => {
+								const file = e.target.files?.[0];
+
+								if (file) {
+									onImageChange(file);
+								}
+
+								e.target.value = "";
+							}}
+						/>
+						<p className="max-w-sm text-xs text-[var(--muted)]">
+							PNG ou JPEG. A imagem fica apenas nesta sessão e não é salva no rascunho.
+						</p>
+						{image ? (
+							<button
+								type="button"
+								onClick={onImageClear}
+								className="text-xs text-[var(--muted)] underline hover:text-red-500 cursor-pointer"
+							>
+								Remover imagem
+							</button>
+						) : null}
+					</div>
+
+					{imageUrl ? (
+						<div className="w-full max-w-xs">
+							<CoverCard cover={cover} formattedDate={formattedDate} imageUrl={imageUrl} />
+						</div>
+					) : null}
+				</div>
+			</section>
 
 			<section className="space-y-1" aria-live="polite">
 				<h2 className="text-sm font-semibold">Pendências desta etapa</h2>

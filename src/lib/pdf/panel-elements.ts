@@ -92,6 +92,11 @@ export type PanelImageElement = {
         rect: PanelRect;
         /** Faixa reservada no topo do painel: o desenho nunca passa daqui. */
         clip: PanelRect;
+        /**
+         * Imagem de fundo da capa: ignora a margem de seguranca e cobre o painel
+         * inteiro, em vez de ocupar a faixa reservada das paginas de poesia.
+         */
+        fullBleed?: boolean;
         content: { assetId: string };
         /** Elemento travado nao pode ser movido pelo canvas. */
         locked?: boolean;
@@ -112,6 +117,11 @@ export type PanelLayout = {
         background?: string;
         /** Margem de seguranca aplicada aos elementos; ausente equivale a zero. */
         inset?: number;
+        /**
+         * Veu desenhado entre a imagem de fundo e o texto da capa. A cor e o canal
+         * de cinza (0..1); a opacidade fica em `opacity`.
+         */
+        overlay?: { color: number; opacity: number };
         /**
          * Altura da faixa reservada no pe para o numero da pagina.
          *
