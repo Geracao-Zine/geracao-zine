@@ -7,22 +7,22 @@ export default function HomePage() {
 		<main className="min-h-[var(--altura-conteudo)] bg-[var(--background)] text-[var(--foreground)]">
 
 			{/* HERO */}
-			<section className="max-w-6xl mx-auto text-center pt-10 pb-12">
+			<section className="max-w-6xl mx-auto px-6 text-center pt-6 pb-8">
 
-				<div className="grid grid-cols-1 md:grid-cols-[1fr_auto] items-center mb-8">
+				<div className="grid grid-cols-1 md:grid-cols-[auto_1fr] items-center gap-3 md:gap-8 mb-5">
 					{/* LOGO */}
-					<div className="flex justify-center w-full">
+					<div className="flex justify-center w-full md:w-auto">
 						<Image
 							src={logo}
 							alt="Geração Zine"
-							width={300}
-							height={300}
-							className="drop-shadow-md max-w-[30%] md:max-w-full"
+							width={220}
+							height={220}
+							className="drop-shadow-md h-auto w-[140px] sm:w-[180px] md:w-[210px]"
 							priority
 						/>
 					</div>
 
-					<h1 className="text-5xl md:text-6xl font-bold leading-tight ">
+					<h1 className="text-4xl md:text-5xl font-bold leading-tight">
 						Publique suas ideias.<br />
 						<span className="text-[var(--accent)]">
 							Crie seu próprio Zine.
@@ -30,7 +30,7 @@ export default function HomePage() {
 					</h1>
 				</div>
 
-				<p className="text-lg md:text-xl text-[var(--muted)] max-w-2xl mx-auto mb-12">
+				<p className="text-base md:text-lg text-[var(--muted)] max-w-xl mx-auto mb-7">
 					O Geração Zine é uma plataforma para criadores independentes
 					transformarem pensamentos, arte e narrativas em publicações autorais.
 				</p>
@@ -38,7 +38,7 @@ export default function HomePage() {
 				<div className="flex flex-col sm:flex-row justify-center gap-6">
 					<a
 						href="/Create"
-						className="px-8 py-3 rounded-full bg-[var(--purple-dark)] text-white font-semibold hover:opacity-90 transition"
+						className="px-7 py-2.5 rounded-full bg-[var(--purple-dark)] text-white font-semibold hover:opacity-90 transition"
 					>
 						Criar meu Zine
 					</a>
@@ -47,14 +47,14 @@ export default function HomePage() {
 			</section>
 
 			{/* CONCEITO */}
-			<section className="bg-[var(--surface)] py-24">
+			<section className="bg-[var(--surface)] py-16">
 				<div className="max-w-5xl mx-auto px-6 text-center">
 
-					<h2 className="text-3xl text-[var(--muted)] md:text-4xl font-bold mb-8">
+					<h2 className="text-3xl text-[var(--muted)] md:text-4xl font-bold mb-6">
 						O que é um Zine?
 					</h2>
 
-					<p className="text-lg text-[var(--muted)] leading-relaxed max-w-3xl mx-auto">
+					<p className="text-base text-[var(--muted)] leading-relaxed max-w-3xl mx-auto md:text-lg">
 						Zines são publicações independentes, criadas fora dos meios tradicionais.
 						São espaços de expressão livre — onde ideias, arte, cultura e opinião
 						ganham forma sem filtros ou intermediários.
