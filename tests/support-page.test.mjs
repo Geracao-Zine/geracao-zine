@@ -32,14 +32,28 @@ test("a pagina faz a propaganda do Apoia.se", () => {
         assert.match(pagina, /APOIO\.apoiaSe\.url/);
         assert.match(pagina, /Apoiar no Apoia\.se/);
         assert.match(pagina, /Apoio mensal, sem fidelidade/);
-        assert.match(pagina, /Hospedagem da aplicação e banco de dados/);
+        assert.match(pagina, /Cloudflare R2/);
+        assert.match(pagina, /não cobra egress/);
+});
+
+test("a pagina mostra metas e recompensas da campanha", () => {
+        const pagina = ler("src/app/Support/page.tsx");
+
+        assert.match(pagina, /Metas da campanha/);
+        assert.match(pagina, /R\$ 180/);
+        assert.match(pagina, /R\$ 600/);
+        assert.match(pagina, /Recompensas/);
+        assert.match(pagina, /R\$ 5/);
+        assert.match(pagina, /R\$ 15/);
+        assert.match(pagina, /R\$ 30/);
+        assert.match(pagina, /R\$ 50/);
 });
 
 test("a transparencia mostra o custo do Apoia.se", () => {
         const pagina = ler("src/app/Support/page.tsx");
 
-        assert.match(pagina, /Transparência de custos/);
-        assert.match(pagina, /desconta\s+13% do valor/);
+        assert.match(pagina, /Custos e transparência/);
+        assert.match(pagina, /desconta\s+13%\s+do\s+valor/);
         assert.doesNotMatch(pagina, /Banco do Brasil/);
 });
 
