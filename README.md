@@ -170,7 +170,7 @@ Quem entra com Google guarda os zines na conta. "Meus zines" lista o que é seu,
 
 Cada autor tem um perfil em `/Perfil/@handle` (ou pelo uuid), com bio e zines públicos. O dono edita nome, handle, bio e visibilidade do perfil; os demais só leem. Também é possível seguir e deixar de seguir autores, ver seguidores e quem o autor segue.
 
-No desktop, a conta logada aparece como um balão redondo com a foto; ao passar o mouse ou focar pelo teclado, abre o menu com editar perfil, configurações e sair. No celular, o hambúrguer tem seções separadas por linhas finas, com a foto e o nome na seção de conta e configurações no fim. A tela `/Configuracoes` reúne os dados da conta, o interruptor de perfil público e os links dos documentos legais.
+No desktop, o botão Menu mostra a foto de quem entrou e abre, no clique, navegação, perfil, editar perfil, configurações e sair; sem sessão, o mesmo painel oferece o login. No celular, o hambúrguer tem seções separadas por linhas finas, com a foto e o nome na seção de conta e configurações no fim. A tela `/Configuracoes` reúne os dados da conta, o interruptor de perfil público e os links dos documentos legais.
 
 O aceite dos Termos de Uso e da Política de Privacidade é obrigatório depois do login. Sem ele, as ações da conta ficam bloqueadas.
 

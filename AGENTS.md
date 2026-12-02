@@ -195,15 +195,16 @@ barra: as abas da biblioteca (`LibraryNav`) ficam inline acima da lista, dentro
 da home, e nao alteram a barra inferior.
 
 O hamburguer do celular tem tres faixas: no cabecalho, logo + conta
-(`MenuDoPerfil variante="mobile"`, com foto e "Editar perfil") + o X; no meio,
+(`MenuDoPerfil`, com foto e "Editar perfil") + o X; no meio,
 a navegacao, que e a unica parte rolavel; no rodape fixo, configuracoes e sair.
 O rodape usa `pb-[calc(1rem+env(safe-area-inset-bottom))]` para nao encostar na
-area de gestos. Sair abre a propria `ModalSair` da `BarraInferior` — nao a do
-`MenuDoPerfil`, senao haveria duas confirmacoes com os mesmos `id`. No desktop,
-`MenuDoPerfil` troca o nome pela foto redonda; o dropdown abre no hover e no
-teclado com editar perfil, configuracoes e sair. A tela `/Configuracoes` fica em
-`src/components/Configuracoes` e usa `obterPerfilProprio`/`salvarPerfil` para o
-interruptor de perfil publico.
+area de gestos. Sair abre a propria `ModalSair` da `BarraInferior`, senao haveria
+duas confirmacoes com os mesmos `id`. No desktop, o botao `Menu`
+(`MenuDoSiteDesktop`) mostra a foto de quem entrou e abre, no clique, a mesma
+navegacao, perfil, editar perfil, configuracoes e sair; sem sessao, o mesmo painel
+oferece o login. O menu fecha no Esc, no clique fora e no historico. A tela
+`/Configuracoes` fica em `src/components/Configuracoes` e usa
+`obterPerfilProprio`/`salvarPerfil` para o interruptor de perfil publico.
 
 ## Conta: inativar e excluir
 

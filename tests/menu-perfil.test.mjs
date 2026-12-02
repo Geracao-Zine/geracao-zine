@@ -11,48 +11,47 @@ function ler(rel) {
 }
 
 const navbar = ler("src/components/Navbar/index.tsx");
-const menu = ler("src/components/MenuDoPerfil/index.tsx");
+const menuDesktop = ler("src/components/MenuDoSiteDesktop/index.tsx");
+const menuMobile = ler("src/components/MenuDoPerfil/index.tsx");
 const avatar = ler("src/components/AvatarDoUsuario/index.tsx");
 
-test("no desktop o nome sai e a foto vira o botao do menu", () => {
-        assert.match(navbar, /import MenuDoPerfil from "@\/components\/MenuDoPerfil"/);
-        assert.match(navbar, /sessao\.status === "autenticado" \? <MenuDoPerfil \/> : <BotaoEntrar \/>/);
-        assert.match(menu, /<AvatarDoUsuario user=\{user\} className="h-10 w-10 text-sm" \/>/);
-        assert.match(menu, /aria-haspopup="menu"/);
-        assert.match(menu, /aria-expanded=\{aberto\}/);
-        assert.match(menu, /aria-label=\{`Abrir menu de \$\{nome\}`\}/);
+test("a navbar do desktop usa o menu do site", () => {
+        assert.match(navbar, /import MenuDoSiteDesktop from "@\/components\/MenuDoSiteDesktop"/);
+        assert.match(navbar, /<MenuDoSiteDesktop \/>/);
+        assert.ok(!navbar.includes("<MenuDoPerfil"), "a conta do desktop vive no menu do site");
 });
 
-test("o menu do perfil abre no hover e tambem no teclado", () => {
-        assert.match(menu, /onMouseEnter=\{\(\) => setAberto\(true\)\}/);
-        assert.match(menu, /onMouseLeave=\{\(\) => \{/);
-        assert.match(menu, /onFocus=\{\(\) => \{/);
-        assert.match(menu, /onBlur=\{\(evento\) => \{/);
-        assert.match(menu, /evento\.key === "Escape"/);
+test("o menu do site abre, fecha no Esc e fecha ao clicar fora", () => {
+        assert.match(menuDesktop, /aria-haspopup="menu"/);
+        assert.match(menuDesktop, /aria-expanded=\{aberto\}/);
+        assert.match(menuDesktop, /aria-controls="menu-do-site-desktop-opcoes"/);
+        assert.match(menuDesktop, /role="menu"/);
+        assert.match(menuDesktop, /evento\.key === "Escape"/);
+        assert.match(menuDesktop, /document\.addEventListener\("mousedown", fecharFora\)/);
 });
 
-test("o hover mostra editar perfil, configuracoes e sair", () => {
-        assert.match(menu, /href="\/Perfil\/editar"/);
-        assert.match(menu, /href="\/Configuracoes"/);
-        assert.match(menu, /Editar perfil/);
-        assert.match(menu, /Configurações/);
-        assert.match(menu, /Sair/);
-        assert.match(menu, /<ModalSair/);
+test("o menu do site repete as acoes do menu mobile", () => {
+        assert.match(menuDesktop, /<NavLinks variante="menu" onClick=\{fechar\} \/>/);
+        assert.match(menuDesktop, /href="\/Perfil\/editar"/);
+        assert.match(menuDesktop, /Editar perfil/);
+        assert.match(menuDesktop, /href="\/Configuracoes"/);
+        assert.match(menuDesktop, /Configurações/);
+        assert.match(menuDesktop, /\n\s*Sair\n/);
+        assert.match(menuDesktop, /<ModalSair/);
+});
+
+test("o menu do site mostra o login para quem esta deslogado", () => {
+        assert.match(menuDesktop, /<BotaoEntrar onNavegar=\{fechar\} \/>/);
 });
 
 test("sair pede confirmacao e fecha o menu so depois da desconexao", () => {
-        // No desktop o clique fecha o dropdown antes de abrir a confirmacao.
-        assert.match(menu, /setAberto\(false\);\s*\n\s*setConfirmandoSaida\(true\);/);
-        assert.match(menu, /await desconectar\(\);/);
-        assert.match(menu, /<ModalSair/);
+        assert.match(menuDesktop, /setAberto\(false\);\s*\n\s*setConfirmandoSaida\(true\);/);
+        assert.match(menuDesktop, /await desconectar\(\);/);
+        assert.match(menuDesktop, /setConfirmandoSaida\(false\);\s*\n\s*setAberto\(false\)/);
 });
 
-test("no mobile a conta nao repete configuracoes nem sair", () => {
-        // As duas desceram para o rodape do hamburguer: aqui so ficam a
-        // identidade e o atalho para editar o perfil, que cabem no cabecalho.
-        const inicio = menu.indexOf('if (variante === "mobile")');
-        const desktop = menu.indexOf('className="relative"');
-        const mobile = menu.slice(inicio, desktop);
+test("o menu do perfil mobile so tem identidade e editar perfil", () => {
+        const mobile = menuMobile;
         assert.ok(mobile.includes("menu-perfil-mobile"));
         assert.match(mobile, /Editar perfil/);
         assert.ok(!mobile.includes('href="/Configuracoes"'), "configuracoes vive no rodape do menu");
@@ -61,10 +60,9 @@ test("no mobile a conta nao repete configuracoes nem sair", () => {
 });
 
 test("o mobile mostra a foto no item de perfil", () => {
-        assert.match(menu, /if \(variante === "mobile"\)/);
-        assert.match(menu, /href=\{`\/Perfil\/\$\{user\.id\}`\}/);
-        assert.match(menu, /<AvatarDoUsuario user=\{user\} className="h-11 w-11 text-base" \/>/);
-        assert.match(menu, /data-testid="menu-perfil-mobile"/);
+        assert.match(menuMobile, /href=\{`\/Perfil\/\$\{user\.id\}`\}/);
+        assert.match(menuMobile, /<AvatarDoUsuario user=\{user\} className="h-11 w-11 text-base" \/>/);
+        assert.match(menuMobile, /data-testid="menu-perfil-mobile"/);
 });
 
 test("sem foto, o avatar cai na inicial para nao virar um circulo vazio", () => {

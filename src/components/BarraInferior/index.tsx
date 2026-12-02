@@ -117,7 +117,7 @@ export default function BarraInferior(): JSX.Element {
 						</Link>
 
 						{sessao.status === "autenticado" ? (
-							<MenuDoPerfil variante="mobile" onNavegar={() => setAberto(false)} />
+							<MenuDoPerfil onNavegar={() => setAberto(false)} />
 						) : (
 							<div className="flex-1" />
 						)}

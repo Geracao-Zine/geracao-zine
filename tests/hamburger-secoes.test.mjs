@@ -16,7 +16,7 @@ const navLinks = ler("src/components/NavLinks/index.tsx");
 test("o cabecalho do hamburguer tem marca, conta e o X, nesta ordem", () => {
         const cabecalho = barra.indexOf('className="flex shrink-0 items-center gap-3 px-4 py-3"');
         const marca = barra.indexOf("logotipo geracao zine", cabecalho);
-        const conta = barra.indexOf('<MenuDoPerfil variante="mobile"', cabecalho);
+        const conta = barra.indexOf('<MenuDoPerfil', cabecalho);
         const fechar = barra.indexOf('aria-label="Fechar menu"', cabecalho);
 
         assert.ok(cabecalho > -1, "o cabecalho precisa existir");
@@ -27,7 +27,7 @@ test("o cabecalho do hamburguer tem marca, conta e o X, nesta ordem", () => {
 
 test("o hamburguer mobile mostra o perfil com foto", () => {
         assert.match(barra, /<NavLinks variante="menu" onClick=\{\(\) => setAberto\(false\)\} \/>/);
-        assert.match(barra, /<MenuDoPerfil variante="mobile" onNavegar=\{\(\) => setAberto\(false\)\} \/>/);
+        assert.match(barra, /<MenuDoPerfil onNavegar=\{\(\) => setAberto\(false\)\} \/>/);
         assert.match(navLinks, /variante\?: "topo" \| "barra" \| "menu"/);
 });
 
