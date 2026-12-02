@@ -171,26 +171,85 @@ export default function CriarZine(): JSX.Element {
                                         </article>
                                 </div>
 
-                                <section aria-labelledby="create-como-funciona" className="mt-12">
-                                        <h2 id="create-como-funciona" className="text-lg font-bold">
-                                                O caminho até o PDF
-                                        </h2>
-                                        <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                                                {STEPS.map((step, index) => (
-                                                        <li
-                                                                key={step.id}
-                                                                className="rounded-xl border border-zinc-200 bg-[var(--surface)] p-4 dark:border-zinc-800"
-                                                        >
-                                                                <span className="text-xs font-semibold text-[var(--accent)]">
-                                                                        Etapa {index + 1}
-                                                                </span>
-                                                                <p className="mt-1 font-semibold">{step.label}</p>
-                                                                <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
-                                                                        {step.description}
-                                                                </p>
-                                                        </li>
-                                                ))}
-                                        </ol>
+                                <section aria-labelledby="create-como-funciona" className="mt-14">
+                                        <div className="max-w-2xl">
+                                                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--muted)]">
+                                                        O percurso
+                                                </p>
+                                                <h2
+                                                        id="create-como-funciona"
+                                                        className="mt-2 text-2xl font-bold md:text-3xl"
+                                                >
+                                                        O caminho até o PDF
+                                                </h2>
+                                                <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] md:text-base">
+                                                        Quatro etapas em sequência, da capa à dobra. A trilha mostra
+                                                        o que vem em cada parada até o zine ficar pronto para imprimir.
+                                                </p>
+                                        </div>
+
+                                        <div
+                                                className="relative mt-12 md:mt-16"
+                                                data-testid="trilha-etapas"
+                                        >
+                                                <svg
+                                                        aria-hidden
+                                                        className="pointer-events-none absolute inset-0 hidden h-full w-full md:block"
+                                                        viewBox="0 0 1000 496"
+                                                        preserveAspectRatio="none"
+                                                >
+                                                        <path
+                                                                d="M 125 208 L 375 288 L 625 208 L 875 288"
+                                                                fill="none"
+                                                                stroke="var(--purple)"
+                                                                strokeWidth="2"
+                                                                strokeDasharray="2 12"
+                                                                strokeLinecap="round"
+                                                                vectorEffect="non-scaling-stroke"
+                                                        />
+                                                </svg>
+                                                <div
+                                                        aria-hidden
+                                                        className="absolute bottom-6 left-5 top-6 w-px border-l border-dashed border-[var(--purple)]/50 md:hidden"
+                                                />
+                                                <ol className="relative z-10 space-y-5 md:grid md:grid-cols-4 md:grid-rows-[13rem_5rem_13rem] md:space-y-0">
+                                                        {STEPS.map((step, index) => {
+                                                                const abaixo = index % 2 === 1;
+                                                                const noDesktop = abaixo
+                                                                        ? "md:top-[-1.25rem] md:bottom-auto"
+                                                                        : "md:top-auto md:bottom-[-1.25rem]";
+
+                                                                return (
+                                                                        <li
+                                                                                key={step.id}
+                                                                                className="relative pl-12 md:px-2.5 md:pl-0"
+                                                                                style={{
+                                                                                        gridColumnStart: index + 1,
+                                                                                        gridRowStart: abaixo ? 3 : 1,
+                                                                                }}
+                                                                        >
+                                                                                <article className="flex h-full flex-col rounded-2xl border border-zinc-300 bg-[var(--surface)] p-5 shadow-sm dark:border-zinc-700">
+                                                                                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+                                                                                                Etapa {index + 1}
+                                                                                        </p>
+                                                                                        <p className="mt-2 font-semibold leading-snug">
+                                                                                                {step.label}
+                                                                                        </p>
+                                                                                        <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+                                                                                                {step.description}
+                                                                                        </p>
+                                                                                </article>
+                                                                                <span
+                                                                                        aria-hidden
+                                                                                        className={`absolute left-0 top-5 z-20 flex h-10 w-10 items-center justify-center rounded-full border-4 border-[var(--background)] bg-[var(--purple-dark)] text-xs font-bold text-white md:left-1/2 md:-translate-x-1/2 ${noDesktop}`}
+                                                                                >
+                                                                                        {index + 1}
+                                                                                </span>
+                                                                        </li>
+                                                                );
+                                                        })}
+                                                </ol>
+                                        </div>
                                 </section>
                         </section>
                 </main>

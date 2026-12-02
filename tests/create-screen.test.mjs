@@ -24,6 +24,14 @@ test("a tela Create oferece zine novo e retomada do rascunho", async () => {
         assert.doesNotMatch(tela, /<ZineWizard/);
 });
 
+test("o caminho ate o PDF alterna as etapas em zigzag", async () => {
+        const tela = await ler("src/components/CriarZine/index.tsx");
+
+        assert.match(tela, /data-testid="trilha-etapas"/);
+        assert.match(tela, /M 125 208 L 375 288 L 625 208 L 875 288/);
+        assert.match(tela, /gridRowStart: abaixo \? 3 : 1/);
+});
+
 test("os botoes de criar apontam para a tela de entrada", async () => {
         const menu = await ler("src/components/NavLinks/index.tsx");
         const home = await ler("src/app/page.tsx");
