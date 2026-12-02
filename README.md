@@ -45,7 +45,7 @@ O projeto está em desenvolvimento ativo. O roadmap completo, com fases, tarefas
 - Configurações da conta com inativação reversível (o próximo login reativa) e exclusão lógica em cascata (conta e zines ficam inativos, sem apagar linhas), ambas com modal de confirmação.
 - Editor livre com texto, título, formas, seleção, arraste, redimensionamento, ordem de empilhamento, trava, página em branco e cor de fundo.
 - Termos de Uso, Política de Privacidade e aceite legal obrigatório.
-- Página de Apoio (`/Support`) com Pix, Apoia.se e transparência de custos.
+- Página de Apoio (`/Support`) com Apoia.se e transparência de custos.
 - Mais de 850 testes automatizados no CI com Postgres; build, tipagem e lint verdes.
 - Empacotamento em Docker para VPS, com deploy via GitHub Actions + GHCR + Coolify, TLS e rollback documentados.
 
@@ -138,7 +138,7 @@ src/
 │   ├── Library/          # Redirecionamento da biblioteca antiga e leitura de um zine
 │   ├── Perfil/           # Perfil público e edição do próprio perfil
 │   ├── Configuracoes/    # Conta, perfil público e documentos legais
-│   ├── Support/          # Apoio via Pix e Apoia.se
+│   ├── Support/          # Apoio via Apoia.se
 │   ├── api/              # Auth, zines, autores e aceite legal
 │   ├── termos/           # Termos de Uso
 │   ├── privacidade/      # Política de Privacidade

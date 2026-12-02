@@ -71,12 +71,12 @@ institucionais ou imagens de compartilhamento.
 
 ## Apoio financeiro
 
-A página `/Support` lê os dados públicos de `src/lib/apoio.ts`. A chave Pix no
-CPF é pública por decisão do mantenedor; não a esconda em variável de ambiente.
-O Apoia.se ainda está em criação: enquanto `apoiaSe.emCriacao` for `true`, a
-página mostra o aviso e mantém o link combinado. Ao trocar a URL real, atualize
-a constante e o aviso juntos. Taxas de plataforma mudam; confira na fonte antes
-de alterar o texto de transparência.
+A página `/Support` lê `src/lib/apoio.ts` e oferece um único canal: Apoia.se.
+Não exponha chave Pix nem dados bancários no código. O perfil do Apoia.se ainda
+está em criação: enquanto `apoiaSe.emCriacao` for `true`, a página mostra o
+aviso e mantém o link combinado. Ao trocar a URL real, atualize a constante e o
+aviso juntos. Taxas de plataforma mudam; confira na fonte antes de alterar o
+texto de transparência.
 
 ## Login com Google
 

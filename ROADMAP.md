@@ -33,7 +33,7 @@ Levantamento refeito em 01/12/2026, sobre a `master` em `361e991`, depois das fa
 - Perfil público do autor com `@handle`, bio, edição pelo dono, perfil desligável, seguir/deixar de seguir e lista de conexões.
 - Configurações da conta com inativação reversível e exclusão lógica em cascata; inativar esconde perfil e zines públicos e entrar de novo reativa, enquanto excluir desativa conta e zines sem apagar linhas.
 - Editor livre com texto, título, formas, seleção, arraste, redimensionamento, ordem de empilhamento, trava, página em branco e cor de fundo por zine/página.
-- Termos, Política de Privacidade e aceite legal obrigatório; página de apoio com Pix, Apoia.se e transparência de custos.
+- Termos, Política de Privacidade e aceite legal obrigatório; página de apoio com Apoia.se e transparência de custos.
 - Deploy em Docker com Nginx, TLS e rollback documentados; deploy automatizado por GitHub Actions + GHCR + Coolify.
 
 **O que falta**
@@ -348,9 +348,9 @@ Situação atual: 10.1, 10.3, 10.5 e 10.6 estão entregues. As próximas indepen
 
 - [x] Testes automatizados do motor de diagramação (quebra de linha, ajuste de fonte, imposição por dobra). Feito: mais de 850 testes no CI com Postgres, incluindo `templates`, `folds`, `print-marks`, `print-mode`, `panel-layout`, `font-fit` e `preview-parity`.
 - [x] CI no GitHub Actions: lint, typecheck e testes em cada PR, com Postgres de serviço; na `master` também publica a imagem no GHCR e dispara o Coolify. Feito em `.github/workflows/deploy.yml`.
-- [x] `AGENTS.md` com as convenções do projeto para contribuições assistidas. Feito: o arquivo reúne arquitetura, comandos, regras de teste com Postgres, convenções de produto e o registro da chave Pix pública.
+- [x] `AGENTS.md` com as convenções do projeto para contribuições assistidas. Feito: o arquivo reúne arquitetura, comandos, regras de teste com Postgres, convenções de produto e as convenções de apoio financeiro.
 - [x] Biblioteca com zines reais publicados. Feito em #60: a home lista zines públicos de outros autores, com busca e filtro por dobra.
-- [x] Página de apoio com meios de contribuição. Feito: Pix e Apoia.se, com transparência de custos.
+- [x] Página de apoio com Apoia.se. Feito: canal recorrente, propaganda do projeto e transparência de custos.
 - [ ] Internacionalização, se houver demanda.
 - [ ] Acessibilidade auditada com leitor de tela. O texto alternativo das imagens (7.9, issue #54) é pré-requisito.
 - [x] Debounce na gravação do rascunho (era 4.5): `localStorage` grava a cada 250 ms e a conta a cada 800 ms, com liberação ao sair ou esconder a aba.
@@ -358,14 +358,13 @@ Situação atual: 10.1, 10.3, 10.5 e 10.6 estão entregues. As próximas indepen
 ### Apoio financeiro
 
 O apoio precisa ser fácil de encontrar, barato de operar e transparente sobre
-taxas. A ordem abaixo é intencional: primeiro o canal imediato, depois o
-recorrente, depois a campanha e, por último, o complemento internacional.
+taxas. O canal principal é o apoio recorrente; campanhas e complementos entram
+depois que a base estiver estável.
 
-- [x] **URGENTE: Pix na página `/Support`.** Feito: chave no CPF do
-      mantenedor, nome do titular, Banco do Brasil, botão de copiar e aviso de
-      que é apoio voluntário. O Pix não cobra taxa da plataforma; eventual
-      tarifa do banco fica na conta receptora.
-- [ ] **URGENTE: Apoia.se.** A `/Support` já aponta para
+- [x] **Canal único de apoio: Apoia.se.** Feito: a `/Support` apresenta o
+      Apoia.se, o que o apoio mantém e a transparência de custos. A chave Pix e
+      o botão de copiar foram removidos.
+- [ ] **URGENTE: criar perfil no Apoia.se.** A `/Support` já aponta para
       `https://apoia.se/geracaozine`, com aviso de perfil em criação. Falta criar
       o perfil real, confirmar a URL e trocar `emCriacao` para `false` em
       `src/lib/apoio.ts`.
@@ -377,14 +376,13 @@ recorrente, depois a campanha e, por último, o complemento internacional.
 - [ ] **PRÓXIMO: campanha com meta e prazo (Catarse ou Benfeitoria).** Escolher
       um marco concreto, como “editor livre estilo Canva” ou “imagem na página”,
       e definir meta, prazo, orçamento e recompensas. Campanha com meta converte
-      melhor do que pedido genérico, mas só começa depois de Pix e Apoia.se no
-      ar.
+      melhor do que pedido genérico, mas só começa depois do Apoia.se no ar.
 - [ ] **COMPLEMENTO: GitHub Sponsors ou Open Collective.** Avaliar para
       desenvolvedores do exterior que chegam pelo repositório. Exige perfil
       fiscal, critérios de repasse e alguém para responder às doações.
 - [x] **Transparência de custos na `/Support`.** Feito: o que o apoio cobre
       (hospedagem, banco de dados, domínio, manutenção e novas funcionalidades),
-      taxas de Pix, Apoia.se e campanhas, e o compromisso de publicar o resumo
+      taxas do Apoia.se e de campanhas, e o compromisso de publicar o resumo
       mensal quando os custos fecharem.
 
 ### Pendências jurídicas para o MVP

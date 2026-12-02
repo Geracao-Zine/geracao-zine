@@ -89,7 +89,7 @@ Os detalhes ficam na nossa **Política de Privacidade**: [Política de Privacida
 ## 10. Código aberto, apoio financeiro e doações
 
 - O código do Geração Zine é aberto e está disponível no GitHub. A licença do código é uma coisa; estes Termos regulam o **uso do serviço hospedado** por nós. Quem quiser rodar o projeto por conta própria deve seguir a licença do repositório.
-- Se você contribuir financeiramente (por Pix, assinatura recorrente, financiamento coletivo ou outro meio), isso é um **apoio voluntário** para manter e desenvolver o projeto. Salvo quando houver uma oferta clara em contrário no momento do apoio, ele não dá direito a recursos exclusivos, a participação societária nem a influência sobre o conteúdo dos usuários.
+- Se você contribuir financeiramente (por Apoia.se, assinatura recorrente, financiamento coletivo ou outro meio), isso é um **apoio voluntário** para manter e desenvolver o projeto. Salvo quando houver uma oferta clara em contrário no momento do apoio, ele não dá direito a recursos exclusivos, a participação societária nem a influência sobre o conteúdo dos usuários.
 - Usos do serviço que venham a ser pagos no futuro terão preço, condições e prazos de cancelamento informados claramente antes da contratação.
 
 ## 11. Para beta testers
