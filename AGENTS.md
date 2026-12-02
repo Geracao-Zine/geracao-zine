@@ -194,8 +194,12 @@ O menu e o mesmo em todas as telas. Nenhuma pagina desenha controles proprios na
 barra: as abas da biblioteca (`LibraryNav`) ficam inline acima da lista, dentro
 da home, e nao alteram a barra inferior.
 
-O hamburguer do celular usa secoes com separadores finos: navegacao, conta
-(`MenuDoPerfil variante="mobile"`, com foto) e configuracoes no fim. No desktop,
+O hamburguer do celular tem tres faixas: no cabecalho, logo + conta
+(`MenuDoPerfil variante="mobile"`, com foto e "Editar perfil") + o X; no meio,
+a navegacao, que e a unica parte rolavel; no rodape fixo, configuracoes e sair.
+O rodape usa `pb-[calc(1rem+env(safe-area-inset-bottom))]` para nao encostar na
+area de gestos. Sair abre a propria `ModalSair` da `BarraInferior` — nao a do
+`MenuDoPerfil`, senao haveria duas confirmacoes com os mesmos `id`. No desktop,
 `MenuDoPerfil` troca o nome pela foto redonda; o dropdown abre no hover e no
 teclado com editar perfil, configuracoes e sair. A tela `/Configuracoes` fica em
 `src/components/Configuracoes` e usa `obterPerfilProprio`/`salvarPerfil` para o
@@ -333,6 +337,14 @@ Para conferir layout de verdade, use Playwright direto (`pip install playwright`
 SVGs. Para provar ausencia de cor, conte pixels do screenshot por faixa de
 matiz — e mais confiavel que olhar. Crie uma rota temporaria de fixture em
 `src/app/<nome>/page.tsx` e **apague antes do commit**.
+
+Para testar estados de sessao sem banco, suba `next build && npx next start -p
+<porta>` e use `page.route` para responder `/api/auth/me` (200 com
+`{"user":{...,"legalAccepted":true}}` ou 401), `/api/auth/config`
+(`{"googleClientId":null}`) e `/api/zines**`. `legalAccepted: true` e obrigatorio:
+sem ele o `ModalAceiteLegal` cobre a tela e intercepta todos os cliques. Use
+`viewport={"width":390,"height":844}` — o navegador do agente abre em 1920px, onde
+o menu mobile (`md:hidden`) nem renderiza.
 
 O dev server nem sempre esta na porta que se espera: `npm run dev` reclama
 "Another next dev server is already running" e reaproveita a que existir
