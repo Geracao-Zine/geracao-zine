@@ -41,9 +41,23 @@ test("o hover mostra editar perfil, configuracoes e sair", () => {
 });
 
 test("sair pede confirmacao e fecha o menu so depois da desconexao", () => {
-        assert.match(menu, /onClick=\{\(\) => setConfirmandoSaida\(true\)\}/);
+        // No desktop o clique fecha o dropdown antes de abrir a confirmacao.
+        assert.match(menu, /setAberto\(false\);\s*\n\s*setConfirmandoSaida\(true\);/);
         assert.match(menu, /await desconectar\(\);/);
         assert.match(menu, /<ModalSair/);
+});
+
+test("no mobile a conta nao repete configuracoes nem sair", () => {
+        // As duas desceram para o rodape do hamburguer: aqui so ficam a
+        // identidade e o atalho para editar o perfil, que cabem no cabecalho.
+        const inicio = menu.indexOf('if (variante === "mobile")');
+        const desktop = menu.indexOf('className="relative"');
+        const mobile = menu.slice(inicio, desktop);
+        assert.ok(mobile.includes("menu-perfil-mobile"));
+        assert.match(mobile, /Editar perfil/);
+        assert.ok(!mobile.includes('href="/Configuracoes"'), "configuracoes vive no rodape do menu");
+        assert.ok(!mobile.includes("Sair"), "sair vive no rodape do menu");
+        assert.ok(!mobile.includes("<ModalSair"), "nao ha duas confirmacoes de saida na tela");
 });
 
 test("o mobile mostra a foto no item de perfil", () => {

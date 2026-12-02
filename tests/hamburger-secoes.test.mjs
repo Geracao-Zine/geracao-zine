@@ -13,12 +13,16 @@ function ler(rel) {
 const barra = ler("src/components/BarraInferior/index.tsx");
 const navLinks = ler("src/components/NavLinks/index.tsx");
 
-test("o hamburguer usa secoes com separadores finos", () => {
-        for (const titulo of ["Navegação", "Conta"]) {
-                assert.match(barra, new RegExp(titulo));
-        }
-        const separadores = barra.match(/<hr className="border-t border-zinc-200 dark:border-zinc-800" \/>/g) ?? [];
-        assert.ok(separadores.length >= 2, "cada secao precisa de uma linha discreta antes");
+test("o cabecalho do hamburguer tem marca, conta e o X, nesta ordem", () => {
+        const cabecalho = barra.indexOf('className="flex shrink-0 items-center gap-3 px-4 py-3"');
+        const marca = barra.indexOf("logotipo geracao zine", cabecalho);
+        const conta = barra.indexOf('<MenuDoPerfil variante="mobile"', cabecalho);
+        const fechar = barra.indexOf('aria-label="Fechar menu"', cabecalho);
+
+        assert.ok(cabecalho > -1, "o cabecalho precisa existir");
+        assert.ok(marca > cabecalho, "a marca abre o cabecalho");
+        assert.ok(conta > marca, "a conta fica entre a marca e o X");
+        assert.ok(fechar > conta, "o X fecha o cabecalho");
 });
 
 test("o hamburguer mobile mostra o perfil com foto", () => {
@@ -27,11 +31,37 @@ test("o hamburguer mobile mostra o perfil com foto", () => {
         assert.match(navLinks, /variante\?: "topo" \| "barra" \| "menu"/);
 });
 
-test("configuracoes e a ultima secao do hamburguer", () => {
-        const conta = barra.indexOf('<MenuDoPerfil variante="mobile"');
-        const configuracoes = barra.indexOf('href="/Configuracoes"');
-        assert.ok(conta > -1, "a secao de conta precisa existir");
-        assert.ok(configuracoes > conta, "configuracoes precisa vir depois da conta");
-        assert.match(barra, /aria-label="Configurações"/);
-        assert.match(barra, /Configurações/);
+test("configuracoes e sair ficam no rodape, fora da area rolavel", () => {
+        const rolagem = barra.indexOf('<div className="flex-1 overflow-y-auto px-5 pt-2">');
+        const rodape = barra.indexOf("shrink-0 border-t border-zinc-200");
+
+        assert.ok(rolagem > -1, "a navegacao rola");
+        assert.ok(rodape > rolagem, "o rodape vem depois e nao rola com a lista");
+
+        // Recorte, e nao `indexOf` no arquivo todo: "Sair" tambem aparece em
+        // `ModalSair`, que e importado antes da area rolavel.
+        const rolavel = barra.slice(rolagem, rodape);
+        const rodapeFinal = barra.slice(rodape);
+
+        assert.match(rodapeFinal, /href="\/Configuracoes"/);
+        assert.match(rodapeFinal, /\n\s*Sair\n/);
+        assert.ok(!rolavel.includes('href="/Configuracoes"'), "configuracoes nao rola com a lista");
+        assert.ok(!rolavel.includes("HiOutlineArrowRightOnRectangle"), "sair nao rola com a lista");
+});
+
+test("o rodape respeita a area segura do aparelho", () => {
+        assert.match(barra, /pb-\[calc\(1rem\+env\(safe-area-inset-bottom\)\)\]/);
+});
+
+test("sair pede confirmacao em vez de desconectar na hora", () => {
+        assert.match(barra, /onClick=\{\(\) => setConfirmandoSaida\(true\)\}/);
+        assert.match(barra, /<ModalSair/);
+        assert.ok(
+                !barra.includes("void desconectar();"),
+                "o clique em Sair nao pode desconectar sem confirmacao",
+        );
+});
+
+test("a saida so fecha o menu depois que a desconexao termina", () => {
+        assert.match(barra, /await desconectar\(\);\s*\n\s*setConfirmandoSaida\(false\);\s*\n\s*setAberto\(false\)/);
 });

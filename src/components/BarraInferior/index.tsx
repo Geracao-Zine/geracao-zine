@@ -3,11 +3,16 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type JSX } from "react";
+import { useCallback, useEffect, useState, type JSX } from "react";
 import { GrMenu, GrClose } from "react-icons/gr";
-import { HiOutlineCog6Tooth, HiOutlineHome } from "react-icons/hi2";
+import {
+	HiOutlineArrowRightOnRectangle,
+	HiOutlineCog6Tooth,
+	HiOutlineHome,
+} from "react-icons/hi2";
 import logo from "@/assets/GeraçãoZine.png";
 import BotaoEntrar from "@/components/BotaoEntrar";
+import ModalSair from "@/components/BotaoEntrar/ModalSair";
 import MenuDoPerfil from "@/components/MenuDoPerfil";
 import NavLinks from "@/components/NavLinks";
 import { useSession } from "@/hooks/useSession";
@@ -22,9 +27,23 @@ import { useSession } from "@/hooks/useSession";
  */
 export default function BarraInferior(): JSX.Element {
 	const caminho = usePathname();
-	const { sessao } = useSession();
+	const { sessao, desconectar } = useSession();
 	const [aberto, setAberto] = useState(false);
+	const [confirmandoSaida, setConfirmandoSaida] = useState(false);
+	const [saindo, setSaindo] = useState(false);
 	const inicio = caminho === "/";
+
+	const confirmarSaida = useCallback(async (): Promise<void> => {
+		setSaindo(true);
+
+		try {
+			await desconectar();
+			setConfirmandoSaida(false);
+			setAberto(false);
+		} finally {
+			setSaindo(false);
+		}
+	}, [desconectar]);
 
 	useEffect(() => {
 		if (!aberto) {
@@ -89,14 +108,31 @@ export default function BarraInferior(): JSX.Element {
 					aria-label="Menu do site"
 					className="fixed inset-0 z-[60] flex flex-col bg-[var(--background)] text-[var(--foreground)] md:hidden"
 				>
-					<div className="flex items-center justify-between px-4 py-3">
-						<Image width={72} height={72} alt="logotipo geracao zine" src={logo} />
-						<button type="button" onClick={() => setAberto(false)} aria-label="Fechar menu">
+					{/* Cabecalho: marca, conta e o X. A conta fica aqui, e nao numa
+					    secao, porque e o unico conteudo que precisa estar a vista
+					    sempre que o menu abre. */}
+					<div className="flex shrink-0 items-center gap-3 px-4 py-3">
+						<Link href="/" onClick={() => setAberto(false)} className="shrink-0">
+							<Image width={72} height={72} alt="logotipo geracao zine" src={logo} />
+						</Link>
+
+						{sessao.status === "autenticado" ? (
+							<MenuDoPerfil variante="mobile" onNavegar={() => setAberto(false)} />
+						) : (
+							<div className="flex-1" />
+						)}
+
+						<button
+							type="button"
+							onClick={() => setAberto(false)}
+							aria-label="Fechar menu"
+							className="shrink-0"
+						>
 							<GrClose aria-hidden size={24} />
 						</button>
 					</div>
 
-					<div className="flex flex-1 flex-col overflow-y-auto px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-2">
+					<div className="flex-1 overflow-y-auto px-5 pt-2">
 						<section aria-labelledby="menu-navegacao" className="py-3">
 							<p
 								id="menu-navegacao"
@@ -107,44 +143,51 @@ export default function BarraInferior(): JSX.Element {
 							<NavLinks variante="menu" onClick={() => setAberto(false)} />
 						</section>
 
-						<hr className="border-t border-zinc-200 dark:border-zinc-800" />
-
-						{sessao.status === "autenticado" ? (
+						{sessao.status !== "autenticado" ? (
 							<>
-								<section aria-labelledby="menu-conta" className="py-3">
-									<p
-										id="menu-conta"
-										className="mb-1 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--muted)]"
-									>
-										Conta
-									</p>
-									<MenuDoPerfil variante="mobile" onNavegar={() => setAberto(false)} />
-								</section>
-
 								<hr className="border-t border-zinc-200 dark:border-zinc-800" />
-
-								<section aria-label="Configurações" className="py-3">
-									<Link
-										href="/Configuracoes"
-										onClick={() => setAberto(false)}
-										className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-base font-medium text-[var(--foreground)] transition-colors hover:bg-zinc-900/5 dark:hover:bg-white/10"
-									>
-										<HiOutlineCog6Tooth
-											aria-hidden
-											className="h-5 w-5 shrink-0 text-[var(--muted)]"
-										/>
-										Configurações
-									</Link>
+								<section aria-label="Entrar na conta" className="py-4">
+									<BotaoEntrar onNavegar={() => setAberto(false)} />
 								</section>
 							</>
-						) : (
-							<section aria-label="Entrar na conta" className="py-4">
-								<BotaoEntrar onNavegar={() => setAberto(false)} />
-							</section>
-						)}
+						) : null}
 					</div>
+
+					{/* Rodape: o que fica no alcance do polegar. Configuracoes e Sair
+					    sao acoes de saida do site, nao navegacao, por isso descem. */}
+					{sessao.status === "autenticado" ? (
+						<div className="shrink-0 border-t border-zinc-200 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 dark:border-zinc-800">
+							<Link
+								href="/Configuracoes"
+								onClick={() => setAberto(false)}
+								className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-base font-medium text-[var(--foreground)] transition-colors hover:bg-zinc-900/5 dark:hover:bg-white/10"
+							>
+								<HiOutlineCog6Tooth
+									aria-hidden
+									className="h-5 w-5 shrink-0 text-[var(--muted)]"
+								/>
+								Configurações
+							</Link>
+
+							<button
+								type="button"
+								onClick={() => setConfirmandoSaida(true)}
+								className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-base font-medium text-[var(--accent-warm)] transition-colors hover:bg-zinc-900/5 dark:hover:bg-white/10"
+							>
+								<HiOutlineArrowRightOnRectangle aria-hidden className="h-5 w-5 shrink-0" />
+								Sair
+							</button>
+						</div>
+					) : null}
 				</div>
 			) : null}
+
+			<ModalSair
+				aberto={confirmandoSaida}
+				ocupado={saindo}
+				onCancelar={() => setConfirmandoSaida(false)}
+				onConfirmar={() => void confirmarSaida()}
+			/>
 		</>
 	);
 }

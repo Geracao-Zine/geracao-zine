@@ -70,12 +70,14 @@ export default function MenuDoPerfil({
         );
 
         if (variante === "mobile") {
+                // Vive no cabecalho do menu, entre o logo e o X: por isso e uma faixa
+                // horizontal e nao uma coluna. As duas acoes de saida ficam no rodape.
                 return (
-                        <div className="w-full space-y-1" data-testid="menu-perfil-mobile">
+                        <div className="min-w-0 flex-1" data-testid="menu-perfil-mobile">
                                 <Link
                                         href={`/Perfil/${user.id}`}
                                         onClick={onNavegar}
-                                        className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-zinc-900/5 dark:hover:bg-white/10"
+                                        className="flex min-w-0 items-center gap-3 rounded-xl py-1 transition-colors hover:bg-zinc-900/5 dark:hover:bg-white/10"
                                 >
                                         <AvatarDoUsuario user={user} className="h-11 w-11 text-base" />
                                         <span className="min-w-0">
@@ -88,24 +90,14 @@ export default function MenuDoPerfil({
                                         </span>
                                 </Link>
 
-                                <Link href="/Perfil/editar" onClick={onNavegar} className={ITEM}>
-                                        <HiOutlinePencil aria-hidden className="h-5 w-5 shrink-0 text-[var(--muted)]" />
+                                <Link
+                                        href="/Perfil/editar"
+                                        onClick={onNavegar}
+                                        className="flex items-center gap-1.5 rounded-xl py-1 text-sm font-semibold text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
+                                >
+                                        <HiOutlinePencil aria-hidden className="h-4 w-4 shrink-0" />
                                         Editar perfil
                                 </Link>
-
-                                <button
-                                        type="button"
-                                        onClick={() => setConfirmandoSaida(true)}
-                                        className={`${ITEM} text-[var(--accent-warm)]`}
-                                >
-                                        <HiOutlineArrowRightOnRectangle
-                                                aria-hidden
-                                                className="h-5 w-5 shrink-0"
-                                        />
-                                        Sair
-                                </button>
-
-                                {modal}
                         </div>
                 );
         }
