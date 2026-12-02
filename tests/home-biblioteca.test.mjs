@@ -18,7 +18,13 @@ test("a biblioteca passa a viver na home", () => {
         assert.match(home, /import BibliotecaDaHome from "@\/components\/BibliotecaDaHome"/);
         assert.match(home, /<BibliotecaDaHome \/>/);
         assert.match(biblioteca, /id="biblioteca"/);
-        assert.match(home, /href="#biblioteca"/, "o CTA da home rola ate a secao");
+});
+
+test("a home nao tem botao intermediario para a biblioteca", () => {
+        // A lista fica logo abaixo do botao de criar: um segundo CTA que so rolava
+        // ate a secao empurrava a biblioteca para fora da primeira tela.
+        assert.ok(!home.includes("Explorar Biblioteca"));
+        assert.ok(!home.includes('href="#biblioteca"'));
 });
 
 test("a home carrega a biblioteca publica, os zines da conta e os favoritos", () => {

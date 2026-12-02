@@ -7,7 +7,7 @@ export default function HomePage() {
 		<main className="min-h-[var(--altura-conteudo)] bg-[var(--background)] text-[var(--foreground)]">
 
 			{/* HERO */}
-			<section className="min-h-[var(--altura-conteudo)] max-w-6xl mx-auto text-center">
+			<section className="max-w-6xl mx-auto text-center pt-10 pb-12">
 
 				<div className="grid grid-cols-1 md:grid-cols-[1fr_auto] items-center mb-8">
 					{/* LOGO */}
@@ -41,13 +41,6 @@ export default function HomePage() {
 						className="px-8 py-3 rounded-full bg-[var(--purple-dark)] text-white font-semibold hover:opacity-90 transition"
 					>
 						Criar meu Zine
-					</a>
-
-					<a
-						href="#biblioteca"
-						className="px-8 py-3 rounded-full border border-zinc-300 hover:bg-[var(--surface)] transition"
-					>
-						Explorar Biblioteca
 					</a>
 				</div>
 
