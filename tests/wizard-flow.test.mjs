@@ -33,9 +33,18 @@ test("o hook persiste o rascunho e le o que foi salvo", () => {
 test("o rascunho salvo vence a semente vinda da URL", () => {
 	assert.match(
 		hook,
-		/if \(stored\) \{\s*setDraft\(stored\);/,
+		/if \(stored\) \{[^}]*pularSalvamentoInicial\.current = true;\s*setDraft\(stored\);/,
 		"recarregar nao pode voltar ao formulario vazio nem ao seed da URL"
 	);
+});
+
+test("o primeiro render nao grava o estado vazio por cima do rascunho", () => {
+	assert.match(
+		hook,
+		/pularSalvamentoInicial\.current = true;[\s\S]*?setDraft\(stored\)/,
+		"o pulo da gravacao inicial precisa acompanhar a leitura do rascunho"
+	);
+	assert.match(hook, /if \(pularSalvamentoInicial\.current\) \{/);
 });
 
 test("navegar entre etapas nao descarta o documento", () => {
@@ -85,12 +94,15 @@ test("as quatro etapas estao ligadas ao wizard", () => {
 	}
 });
 
-test("as rotas continuam delegando ao wizard e sem gerar PDF", () => {
-	for (const rota of ["src/app/Create/page.tsx", "src/app/Editor/page.tsx"]) {
-		const fonte = ler(rota);
-		assert.ok(fonte.includes("ZineWizard"), `${rota} deve usar o wizard`);
-		assert.ok(!/lib\/pdf/.test(fonte), `${rota} nao pode gerar PDF`);
-	}
+test("o editor delega ao wizard e a entrada da criacao nao abre o editor", () => {
+	const editor = ler("src/app/Editor/page.tsx");
+	const criar = ler("src/app/Create/page.tsx");
+
+	assert.ok(editor.includes("ZineWizard"), "Editor deve usar o wizard");
+	assert.ok(criar.includes("CriarZine"), "Create deve usar a tela de entrada");
+	assert.ok(!criar.includes("ZineWizard"), "Create nao pode abrir o editor");
+	assert.ok(!/lib\/pdf/.test(editor), "Editor nao pode gerar PDF");
+	assert.ok(!/lib\/pdf/.test(criar), "Create nao pode gerar PDF");
 });
 
 test("nenhum componente de tela persiste o rascunho por conta propria", () => {

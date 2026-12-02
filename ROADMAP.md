@@ -22,7 +22,7 @@ Levantamento refeito em 01/12/2026, sobre a `master` em `361e991`, depois das fa
 - Build, tipagem e lint verdes (`npm run build`, `npm run typecheck`, `npm run lint`).
 - Mais de 850 testes automatizados no CI com Postgres, todos passando. Sem `DATABASE_URL`, os blocos de banco são pulados e a suíte roda com total menor.
 - Rotas: `/`, `/Create`, `/Editor`, `/Library` (redireciona para `/#biblioteca`), `/Library/[id]`, `/Perfil/[id]`, `/Perfil/editar`, `/Configuracoes`, `/Support`, `/termos` e `/privacidade`.
-- Cadastro em quatro etapas com rascunho local (debounce de 250 ms) e retomada de onde parou.
+- Tela de entrada (`/Create`) para começar do zero ou continuar o rascunho, seguida do cadastro em quatro etapas com rascunho local (debounce de 250 ms).
 - Doze dobras com imposição implementada (T1–T12), em frente única e frente e verso.
 - Motor único de medição alimentando preview e PDF, com ajuste de fonte por bisseção.
 - Imagem no modelo de página, no PDF e como capa, inclusive imagem local escolhida no editor (sem upload persistente).

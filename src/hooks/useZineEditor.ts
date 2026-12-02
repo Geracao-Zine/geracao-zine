@@ -179,6 +179,7 @@ export function useZineEditor(
 	const [images, setImages] = useState<Record<string, PageImage>>({});
 	const storage = useRef<ReturnType<typeof browserStorage> | null>(null);
 	const localAgendado = useRef<ReturnType<typeof debounce<[ZineDraft]>> | null>(null);
+	const pularSalvamentoInicial = useRef(false);
 
 	useEffect(() => {
 		storage.current = browserStorage();
@@ -198,6 +199,10 @@ export function useZineEditor(
 		const stored = loadDraft(storage.current);
 
 		if (stored) {
+			// O efeito de gravacao roda antes deste `setDraft` pintar. Sem o pulo,
+			// o estado inicial vazio apagaria o rascunho (e o StrictMode reexecuta
+			// os efeitos, repetindo a corrida).
+			pularSalvamentoInicial.current = true;
 			setDraft(stored);
 		} else if (isZineStep(initialStep)) {
 			setDraft((prev) => ({ ...prev, step: initialStep }));
@@ -211,6 +216,11 @@ export function useZineEditor(
 	// esconder a aba: fechar o navegador nao pode custar o rascunho.
 	useEffect(() => {
 		if (!ready) {
+			return;
+		}
+
+		if (pularSalvamentoInicial.current) {
+			pularSalvamentoInicial.current = false;
 			return;
 		}
 

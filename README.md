@@ -32,7 +32,7 @@ O projeto está em desenvolvimento ativo. O roadmap completo, com fases, tarefas
 
 **Funcionando hoje**
 
-- Site institucional (`/`), cadastro em quatro etapas (`/Create`) e editor (`/Editor`) com pré-visualização fiel ao PDF.
+- Site institucional (`/`), tela de entrada da criação (`/Create`) e editor em quatro etapas (`/Editor`) com pré-visualização fiel ao PDF.
 - Geração de PDF com imposição para as 12 dobras do catálogo, com a capa como página 1, título, autor e data.
 - Frente única ou frente e verso, com o verso espelhado na borda da dobra.
 - Marcas de corte e dobra opcionais, margem de segurança configurável, numeração de páginas e página final de instruções.
@@ -133,7 +133,7 @@ npm start
 src/
 ├── app/                  # Rotas do App Router
 │   ├── page.tsx          # Landing page
-│   ├── Create/           # Cadastro do zine (capa e autoria)
+│   ├── Create/           # Entrada da criação: novo zine ou rascunho
 │   ├── Editor/           # Editor de páginas e geração do PDF
 │   ├── Library/          # Redirecionamento da biblioteca antiga e leitura de um zine
 │   ├── Perfil/           # Perfil público e edição do próprio perfil
@@ -160,7 +160,7 @@ O objetivo do fluxo é pedir pouca informação por vez, permitindo que o autor 
 3. **Revisão** — conferência do conteúdo e das pendências antes de diagramar.
 4. **Dobra e impressão** — escolha do modelo de dobra, opção de apenas frente ou frente e verso, marcas de corte e dobra, margem de segurança e download do PDF. Nas dobras que exigem um modo fixo, o seletor mostra o modo efetivo e fica travado: o minizine sai só frente; cadernos e dobras de leitura saem frente e verso.
 
-O rascunho é salvo no navegador (`localStorage`, chave `geracao-zine:draft`) com debounce de 250 ms, junto com a etapa atual. Quem está logado também tem o rascunho espelhado na conta, com debounce de 800 ms e liberação ao sair ou esconder a aba. Recarregar a página, trocar de etapa ou abrir o link antigo `/Editor?coverTitle=...` não perde o que já foi escrito: um rascunho salvo sempre tem prioridade sobre os parâmetros da URL.
+Os botões de criar levam para `/Create`, que oferece começar um zine do zero ou continuar o rascunho salvo; o editor só abre depois dessa escolha. O rascunho é salvo no navegador (`localStorage`, chave `geracao-zine:draft`) com debounce de 250 ms, junto com a etapa atual. Quem está logado também tem o rascunho espelhado na conta, com debounce de 800 ms e liberação ao sair ou esconder a aba. Recarregar a página, trocar de etapa ou abrir o link antigo `/Editor?coverTitle=...` não perde o que já foi escrito: um rascunho salvo sempre tem prioridade sobre os parâmetros da URL.
 
 As pendências aparecem já na etapa de poesias e se repetem na revisão, sempre em linguagem direta: "2 poesias sem título", "1 página vazia". A etapa de dobra só é liberada quando existe capa completa e ao menos uma poesia com texto; até lá o botão de avançar fica desabilitado.
 

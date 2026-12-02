@@ -138,6 +138,11 @@ evitam corrida entre eles:
   publica e a falha aparece longe da causa.
 - A listagem publica exige `?scope=public`. Sem o escopo, `GET /api/zines`
   devolve os zines do dono da sessao, e nao a biblioteca.
+- **Criar abre `/Create`, nao o editor.** Os CTAs da home, do menu e da
+  biblioteca passam pela tela de entrada, que escolhe entre um zine novo
+  (limpando o rascunho local) e a retomada do rascunho. So o botao de continuar
+  ou o de comecar levam para `/Editor`; abrir um zine existente continua indo
+  direto para `/Editor?zine=<id>`.
 - **O id do zine criado vai para a URL.** `useZineEditor` grava `?zine=<id>`
   com `history.replaceState` assim que o primeiro salvamento cria o zine. Sem
   isso, recarregar a pagina voltava a "rascunho local" e o salvamento seguinte
