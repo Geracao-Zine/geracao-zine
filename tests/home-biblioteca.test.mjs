@@ -21,10 +21,22 @@ test("a biblioteca passa a viver na home", () => {
 });
 
 test("a home nao tem botao intermediario para a biblioteca", () => {
-        // A lista fica logo abaixo do botao de criar: um segundo CTA que so rolava
-        // ate a secao empurrava a biblioteca para fora da primeira tela.
+        // A biblioteca fecha a home; um segundo CTA no topo so empurraria o
+        // conteudo principal para fora da primeira tela.
         assert.ok(!home.includes("Explorar Biblioteca"));
         assert.ok(!home.includes('href="#biblioteca"'));
+});
+
+test("a biblioteca fica no final da home", () => {
+        const indiceBiblioteca = home.indexOf("<BibliotecaDaHome />");
+        const indiceCtaFinal = home.indexOf("Sua voz merece ser publicada.");
+
+        assert.ok(indiceBiblioteca > 0);
+        assert.ok(indiceCtaFinal > 0);
+        assert.ok(
+                indiceBiblioteca > indiceCtaFinal,
+                "a biblioteca deve vir depois do CTA final",
+        );
 });
 
 test("a home carrega a biblioteca publica, os zines da conta e os favoritos", () => {

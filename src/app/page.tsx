@@ -46,9 +46,6 @@ export default function HomePage() {
 
 			</section>
 
-			{/* BIBLIOTECA: a lista publica e as abas da conta vivem na home. */}
-			<BibliotecaDaHome />
-
 			{/* CONCEITO */}
 			<section className="bg-[var(--surface)] py-24">
 				<div className="max-w-5xl mx-auto px-6 text-center">
@@ -143,6 +140,9 @@ export default function HomePage() {
 
 				</div>
 			</section>
+
+			{/* BIBLIOTECA: a lista publica e as abas da conta fecham a home. */}
+			<BibliotecaDaHome />
 
 		</main>
 	);

@@ -313,7 +313,7 @@ function BibliotecaConteudo(): JSX.Element {
  */
 export default function BibliotecaDaHome(): JSX.Element {
         return (
-                <section id="biblioteca" className="scroll-mt-24 bg-[var(--surface)] pb-20 pt-4">
+                <section id="biblioteca" className="scroll-mt-24 bg-[var(--surface)] py-20">
                         <Suspense
                                 fallback={
                                         <p className="text-center text-[var(--muted)]">Carregando biblioteca…</p>
