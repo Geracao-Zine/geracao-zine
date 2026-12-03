@@ -59,10 +59,13 @@ test("a aba mora na URL para link e historico continuarem funcionando", () => {
         );
 });
 
-test("links antigos de /Library redirecionam para a secao da home", () => {
-        assert.match(paginaAntiga, /redirect/);
-        assert.match(paginaAntiga, /\/#biblioteca/);
-        assert.match(paginaAntiga, /\/\?aba=\$\{encodeURIComponent\(aba\)\}#biblioteca/);
+test("/Library e a pagina oficial da biblioteca, sem redirecionar", () => {
+        const pagina = ler("src/app/Library/page.tsx");
+
+        assert.match(pagina, /BibliotecaDaHome/, "usa o mesmo componente da home");
+        assert.match(pagina, /export const metadata/, "tem titulo proprio");
+        assert.ok(!pagina.includes("redirect("), "nao e mais um redirect");
+        assert.ok(!pagina.includes("#biblioteca"), "nao depende mais da ancora da home");
 });
 
 test("a biblioteca nao altera mais o menu das outras telas", () => {

@@ -73,12 +73,31 @@ test("os tokens de layout batem entre si", () => {
         assert.match(globals, /@media \(min-width: 48rem\)/);
 });
 
-test("o menu nao tem mais o item Biblioteca", () => {
-        assert.ok(!navLinks.includes('href: "/Library"'));
-        assert.ok(!navLinks.includes("Explorar biblioteca"));
-        for (const rotulo of ["Criar", "Apoie"]) {
-                assert.match(navLinks, new RegExp(`curto: "${rotulo}"`), `falta o destino ${rotulo}`);
+test("o menu possui os três destinos, com Biblioteca em primeiro", () => {
+        assert.ok(navLinks.includes('href: "/Library"'), "falta o destino /Library");
+        assert.match(navLinks, /rotulo: "Biblioteca"/);
+
+        for (const curto of ["Biblioteca", "Criar", "Apoie"]) {
+                assert.match(navLinks, new RegExp(`curto: "${curto}"`), `falta o destino ${curto}`);
         }
-        assert.match(navLinks, /grid-cols-2/, "sobraram dois destinos no menu");
+
+        assert.ok(
+                navLinks.indexOf('href: "/Library"') < navLinks.indexOf('href: "/Create"'),
+                "Biblioteca vem antes de Criar, em segundo lugar depois de Inicio",
+        );
         assert.match(navLinks, /aria-current=\{selecionado \? "page" : undefined\}/);
+});
+
+test("a barra inferior acomoda qualquer quantidade de destinos", () => {
+        assert.match(navLinks, /grid-flow-col auto-cols-fr/);
+        assert.ok(
+                !navLinks.includes("grid-cols-2"),
+                "grid-cols-2 quebra a barra quando ha 3 destinos",
+        );
+});
+
+test("/Library e a pagina oficial da biblioteca", () => {
+        assert.match(paginaLibrary, /BibliotecaDaHome/, "reutiliza o mesmo componente da home");
+        assert.ok(!paginaLibrary.includes("redirect("), "nao e mais um redirect");
+        assert.match(paginaLibrary, /export const metadata/);
 });
