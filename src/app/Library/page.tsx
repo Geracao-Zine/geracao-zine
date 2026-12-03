@@ -1,13 +1,22 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import BibliotecaDaHome from "@/components/BibliotecaDaHome";
 
-type Props = {
-        searchParams: Promise<{ aba?: string | string[] }>;
+export const metadata: Metadata = {
+	title: "Biblioteca | Geração Zine",
+	description: "Leia e compartilhe os zines publicados pela comunidade.",
 };
 
-/** A biblioteca vive na home; links antigos de /Library continuam funcionando. */
-export default async function LibraryPage({ searchParams }: Props): Promise<never> {
-        const params = await searchParams;
-        const aba = Array.isArray(params.aba) ? params.aba[0] : params.aba;
+export default function BibliotecaPage() {
+	return (
+		<main className="min-h-[var(--altura-conteudo)] bg-[var(--background)] text-[var(--foreground)]">
+			<header className="max-w-6xl mx-auto px-6 pt-6 pb-2 text-center md:text-left">
+				<h1 className="text-3xl md:text-4xl font-bold">Biblioteca</h1>
+				<p className="mt-2 max-w-xl text-sm md:text-base text-[var(--muted)]">
+					Leia e compartilhe os zines publicados pela comunidade.
+				</p>
+			</header>
 
-        redirect(aba ? `/?aba=${encodeURIComponent(aba)}#biblioteca` : "/#biblioteca");
+			<BibliotecaDaHome />
+		</main>
+	);
 }
