@@ -20,11 +20,12 @@ test("a biblioteca passa a viver na home", () => {
         assert.match(biblioteca, /id="biblioteca"/);
 });
 
-test("a home nao tem botao intermediario para a biblioteca", () => {
-        // A biblioteca fecha a home; um segundo CTA no topo so empurraria o
-        // conteudo principal para fora da primeira tela.
+test("a home oferece um atalho para a biblioteca no hero", () => {
+        // O hero compacto cabe na primeira tela e leva direto a secao que fecha
+        // a home; o rotulo antigo continua fora para nao duplicar o CTA.
         assert.ok(!home.includes("Explorar Biblioteca"));
-        assert.ok(!home.includes('href="#biblioteca"'));
+        assert.match(home, /href="#biblioteca"/);
+        assert.match(home, /Explorar a biblioteca/);
 });
 
 test("a biblioteca fica no final da home", () => {
