@@ -36,6 +36,7 @@ type Props = {
 	onImageDescriptionChange: (id: string, description: string) => void;
 	onImageClear: (id: string) => void;
 	onAddBlock: (id: string, kind: TextBlockKind) => void;
+	onApplyTemplate: (id: string) => Promise<void>;
 	onBlockTextChange: (id: string, blockId: string, text: string) => void;
 	onBlockRemove: (id: string, blockId: string) => void;
 	onBlockLayerChange: (
@@ -69,6 +70,7 @@ export default function PoemsStep({
 	onImageDescriptionChange,
 	onImageClear,
 	onAddBlock,
+	onApplyTemplate,
 	onBlockTextChange,
 	onBlockRemove,
 	onBlockLayerChange,
@@ -117,6 +119,7 @@ export default function PoemsStep({
 				onImageClear={onImageClear}
 				onImageDescriptionChange={onImageDescriptionChange}
 				onAddBlock={onAddBlock}
+				onApplyTemplate={onApplyTemplate}
 				onBlockTextChange={onBlockTextChange}
 				onBlockRemove={onBlockRemove}
 				onBlockLayerChange={onBlockLayerChange}

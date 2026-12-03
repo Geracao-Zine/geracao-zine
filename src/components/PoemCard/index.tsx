@@ -51,6 +51,7 @@ type Props = {
 	blocks: TextBlock[];
 	shapes: ShapeBlock[];
 	onAddBlock: (id: string, kind: TextBlockKind) => void;
+	onApplyTemplate: (id: string) => Promise<void>;
 	onBlockTextChange: (id: string, blockId: string, text: string) => void;
 	onBlockRemove: (id: string, blockId: string) => void;
 	onBlockLayerChange: (
@@ -91,6 +92,7 @@ export default function PoemCard({
 	onImageClear,
 	blocks,
 	onAddBlock,
+	onApplyTemplate,
 	onBlockTextChange,
 	onBlockRemove,
 	onBlockLayerChange,
@@ -214,7 +216,36 @@ export default function PoemCard({
 					>
 						+ Texto
 					</button>
+					<button
+						type="button"
+						onClick={() => {
+							if (
+								blocks.length > 0 &&
+								!window.confirm(
+									"Substituir os blocos atuais pelo layout de exemplo?"
+								)
+							) {
+								return;
+							}
+							void onApplyTemplate(id);
+						}}
+						disabled={Boolean(image)}
+						title={
+							image
+								? "Remova a imagem para usar o layout de exemplo"
+								: undefined
+						}
+						className="rounded-full border border-[var(--purple)] px-3 py-1 font-semibold text-[var(--accent)] hover:bg-[var(--purple)] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+					>
+						{blocks.length > 0
+							? "Reaplicar layout de exemplo"
+							: "Aplicar layout de exemplo"}
+					</button>
 				</div>
+				<p className="mt-2 text-[var(--muted)]">
+					Parte do layout automático desta dobra e deixa os blocos editáveis.
+					{image ? " Disponível apenas em páginas sem imagem." : ""}
+				</p>
 
 				{blocks.length > 0 ? (
 					<>

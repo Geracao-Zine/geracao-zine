@@ -116,6 +116,7 @@ export default function ZineWizard({
 								onImageClear={editor.clearPoemImage}
 								onImageDescriptionChange={editor.setPoemImageDescription}
 								onAddBlock={editor.addPoemBlock}
+								onApplyTemplate={editor.applyPoemTemplate}
 								onBlockTextChange={editor.changePoemBlockText}
 								onBlockRemove={editor.removePoemBlock}
 								onBlockLayerChange={editor.movePoemBlockLayer}
@@ -151,6 +152,7 @@ export default function ZineWizard({
 								onImageDescriptionChange={editor.setPoemImageDescription}
 								onImageClear={editor.clearPoemImage}
 								onAddBlock={editor.addPoemBlock}
+								onApplyTemplate={editor.applyPoemTemplate}
 								onBlockTextChange={editor.changePoemBlockText}
 								onBlockRemove={editor.removePoemBlock}
 								onBlockLayerChange={editor.movePoemBlockLayer}

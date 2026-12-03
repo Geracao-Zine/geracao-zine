@@ -266,7 +266,7 @@ A fundação já foi feita: `PanelLayout` aceita elementos em coordenadas absolu
 | 9.3 Renderizador de elementos no PDF e no preview — feito | [#65](https://github.com/Geracao-Zine/geracao-zine/issues/65) | M | 9.1 | O mesmo `PanelLayout` alimenta `pdf-lib` e o SVG do preview, mantendo a paridade que já existe hoje. |
 | 9.4 Selecionar, arrastar e redimensionar — feito | [#66](https://github.com/Geracao-Zine/geracao-zine/issues/66) | G | 9.3 | Canvas com seleção, arraste e alças. Encaixe nas margens e no centro do painel, guias de alinhamento. |
 | 9.5 Ordem de empilhamento — feito | [#67](https://github.com/Geracao-Zine/geracao-zine/issues/67) | P | 9.4 | Trazer para frente, enviar para trás, travar elemento. |
-| 9.6 Templates prontos como layout inicial — pronta por dependência | [#70](https://github.com/Geracao-Zine/geracao-zine/issues/70) | M | 9.1 | As doze dobras continuam funcionando; cada uma ganha um layout de exemplo que o autor pode editar depois de aplicar. |
+| 9.6 Templates prontos como layout inicial — feito | [#70](https://github.com/Geracao-Zine/geracao-zine/issues/70) | M | 9.1 | As doze dobras continuam funcionando; cada uma ganha um layout de exemplo que o autor pode editar depois de aplicar. O botão “Aplicar layout de exemplo” congela o layout algorítmico da dobra em blocos posicionados; a partir daí o canvas edita cada bloco. |
 | 9.7 Página em branco — feito | [#68](https://github.com/Geracao-Zine/geracao-zine/issues/68) | P | 9.4 | Começar sem nada e adicionar blocos. |
 | 9.8 Componente de imagem no canvas — aberta (depende de 7.3) | [#71](https://github.com/Geracao-Zine/geracao-zine/issues/71) | M | 9.4, 7.2 | Reaproveita 7.1 a 7.5 dentro do editor livre. |
 | 9.9 Componente de traço e arco — feito | [#69](https://github.com/Geracao-Zine/geracao-zine/issues/69) | P | 9.3 | Linha, retângulo e arco com espessura e cor. Serve de divisória e de moldura. |
@@ -276,7 +276,7 @@ A fundação já foi feita: `PanelLayout` aceita elementos em coordenadas absolu
 | 9.13 Biblioteca de blocos do usuário — pronta por dependência | [#75](https://github.com/Geracao-Zine/geracao-zine/issues/75) | G | 9.2, 8.3 | Salvar um bloco composto e reutilizar em outro zine. Depende da conta da Fase 8. |
 | 9.14 Cor de fundo da página | feito (fora da numeração) | P | 9.12 | Fundo escolhido num disco de cores, com **branco como padrão** por ser o que a impressão entrega sem tinta. A cor vale para todo o zine e cada página pode sobrescrever; o valor entra no JSON do rascunho e do zine. O `PanelLayout` carrega o fundo e o retângulo é desenhado antes dos elementos, tanto no preview quanto no PDF, então o verso espelhado herda a mesma cor sem tratamento especial. |
 
-Ordem restante: 9.6 → 9.11 → 9.12 → 9.8 (depois de 7.3) → 9.10 (decisão) → 9.13. As dependências de 9.6, 9.11, 9.12 e 9.13 já foram entregues; a label `blocked` dessas issues foi removida na reauditoria de 19/11/2026.
+Ordem restante: 9.11 → 9.12 → 9.8 (depois de 7.3) → 9.10 (decisão) → 9.13. As dependências de 9.11, 9.12 e 9.13 já foram entregues; a label `blocked` dessas issues foi removida na reauditoria de 19/11/2026.
 
 Riscos: 9.1 é a tarefa de maior risco do roadmap inteiro, porque mexe no motor que hoje garante a paridade entre preview e PDF. Ela precisa entrar sozinha, com comportamento idêntico e sem nenhuma funcionalidade nova junto. 9.4 é a maior em esforço e a que mais muda de ideia durante a execução — convém prototipar antes de fechar escopo.
 
@@ -436,27 +436,24 @@ Para pedir uma segunda tentativa em uma issue já processada, remova e reaplique
 | 4 — Otimização | #17, #18 | #17 entregue; #18 fechada (o problema não existia); 4.5 (debounce) entregue; resta 4.6 (Lighthouse) |
 | 5 — Padronização | #19, #20, #21 | #19, #20 e #21 entregues; restam 5.7 e 5.8 |
 | 6 — Fluxo e diagramação | #22 a #29 | #22 a #29 entregues; restam 6.2.5 (hifenização), 6.3.6 e 6.4.7 |
-| 7 — Imagem | #46 a #54 | #46, #47, #48 e #52 entregues; #49, #50, #51 e #53 bloqueadas por #49; #54 liberada |
+| 7 — Imagem | #46 a #54 | #46, #47, #48, #52 e #54 entregues; #49, #50, #51 e #53 bloqueadas por #49 |
 | 8 — Conta e biblioteca | #45, #55 a #63 | #45, #55, #56, #57, #58, #60 e #62 entregues; #59 liberada; #61 bloqueada por decisão de schema; #63 travada por decisão |
-| 9 — Layout livre | #44, #64 a #75 | #44, #64, #65, #66, #67, #68 e #69 entregues; 9.14 (cor de fundo) entregue fora da numeração; #70 a #75 abertas |
+| 9 — Layout livre | #44, #64 a #75 | #44, #64, #65, #66, #67, #68, #69 e #70 entregues; 9.14 (cor de fundo) entregue fora da numeração; #71 a #75 abertas |
 | 10 — Perfil do autor | 10.1 a 10.8 | 10.1, 10.3, 10.5 e 10.6 entregues; 10.2, 10.4, 10.7 e 10.8 abertas |
 
-Fechadas: #3 (lint), #4 (versão do Node), #5 (dependências e audit), #6 (`jspdf` removido), #7 (Dockerfile multi-stage), #8 (docker-compose e `.env.example`), #9 (deploy em VPS), #10 (navbar), #11 (modelo de dados do editor), #12 (quebra de palavra no PDF), #13 (imports mortos), #14 (data da capa), #15 (fonte do PDF), #16 (navbar e fonte do body), #17 (pdf-lib dinâmica), #18 (memoização — premissa inválida), #19 (regras de lint), #20 (camadas), #21 (constantes de diagramação), #22 (fluxo em etapas), #23 (modelo de página), #24 (auto-ajuste de fonte), #25 (templates T1 a T4), #26 (minizine e grampeado), #27 (trifold, Z, acordeão, gatefold e 16 páginas), #28 (frente e verso espelhado), #29 (marcas e margem de segurança), #44 (representação de página posicionada), #45 (modelo `Zine`), #46 (modelo de imagem), #47 (imagem no PDF), #48 (imagem de capa), #52 (aviso de DPI), #55 (API de zines), #56 (salvar na conta), #57 (meus zines), #58 (público/privado), #60 (biblioteca pública com busca e filtro por dobra), #64 (blocos de texto posicionáveis), #65 (renderizador), #66 (canvas), #67 (ordem e trava), #68 (página em branco), #69 (formas).
+Fechadas: #3 (lint), #4 (versão do Node), #5 (dependências e audit), #6 (`jspdf` removido), #7 (Dockerfile multi-stage), #8 (docker-compose e `.env.example`), #9 (deploy em VPS), #10 (navbar), #11 (modelo de dados do editor), #12 (quebra de palavra no PDF), #13 (imports mortos), #14 (data da capa), #15 (fonte do PDF), #16 (navbar e fonte do body), #17 (pdf-lib dinâmica), #18 (memoização — premissa inválida), #19 (regras de lint), #20 (camadas), #21 (constantes de diagramação), #22 (fluxo em etapas), #23 (modelo de página), #24 (auto-ajuste de fonte), #25 (templates T1 a T4), #26 (minizine e grampeado), #27 (trifold, Z, acordeão, gatefold e 16 páginas), #28 (frente e verso espelhado), #29 (marcas e margem de segurança), #44 (representação de página posicionada), #45 (modelo `Zine`), #46 (modelo de imagem), #47 (imagem no PDF), #48 (imagem de capa), #52 (aviso de DPI), #55 (API de zines), #56 (salvar na conta), #57 (meus zines), #58 (público/privado), #60 (biblioteca pública com busca e filtro por dobra), #64 (blocos de texto posicionáveis), #65 (renderizador), #66 (canvas), #67 (ordem e trava), #68 (página em branco), #69 (formas), #54 (texto alternativo), #70 (templates prontos como layout inicial).
 
 ### Fila de execução
 
-**Próxima: #59 (8.4), migração do rascunho local para a conta.** A #52 (7.7) foi entregue.
+**Próxima: #72 (9.11), avisos de área segura e sobreposição.** A #52 (7.7), a #54 (7.9) e a #70 (9.6) foram entregues.
 
 | Ordem | Issue | Item | Dependência |
 |---|---|---|---|
-| 1 | [#59](https://github.com/Geracao-Zine/geracao-zine/issues/59) | 8.4 migrar rascunho | 8.3 entregue |
-| 2 | [#54](https://github.com/Geracao-Zine/geracao-zine/issues/54) | 7.9 texto alternativo | 7.1 entregue |
-| 3 | [#70](https://github.com/Geracao-Zine/geracao-zine/issues/70) | 9.6 templates prontos | 9.1 entregue |
-| 4 | [#72](https://github.com/Geracao-Zine/geracao-zine/issues/72) | 9.11 área segura | 9.4 entregue |
-| 5 | [#73](https://github.com/Geracao-Zine/geracao-zine/issues/73) | 9.12 persistir layout | 9.1 e 8.1 entregues |
-| 6 | [#75](https://github.com/Geracao-Zine/geracao-zine/issues/75) | 9.13 blocos reutilizáveis | 9.2 e 8.3 entregues |
+| 1 | [#72](https://github.com/Geracao-Zine/geracao-zine/issues/72) | 9.11 área segura | 9.4 entregue |
+| 2 | [#73](https://github.com/Geracao-Zine/geracao-zine/issues/73) | 9.12 persistir layout | 9.1 e 8.1 entregues |
+| 3 | [#75](https://github.com/Geracao-Zine/geracao-zine/issues/75) | 9.13 blocos reutilizáveis | 9.2 e 8.3 entregues |
 
-Fora da fila por decisão: #49 (armazenamento de imagens), #50, #51, #53 e #71 (dependem de #49), #63 (moderação), #74 (arquivo impresso) e #61 (reaproveitar — bloqueada por decisão de schema). As issues #54, #70, #72, #73 e #75 também já têm a dependência entregue e estão liberadas desde a reauditoria de 19/11/2026; ao assumir, adicionar `openhands`.
+Fora da fila por decisão: #49 (armazenamento de imagens), #50, #51, #53 e #71 (dependem de #49), #63 (moderação), #74 (arquivo impresso) e #61 (reaproveitar — bloqueada por decisão de schema). As issues #72, #73 e #75 também já têm a dependência entregue e estão liberadas desde a reauditoria de 19/11/2026; ao assumir, adicionar `openhands`.
 
 **Histórico da fila anterior.** A fila anterior foi #8 → #6 → #21 → #19 → #9. A #16 veio antes porque só tocava `layout.tsx`, `globals.css` e a navbar. A #14 veio depois da #20 porque mexia em três camadas. A #21 veio depois da #20 para usar o `src/domain` já separado. A #19 ficou por último porque reformataria arquivos que as anteriores escrevem. A #22 veio depois porque era funcionalidade grande e precisava do modelo de data e capa estável; foi entregue pelo PR #36.
 
@@ -480,9 +477,7 @@ ENTREGUES
   9.14 cor de fundo
 
 PRONTAS (dependencia entregue; label pode estar desatualizada)
-  #54 7.9 texto alternativo (7.1)
   #59 8.4 migrar rascunho (8.3)
-  #70 9.6 templates prontos (9.1)
   #72 9.11 area segura (9.4)
   #73 9.12 persistir layout (9.1 + 8.1)
   #75 9.13 blocos reutilizaveis (9.2 + 8.3)
@@ -500,10 +495,10 @@ BLOQUEADAS
 
 ### Ordem prática de trabalho
 
-1. **Próxima:** #59 (8.4), migração do rascunho local para a conta.
+1. **Próxima:** #72 (9.11), avisos de área segura e sobreposição.
 2. **Fase 6 encerrada:** #22 a #29 entregues. Restam nela 6.3.6 (validação com impressão física) e 6.4.7 (girar a folha). A 6.4.4 foi feita fora do fluxo: `zineFileName` em `src/lib/zine-file-name.ts`, coberta por `tests/zine-file-name.test.mjs`.
-3. **Fases 7 a 10 abertas:** a Fase 7 tem 6 issues abertas, a Fase 8 tem 3 (#59, #61 e #63), a Fase 9 tem 6 e a Fase 10 tem 4 itens sem issue. As dependências já entregues estão marcadas como "prontas" acima; as demais esperam decisão ou outra issue.
-4. **Fundação entregue:** 9.1, 9.2, 9.3, 9.4, 9.5, 9.7, 9.9 e 9.14 já estão no código. O próximo trabalho de layout é 9.6 ou 9.11, não mais a fundação.
+3. **Fases 7 a 10 abertas:** a Fase 7 tem 4 issues abertas, a Fase 8 tem 3 (#59, #61 e #63), a Fase 9 tem 5 (#71 a #75) e a Fase 10 tem 4 itens sem issue. As dependências já entregues estão marcadas como "prontas" acima; as demais esperam decisão ou outra issue.
+4. **Fundação entregue:** 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.9 e 9.14 já estão no código. O próximo trabalho de layout é 9.11, não mais a fundação.
 
 ### Por que a fundação veio antes, mesmo não sendo o pedido mais visível
 

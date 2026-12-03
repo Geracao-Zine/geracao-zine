@@ -63,8 +63,14 @@ import { imageBytesFor, putImage } from "@/lib/image-store";
 import type { PageImage } from "@/domain";
 import { imageAltFrom, pageImageFrom } from "@/domain";
 import type { ZinePdfInput } from "@/lib/pdf";
-import { forcedPrintMode, generateZinePdf, mmToPt, templateFor } from "@/lib/pdf";
-import { previewPanelFor } from "@/lib/preview";
+import {
+	forcedPrintMode,
+	generateZinePdf,
+	mmToPt,
+	templateFor,
+	templateInicialFor,
+} from "@/lib/pdf";
+import { loadPanelFonts, previewPanelFor } from "@/lib/preview";
 import { LOCAL_SAVE_MS, debounce } from "@/lib/debounce";
 import { useSalvarNaConta } from "@/hooks/useSalvarNaConta";
 import { draftDoZine, obterZine } from "@/lib/zines/client";
@@ -130,6 +136,7 @@ export type ZineEditor = {
 	removePoem: (id: string) => void;
 	movePoem: (id: string, direction: -1 | 1) => void;
 	addPoemBlock: (id: string, kind: TextBlockKind) => void;
+	applyPoemTemplate: (id: string) => Promise<void>;
 	changePoemBlockText: (id: string, blockId: string, text: string) => void;
 	removePoemBlock: (id: string, blockId: string) => void;
 	movePoemBlockLayer: (
@@ -471,6 +478,68 @@ export function useZineEditor(
 		});
 	};
 
+	const applyPoemTemplate = async (id: string): Promise<void> => {
+		const poem = poemPages(draft.doc).find((page) => page.id === id);
+
+		if (!poem) {
+			return;
+		}
+
+		if (images[id]) {
+			alert(
+				"O layout de exemplo não inclui imagem. Remova a imagem desta poesia para aplicá-lo."
+			);
+			return;
+		}
+
+		const fonts = await loadPanelFonts(draft.cover.titleFont).catch(() => null);
+
+		if (!fonts) {
+			alert("Não foi possível carregar as fontes do layout de exemplo.");
+			return;
+		}
+
+		const resultado = templateInicialFor(
+			draft.format,
+			{
+				title: poem.title,
+				subtitle: poem.subtitle,
+				date: formatIsoDate(poem.date),
+				body: poem.body,
+			},
+			fonts,
+			{
+				inset: mmToPt(draft.safetyMargin),
+				pageNumbers: draft.pageNumbers,
+				font: draft.cover.titleFont,
+			}
+		);
+
+		if (!resultado) {
+			alert("Essa dobra ainda não tem layout de exemplo.");
+			return;
+		}
+
+		if (resultado.pageCount > 1) {
+			alert(
+				"O layout de exemplo cabe em uma página. Reduza o texto ou continue com o layout automático."
+			);
+			return;
+		}
+
+		if (resultado.blocks.length === 0) {
+			alert(
+				"Não há espaço para o corpo do texto com a margem e a numeração atuais. Reduza a margem ou desligue a numeração."
+			);
+			return;
+		}
+
+		update((current) => ({
+			...current,
+			doc: setPoemBlocks(current.doc, id, resultado.blocks),
+		}));
+	};
+
 	const changePoemBlockText = (
 		id: string,
 		blockId: string,
@@ -798,6 +867,7 @@ export function useZineEditor(
 		removePoem,
 		movePoem,
 		addPoemBlock,
+		applyPoemTemplate,
 		changePoemBlockText,
 		removePoemBlock,
 		movePoemBlockLayer,
