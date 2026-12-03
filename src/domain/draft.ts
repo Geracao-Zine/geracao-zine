@@ -26,9 +26,19 @@ import {
 } from "./page-color.ts";
 import type { PoemPage, ZineDoc } from "./zine.ts";
 import { shapeBlocksFrom } from "./shape-block.ts";
+import type { TextBlock } from "./text-block.ts";
 import { textBlockHasText, textBlocksFrom } from "./text-block.ts";
 import { COVER_PAGE_ID, createDoc, poemPages } from "./zine.ts";
 import { resolveFontId } from "../lib/fonts.ts";
+import {
+	A4_CONTENT_WIDTH,
+	PANEL_HEIGHT,
+	POEM_LINE_HEIGHT_RATIO,
+	mmToPt,
+} from "../lib/pdf/layout.ts";
+import { panelSize, templateFor } from "../lib/pdf/templates.ts";
+import type { TextMeasurer } from "../lib/wrap-text.ts";
+import { wrapText } from "../lib/wrap-text.ts";
 
 export type ZineStep = "cover" | "poems" | "review" | "print";
 
@@ -101,6 +111,63 @@ export type DraftIssue = {
 	severity: "warning" | "error";
 	step: ZineStep;
 };
+
+/** Medidor de texto suficiente para detectar estouro sem carregar o PDF. */
+export type DraftTextMeasurer = TextMeasurer;
+
+export type DraftLayoutContext = {
+	/** Tamanho do painel; ausente usa o template da dobra atual. */
+	panel?: { width: number; height: number };
+	/** Margem de seguranca em pontos; ausente converte `draft.safetyMargin`. */
+	inset?: number;
+	/** Fontes reais para medir o texto; sem elas so a area segura e checada. */
+	fonts?: {
+		title: DraftTextMeasurer;
+		body: DraftTextMeasurer;
+	};
+};
+
+type DraftRect = { x: number; y: number; width: number; height: number };
+type DraftPanel = { width: number; height: number };
+
+const RECT_EPSILON = 1e-6;
+
+function panelForFormat(format: ZineFormat): DraftPanel {
+	const template = templateFor(format);
+
+	return template
+		? panelSize(template)
+		: { width: A4_CONTENT_WIDTH, height: PANEL_HEIGHT };
+}
+
+function outsideSafety(rect: DraftRect, panel: DraftPanel, inset: number): boolean {
+	return (
+		rect.x < inset - RECT_EPSILON ||
+		rect.y < inset - RECT_EPSILON ||
+		rect.x + rect.width > panel.width - inset + RECT_EPSILON ||
+		rect.y + rect.height > panel.height - inset + RECT_EPSILON
+	);
+}
+
+function textOverflows(
+	block: TextBlock,
+	panel: DraftPanel,
+	fonts: NonNullable<DraftLayoutContext["fonts"]>
+): boolean {
+	if (!textBlockHasText(block)) {
+		return false;
+	}
+
+	// A diagramacao recorta o bloco no painel; a medicao precisa da mesma
+	// largura e altura para nao acusar estouro que a impressao nao tera.
+	const width = Math.min(Math.max(block.width, 1), Math.max(panel.width, 1));
+	const height = Math.min(Math.max(block.height, 1), Math.max(panel.height, 1));
+	const font = block.kind === "title" ? fonts.title : fonts.body;
+	const lines = wrapText(block.text, font, block.size, width);
+	const lineHeight = block.size * POEM_LINE_HEIGHT_RATIO;
+
+	return lines.length * lineHeight > height + RECT_EPSILON;
+}
 
 export type StepStatus = "done" | "pending" | "blocked";
 
@@ -297,10 +364,13 @@ export function hasPoemContent(draft: ZineDraft): boolean {
 
 export function draftIssues(
 	draft: ZineDraft,
-	images: Record<string, PageImage> = {}
+	images: Record<string, PageImage> = {},
+	layout: DraftLayoutContext = {}
 ): DraftIssue[] {
 	const issues: DraftIssue[] = [];
 	const poems = poemPages(draft.doc);
+	const panel = layout.panel ?? panelForFormat(draft.format);
+	const inset = layout.inset ?? mmToPt(draft.safetyMargin);
 
 	if (!draft.cover.title.trim()) {
 		issues.push({
@@ -407,6 +477,49 @@ export function draftIssues(
 		});
 	}
 
+	const fonts = layout.fonts;
+
+	poems.forEach((poem, index) => {
+		const blocks = poem.blocks ?? [];
+		const shapes = poem.shapes ?? [];
+		const fora = [
+			...blocks.filter((block) => outsideSafety(block, panel, inset)),
+			...shapes.filter((shape) => outsideSafety(shape, panel, inset)),
+		].length;
+
+		if (fora > 0) {
+			issues.push({
+				id: `poem-safety-${poem.id}`,
+				message:
+					fora === 1
+						? `1 elemento fora da margem de segurança na poesia ${index + 1}`
+						: `${fora} elementos fora da margem de segurança na poesia ${index + 1}`,
+				severity: "warning",
+				step: "poems",
+			});
+		}
+
+		if (!fonts) {
+			return;
+		}
+
+		const estourando = blocks.filter((block) =>
+			textOverflows(block, panel, fonts)
+		).length;
+
+		if (estourando > 0) {
+			issues.push({
+				id: `poem-text-overflow-${poem.id}`,
+				message:
+					estourando === 1
+						? `1 bloco com texto estourando na poesia ${index + 1}`
+						: `${estourando} blocos com texto estourando na poesia ${index + 1}`,
+				severity: "warning",
+				step: "poems",
+			});
+		}
+	});
+
 	return issues;
 }
 
@@ -426,9 +539,10 @@ export function canEnterStep(draft: ZineDraft, step: ZineStep): boolean {
 export function stepStatus(
 	draft: ZineDraft,
 	step: ZineStep,
-	images: Record<string, PageImage> = {}
+	images: Record<string, PageImage> = {},
+	layout: DraftLayoutContext = {}
 ): StepStatus {
-	const issues = draftIssues(draft, images);
+	const issues = draftIssues(draft, images, layout);
 
 	if (step === "print") {
 		if (!isDraftDiagrammable(draft)) {

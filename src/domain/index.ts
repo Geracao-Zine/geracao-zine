@@ -98,6 +98,8 @@ export type {
 	StepOption,
 	ZineDraft,
 	DraftIssue,
+	DraftLayoutContext,
+	DraftTextMeasurer,
 	StepStatus,
 } from "./draft.ts";
 export {
