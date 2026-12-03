@@ -148,6 +148,11 @@ export const IMAGE_MIN_SCALE = 0.0001;
 // o resto, com o mesmo corpo em todas as paginas, entao a imagem nao muda a
 // fonte escolhida pela bissecao.
 export const IMAGE_BAND_RATIO = 0.4;
+
+// Abaixo de 300 dpi a imagem ampliada perde definicao no papel. O valor e o
+// piso usado pelo aviso do editor; a conta parte dos pixels naturais do arquivo
+// e do tamanho em que a imagem sera impressa.
+export const PRINT_DPI_TARGET = 300;
 // Folga entre a imagem e o cabecalho, para o titulo nao encostar na imagem.
 export const POEM_GAP_AFTER_IMAGE = 14;
 

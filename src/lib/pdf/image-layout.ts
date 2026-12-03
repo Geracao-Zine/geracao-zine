@@ -1,6 +1,11 @@
 import type { PageImage } from "../../domain/image.ts";
 import { hasDrawableSize } from "../../domain/image.ts";
-import { IMAGE_MAX_SCALE, IMAGE_MIN_SCALE } from "./layout.ts";
+import {
+        IMAGE_BAND_RATIO,
+        IMAGE_MAX_SCALE,
+        IMAGE_MIN_SCALE,
+        POEM_PAGE_NUMBER_BAND,
+} from "./layout.ts";
 
 /**
  * Retangulo de desenho da imagem, em pontos, medido a partir do canto superior
@@ -19,6 +24,29 @@ export type ImageBox = {
         width: number;
         height: number;
 };
+
+/**
+ * Caixa da faixa de imagem de uma pagina de poesia.
+ *
+ * A margem de seguranca encolhe os dois lados e o rodape, quando existe, come
+ * altura antes da faixa. E a mesma conta de `layoutPanelElements`, para o aviso
+ * de resolucao medir o tamanho que a imagem realmente tera no papel.
+ */
+export function imageBoxFor(
+        width: number,
+        height: number,
+        inset = 0,
+        pageNumbers = false
+): ImageBox {
+        const contentWidth = Math.max(1, width - inset * 2);
+        const contentHeight = Math.max(1, height - inset * 2);
+        const footer = pageNumbers ? POEM_PAGE_NUMBER_BAND : 0;
+
+        return {
+                width: contentWidth,
+                height: Math.max(0, contentHeight - footer) * IMAGE_BAND_RATIO,
+        };
+}
 
 /**
  * Encaixa a imagem cobrindo a caixa, para o fundo da capa.

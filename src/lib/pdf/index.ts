@@ -40,5 +40,12 @@ export type { ImpositionTemplate, PanelSlot, SheetSize, TemplateId } from "./tem
 export { A4, A4_CONTENT_WIDTH } from "./types.ts";
 export type { PdfPoem, ZinePdfInput } from "./types.ts";
 export { mmToPt } from "./layout.ts";
+export {
+        coverPrintResolution,
+        imageDpi,
+        poemPrintResolution,
+        printResolutionFor,
+} from "./print-resolution.ts";
+export type { PrintResolution } from "./print-resolution.ts";
 export { markLines } from "./marks.ts";
 export type { MarkKind, MarkLine } from "./marks.ts";

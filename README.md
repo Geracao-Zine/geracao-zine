@@ -38,6 +38,7 @@ O projeto está em desenvolvimento ativo. O roadmap completo, com fases, tarefas
 - Marcas de corte e dobra opcionais, margem de segurança configurável, numeração de páginas e página final de instruções.
 - Ajuste automático de fonte por área limitada, com página de continuação identificada.
 - Imagem no PDF e como capa, inclusive imagem local escolhida no editor; ainda sem upload persistente.
+- Aviso de resolução efetiva: imagem pequena ampliada mostra o dpi calculado e avisa abaixo de 300 dpi.
 - Login com Google, sessão em cookie e tabela de usuários no Postgres.
 - Rascunho local com debounce e espelhamento automático na conta para quem está logado.
 - Salvar zines na conta, lista "Meus zines", visibilidade privada/pública, biblioteca pública na home com busca e filtro por dobra, favoritos e leitura de zine público.
@@ -46,13 +47,13 @@ O projeto está em desenvolvimento ativo. O roadmap completo, com fases, tarefas
 - Editor livre com texto, título, formas, seleção, arraste, redimensionamento, ordem de empilhamento, trava, página em branco e cor de fundo.
 - Termos de Uso, Política de Privacidade e aceite legal obrigatório.
 - Página de Apoio (`/Support`) com Apoia.se e transparência de custos.
-- Mais de 850 testes automatizados no CI com Postgres; build, tipagem e lint verdes.
+- Mais de 840 testes automatizados no CI com Postgres; build, tipagem e lint verdes.
 - Empacotamento em Docker para VPS, com deploy via GitHub Actions + GHCR + Coolify, TLS e rollback documentados.
 
 **Em desenvolvimento**
 
 - Upload e armazenamento persistente de imagens, com limites, recomposição e texto alternativo.
-- Redimensionamento com proporção travada, recorte e aviso de resolução para impressão.
+- Redimensionamento com proporção travada e recorte.
 - Migração do rascunho local para a conta no primeiro login.
 - Reaproveitamento de zine alheio, botão de reaproveitar e metadados da página pública.
 - Cota, moderação e remoção de conteúdo público.
@@ -613,7 +614,7 @@ O planejamento completo está em [ROADMAP.md](./ROADMAP.md), organizado em dez f
 4. Otimização — concluída, restando a medição com Lighthouse
 5. Padronização de código — concluída, restando design system e acessibilidade básica
 6. Fluxo de criação e diagramação — concluída, restando hifenização, validação física e giro da folha
-7. Imagem — em andamento; a próxima issue é [#52](https://github.com/Geracao-Zine/geracao-zine/issues/52), aviso de DPI
+7. Imagem — em andamento; o aviso de DPI já está entregue e a próxima frente é o armazenamento de imagens
 8. Conta e biblioteca — em andamento; restam migração do rascunho, reaproveitamento, página pública e moderação
 9. Layout livre por componentes — em andamento; a fundação, o canvas, as formas e a cor de fundo já estão no código
 10. Perfil do autor — em andamento; restam avatar, links, destaque e moderação

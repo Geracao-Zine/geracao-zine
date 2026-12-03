@@ -10,6 +10,7 @@ import type {
 	ShapeKind,
 	TextBlockKind,
 	ZineDoc,
+	ZineFormat,
 } from "@/domain";
 import { positionOf } from "@/domain";
 
@@ -24,6 +25,9 @@ type Props = {
 	onMove: (id: string, direction: -1 | 1) => void;
 	onRemove: (id: string) => void;
 	images: Record<string, PageImage>;
+	format: ZineFormat;
+	safetyMargin: number;
+	pageNumbers: boolean;
 	onImageChange: (id: string, file: File) => void;
 	onImageClear: (id: string) => void;
 	onAddBlock: (id: string, kind: TextBlockKind) => void;
@@ -51,6 +55,9 @@ export default function PoemGrid({
 	onMove,
 	onRemove,
 	images,
+	format,
+	safetyMargin,
+	pageNumbers,
 	onImageChange,
 	onImageClear,
 	onAddBlock,
@@ -97,6 +104,9 @@ export default function PoemGrid({
 						onMove={onMove}
 						onRemove={onRemove}
 						image={images[poem.id] ?? null}
+						format={format}
+						safetyMargin={safetyMargin}
+						pageNumbers={pageNumbers}
 						onImageChange={onImageChange}
 						onImageClear={onImageClear}
 						blocks={poem.blocks ?? []}

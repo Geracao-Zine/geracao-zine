@@ -41,7 +41,7 @@ Levantamento refeito em 01/12/2026, sobre a `master` em `361e991`, depois das fa
 | # | Pendência | Onde |
 |---|---|---|
 | P1 | Upload e armazenamento persistente de imagens, com limites e recomposição | `src/lib/image-store.ts`, issue #49 |
-| P2 | Redimensionar com proporção travada, recorte e aviso de DPI | issues #50, #51 e #52 |
+| P2 | Redimensionar com proporção travada e recorte | issues #50 e #51 |
 | P3 | Migrar o rascunho local para a conta no primeiro login | issue #59 |
 | P4 | Reaproveitar zine alheio (bloqueada por decisão de schema) | issue #61 |
 | P5 | Cota, moderação e remoção de conteúdo público (decisão pendente) | issue #63 |
@@ -218,11 +218,11 @@ A intenção declarada é **escala uniforme**: as alças redimensionam o retâng
 | 7.4 Redimensionar com proporção travada — aberta (depende de 7.3) | [#50](https://github.com/Geracao-Zine/geracao-zine/issues/50) | M | 7.2, 7.3 | Alças nos cantos e nas bordas que mudam a escala uniformemente. Um botão "livre" permite destravar, com aviso de deformação. |
 | 7.5 Enquadramento (recorte) — aberta (depende de 7.4) | [#51](https://github.com/Geracao-Zine/geracao-zine/issues/51) | M | 7.4 | Mover a imagem dentro da moldura sem mudar a moldura, e cortar o excedente. É o que o Canva chama de *crop*. |
 | 7.6 Imagem de capa — feito | [#48](https://github.com/Geracao-Zine/geracao-zine/issues/48) | P | 7.2 | A capa ganha uma imagem de fundo opcional, com o texto por cima. |
-| 7.7 Aviso de resolução para impressão — próxima (next-up) | [#52](https://github.com/Geracao-Zine/geracao-zine/issues/52) | P | 7.2 | Comparar os pixels disponíveis com o tamanho impresso e avisar abaixo de 300 dpi. É o aviso que evita a impressão borrada. |
+| 7.7 Aviso de resolução para impressão — feito | [#52](https://github.com/Geracao-Zine/geracao-zine/issues/52) | P | 7.2 | Compara os pixels disponíveis com o tamanho impresso e avisa abaixo de 300 dpi, com o valor calculado. É o aviso que evita a impressão borrada. |
 | 7.8 Limites e recomposição — aberta (depende de 7.3) | [#53](https://github.com/Geracao-Zine/geracao-zine/issues/53) | P | 7.3 | Tamanho máximo por arquivo, limite de imagens por zine e recomposição de imagem grande antes de gravar. |
 | 7.9 Texto alternativo — pronta por dependência | [#54](https://github.com/Geracao-Zine/geracao-zine/issues/54) | P | 7.1 | Campo de descrição, usado no PDF acessível e no preview. |
 
-Ordem restante: 7.7 (#52) → 7.3 (#49) → 7.4 (#50) → 7.5 (#51) → 7.8 (#53) → 7.9 (#54). A 7.7 é a próxima da fila e já está liberada; a 7.3 depende da decisão de armazenamento.
+Ordem restante: 7.3 (#49) → 7.4 (#50) → 7.5 (#51) → 7.8 (#53) → 7.9 (#54). A 7.3 depende da decisão de armazenamento.
 
 Riscos: `pdf-lib` embute PNG e JPEG, mas **não** SVG nem WebP — converter no cliente ou recusar o formato. Imagem grande embutida infla o PDF: precisa de recomposição e de um teto de resolução, senão o download passa de dezenas de megabytes.
 
@@ -436,26 +436,25 @@ Para pedir uma segunda tentativa em uma issue já processada, remova e reaplique
 | 4 — Otimização | #17, #18 | #17 entregue; #18 fechada (o problema não existia); 4.5 (debounce) entregue; resta 4.6 (Lighthouse) |
 | 5 — Padronização | #19, #20, #21 | #19, #20 e #21 entregues; restam 5.7 e 5.8 |
 | 6 — Fluxo e diagramação | #22 a #29 | #22 a #29 entregues; restam 6.2.5 (hifenização), 6.3.6 e 6.4.7 |
-| 7 — Imagem | #46 a #54 | #46, #47 e #48 entregues; #52 é a próxima (next-up); #49, #50, #51 e #53 bloqueadas por #49; #54 liberada |
+| 7 — Imagem | #46 a #54 | #46, #47, #48 e #52 entregues; #49, #50, #51 e #53 bloqueadas por #49; #54 liberada |
 | 8 — Conta e biblioteca | #45, #55 a #63 | #45, #55, #56, #57, #58, #60 e #62 entregues; #59 liberada; #61 bloqueada por decisão de schema; #63 travada por decisão |
 | 9 — Layout livre | #44, #64 a #75 | #44, #64, #65, #66, #67, #68 e #69 entregues; 9.14 (cor de fundo) entregue fora da numeração; #70 a #75 abertas |
 | 10 — Perfil do autor | 10.1 a 10.8 | 10.1, 10.3, 10.5 e 10.6 entregues; 10.2, 10.4, 10.7 e 10.8 abertas |
 
-Fechadas: #3 (lint), #4 (versão do Node), #5 (dependências e audit), #6 (`jspdf` removido), #7 (Dockerfile multi-stage), #8 (docker-compose e `.env.example`), #9 (deploy em VPS), #10 (navbar), #11 (modelo de dados do editor), #12 (quebra de palavra no PDF), #13 (imports mortos), #14 (data da capa), #15 (fonte do PDF), #16 (navbar e fonte do body), #17 (pdf-lib dinâmica), #18 (memoização — premissa inválida), #19 (regras de lint), #20 (camadas), #21 (constantes de diagramação), #22 (fluxo em etapas), #23 (modelo de página), #24 (auto-ajuste de fonte), #25 (templates T1 a T4), #26 (minizine e grampeado), #27 (trifold, Z, acordeão, gatefold e 16 páginas), #28 (frente e verso espelhado), #29 (marcas e margem de segurança), #44 (representação de página posicionada), #45 (modelo `Zine`), #46 (modelo de imagem), #47 (imagem no PDF), #48 (imagem de capa), #55 (API de zines), #56 (salvar na conta), #57 (meus zines), #58 (público/privado), #60 (biblioteca pública com busca e filtro por dobra), #64 (blocos de texto posicionáveis), #65 (renderizador), #66 (canvas), #67 (ordem e trava), #68 (página em branco), #69 (formas).
+Fechadas: #3 (lint), #4 (versão do Node), #5 (dependências e audit), #6 (`jspdf` removido), #7 (Dockerfile multi-stage), #8 (docker-compose e `.env.example`), #9 (deploy em VPS), #10 (navbar), #11 (modelo de dados do editor), #12 (quebra de palavra no PDF), #13 (imports mortos), #14 (data da capa), #15 (fonte do PDF), #16 (navbar e fonte do body), #17 (pdf-lib dinâmica), #18 (memoização — premissa inválida), #19 (regras de lint), #20 (camadas), #21 (constantes de diagramação), #22 (fluxo em etapas), #23 (modelo de página), #24 (auto-ajuste de fonte), #25 (templates T1 a T4), #26 (minizine e grampeado), #27 (trifold, Z, acordeão, gatefold e 16 páginas), #28 (frente e verso espelhado), #29 (marcas e margem de segurança), #44 (representação de página posicionada), #45 (modelo `Zine`), #46 (modelo de imagem), #47 (imagem no PDF), #48 (imagem de capa), #52 (aviso de DPI), #55 (API de zines), #56 (salvar na conta), #57 (meus zines), #58 (público/privado), #60 (biblioteca pública com busca e filtro por dobra), #64 (blocos de texto posicionáveis), #65 (renderizador), #66 (canvas), #67 (ordem e trava), #68 (página em branco), #69 (formas).
 
 ### Fila de execução
 
-**Próxima: #52 (7.7), aviso de resolução insuficiente para impressão.** É a única issue aberta sem `blocked` e com `next-up`.
+**Próxima: #59 (8.4), migração do rascunho local para a conta.** A #52 (7.7) foi entregue.
 
 | Ordem | Issue | Item | Dependência |
 |---|---|---|---|
-| 1 | [#52](https://github.com/Geracao-Zine/geracao-zine/issues/52) | 7.7 aviso de DPI | 7.2 entregue |
-| 2 | [#59](https://github.com/Geracao-Zine/geracao-zine/issues/59) | 8.4 migrar rascunho | 8.3 entregue |
-| 3 | [#54](https://github.com/Geracao-Zine/geracao-zine/issues/54) | 7.9 texto alternativo | 7.1 entregue |
-| 4 | [#70](https://github.com/Geracao-Zine/geracao-zine/issues/70) | 9.6 templates prontos | 9.1 entregue |
-| 5 | [#72](https://github.com/Geracao-Zine/geracao-zine/issues/72) | 9.11 área segura | 9.4 entregue |
-| 6 | [#73](https://github.com/Geracao-Zine/geracao-zine/issues/73) | 9.12 persistir layout | 9.1 e 8.1 entregues |
-| 7 | [#75](https://github.com/Geracao-Zine/geracao-zine/issues/75) | 9.13 blocos reutilizáveis | 9.2 e 8.3 entregues |
+| 1 | [#59](https://github.com/Geracao-Zine/geracao-zine/issues/59) | 8.4 migrar rascunho | 8.3 entregue |
+| 2 | [#54](https://github.com/Geracao-Zine/geracao-zine/issues/54) | 7.9 texto alternativo | 7.1 entregue |
+| 3 | [#70](https://github.com/Geracao-Zine/geracao-zine/issues/70) | 9.6 templates prontos | 9.1 entregue |
+| 4 | [#72](https://github.com/Geracao-Zine/geracao-zine/issues/72) | 9.11 área segura | 9.4 entregue |
+| 5 | [#73](https://github.com/Geracao-Zine/geracao-zine/issues/73) | 9.12 persistir layout | 9.1 e 8.1 entregues |
+| 6 | [#75](https://github.com/Geracao-Zine/geracao-zine/issues/75) | 9.13 blocos reutilizáveis | 9.2 e 8.3 entregues |
 
 Fora da fila por decisão: #49 (armazenamento de imagens), #50, #51, #53 e #71 (dependem de #49), #63 (moderação), #74 (arquivo impresso) e #61 (reaproveitar — bloqueada por decisão de schema). As issues #54, #70, #72, #73 e #75 também já têm a dependência entregue e estão liberadas desde a reauditoria de 19/11/2026; ao assumir, adicionar `openhands`.
 
@@ -473,6 +472,7 @@ ENTREGUES
   #45 8.1 ──> #55 8.2 ──┬─> #56 8.3 ──> #58 8.7
                         └─> #57 8.5
   #46 7.1 ──> #47 7.2 ──> #48 7.6
+  #52 7.7 aviso de dpi
   #60 8.6 biblioteca publica
   #62 8.10 pagina publica (metadados; o botao de reaproveitar segue na #61)
   #44 + #45 ──> #73 9.12 (pronta)
@@ -480,7 +480,6 @@ ENTREGUES
   9.14 cor de fundo
 
 PRONTAS (dependencia entregue; label pode estar desatualizada)
-  #52 7.7 aviso de dpi (7.2)
   #54 7.9 texto alternativo (7.1)
   #59 8.4 migrar rascunho (8.3)
   #70 9.6 templates prontos (9.1)
@@ -501,7 +500,7 @@ BLOQUEADAS
 
 ### Ordem prática de trabalho
 
-1. **Próxima:** #52 (7.7), a única com `next-up`.
+1. **Próxima:** #59 (8.4), migração do rascunho local para a conta.
 2. **Fase 6 encerrada:** #22 a #29 entregues. Restam nela 6.3.6 (validação com impressão física) e 6.4.7 (girar a folha). A 6.4.4 foi feita fora do fluxo: `zineFileName` em `src/lib/zine-file-name.ts`, coberta por `tests/zine-file-name.test.mjs`.
 3. **Fases 7 a 10 abertas:** a Fase 7 tem 6 issues abertas, a Fase 8 tem 3 (#59, #61 e #63), a Fase 9 tem 6 e a Fase 10 tem 4 itens sem issue. As dependências já entregues estão marcadas como "prontas" acima; as demais esperam decisão ou outra issue.
 4. **Fundação entregue:** 9.1, 9.2, 9.3, 9.4, 9.5, 9.7, 9.9 e 9.14 já estão no código. O próximo trabalho de layout é 9.6 ou 9.11, não mais a fundação.

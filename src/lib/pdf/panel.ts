@@ -11,7 +11,7 @@ import type { TextBlock } from "../../domain/text-block.ts";
 import { wrapText } from "../wrap-text.ts";
 import { fitBody } from "./fit-body.ts";
 import type { BodyMetrics } from "./fit-body.ts";
-import { coverImageRect, imageRect } from "./image-layout.ts";
+import { coverImageRect, imageBoxFor, imageRect } from "./image-layout.ts";
 import type { ImageBox } from "./image-layout.ts";
 import type {
 	PanelElement,
@@ -28,7 +28,6 @@ import {
 	A4_CONTENT_WIDTH,
 	COVER_IMAGE_OVERLAY_COLOR,
 	COVER_IMAGE_OVERLAY_OPACITY,
-	IMAGE_BAND_RATIO,
 	PANEL_HEIGHT,
 	POEM_BLANK_LINE_RATIO,
 	POEM_BODY_COLOR,
@@ -200,7 +199,7 @@ export function layoutPanelElements(
 	const textArea = contentHeight - footer;
 	// A imagem reserva uma faixa no topo e o texto fica com o resto. Sem
 	// imagem a faixa nao existe e o layout e exatamente o de antes.
-	const imageBox: ImageBox = { width: contentWidth, height: textArea * IMAGE_BAND_RATIO };
+	const imageBox: ImageBox = imageBoxFor(width, panelHeight, inset, pageNumbers);
 	const band = imageBand(image, imageBox);
 	const textTop = band ? band.height + POEM_GAP_AFTER_IMAGE : 0;
 	const textHeight = textArea - textTop;

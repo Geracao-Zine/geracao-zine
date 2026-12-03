@@ -150,6 +150,9 @@ export default function ReviewStep({
 					onMove={onMove}
 					onRemove={onRemove}
 					images={images}
+					format={format}
+					safetyMargin={safetyMargin}
+					pageNumbers={pageNumbers}
 					onImageChange={onImageChange}
 					onImageClear={onImageClear}
 					onAddBlock={onAddBlock}

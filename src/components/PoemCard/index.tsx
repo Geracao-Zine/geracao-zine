@@ -1,4 +1,5 @@
 import type { JSX } from "react";
+import AvisoDeResolucao from "@/components/AvisoDeResolucao";
 import type {
         PageField,
         PageImage,
@@ -7,10 +8,13 @@ import type {
         ShapeKind,
         TextBlock,
         TextBlockKind,
+        ZineFormat,
 } from "@/domain";
 import { MAX_SHAPE_THICKNESS, MIN_SHAPE_THICKNESS, shapeLabel } from "@/domain";
 import SeletorDeCor from "@/components/SeletorDeCor";
 import { useImageUrl } from "@/hooks/useImageUrl";
+import { poemPrintResolution } from "@/lib/print-resolution";
+import { previewPanelFor } from "@/lib/preview";
 
 type Props = {
 	id: string;
@@ -28,6 +32,12 @@ type Props = {
 	onChange: (id: string, field: PageField, value: string) => void;
 	/** Imagem do painel, ou null quando a pagina e so texto. */
 	image: PageImage | null;
+	/** Formato escolhido: define o painel em que a imagem sera impressa. */
+	format: ZineFormat;
+	/** Margem de seguranca do PDF, em pontos. */
+	safetyMargin: number;
+	/** Numera os paineis, como o PDF faz quando a opcao esta ligada. */
+	pageNumbers: boolean;
 	onImageChange: (id: string, file: File) => void;
 	onImageClear: (id: string) => void;
 	onMove: (id: string, direction: -1 | 1) => void;
@@ -67,6 +77,9 @@ export default function PoemCard({
 	onMove,
 	onRemove,
 	image,
+	format,
+	safetyMargin,
+	pageNumbers,
 	onImageChange,
 	onImageClear,
 	blocks,
@@ -81,6 +94,10 @@ export default function PoemCard({
 	onShapeChange,
 }: Props): JSX.Element {
 	const thumbnail = useImageUrl(image?.assetId ?? null);
+	const painel = previewPanelFor(format);
+	const resolucao = image && blocks.length === 0
+		? poemPrintResolution(image, painel, safetyMargin, pageNumbers)
+		: null;
 
 	return (
 		<article className="bg-white dark:bg-zinc-900 shadow-xl rounded-2xl min-h-[28rem] border border-zinc-200 dark:border-zinc-800 flex flex-col p-6 relative">
@@ -417,6 +434,8 @@ export default function PoemCard({
 				</>
 			) : null}
 		</div>
+
+		<AvisoDeResolucao resolution={resolucao} />
 
 		<div className="text-center text-xs text-[var(--muted)] mt-4">{position}</div>
 		</article>

@@ -1,19 +1,23 @@
 "use client";
 
 import type { JSX } from "react";
+import AvisoDeResolucao from "@/components/AvisoDeResolucao";
 import CoverCard from "@/components/CoverCard";
 import FontSelector from "@/components/FontSelector";
 import IssueList from "@/components/IssueList";
-import type { Cover, DraftIssue, PageImage } from "@/domain";
+import type { Cover, DraftIssue, PageImage, ZineFormat } from "@/domain";
 import { useImageUrl } from "@/hooks/useImageUrl";
 import type { FontId } from "@/lib/fonts";
 import { FONTS } from "@/lib/fonts";
+import { coverPrintResolution } from "@/lib/print-resolution";
+import { previewPanelFor } from "@/lib/preview";
 
 type Props = {
 	cover: Cover;
 	formattedDate: string;
 	issues: DraftIssue[];
 	image: PageImage | null;
+	format: ZineFormat;
 	onChange: (field: keyof Cover, value: string) => void;
 	onImageChange: (file: File) => void;
 	onImageClear: () => void;
@@ -43,11 +47,14 @@ export default function CoverStep({
 	formattedDate,
 	issues,
 	image,
+	format,
 	onChange,
 	onImageChange,
 	onImageClear,
 }: Props): JSX.Element {
 	const imageUrl = useImageUrl(image?.assetId ?? null);
+	const painel = previewPanelFor(format);
+	const resolucao = image ? coverPrintResolution(image, painel) : null;
 	const fontes = FONTS.map((font) => ({
 		id: font.id,
 		label: font.label,
@@ -168,6 +175,8 @@ export default function CoverStep({
 						</div>
 					) : null}
 				</div>
+
+				<AvisoDeResolucao resolution={resolucao} />
 			</section>
 
 			<section className="space-y-1" aria-live="polite">

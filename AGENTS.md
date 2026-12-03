@@ -315,6 +315,18 @@ padrao e nao gera retangulo, para nao gastar tinta. A cor do zine
 propria da pagina (`poem.background`) vence. Tela e papel precisam continuar
 lendo o mesmo `layout.background`, senao a previa mente sobre a impressao.
 
+## Aviso de resolucao para impressao
+
+`src/lib/pdf/print-resolution.ts` calcula o dpi efetivo a partir dos pixels
+naturais da imagem e do retangulo que o PDF desenha (`imageBoxFor` +
+`imageRect`/`coverImageRect`). O limiar `PRINT_DPI_TARGET` (300) fica em
+`src/lib/pdf/layout.ts`; o aviso aparece na capa e em cada poesia e some quando
+a imagem tem 300 dpi ou mais.
+
+Componentes de tela nao importam `@/lib/pdf`: usam `@/lib/print-resolution`, que
+reexporta apenas a conta. Assim `pdf-lib` continua fora do bundle do editor e o
+teste `tests/domain-layers.test.mjs` continua valendo.
+
 ## Hooks que medem com fontes reais
 
 `usePaginasDoZine` mede o zine inteiro (capa + poesias) uma vez e devolve as

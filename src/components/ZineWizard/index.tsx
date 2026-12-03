@@ -87,6 +87,7 @@ export default function ZineWizard({
 								formattedDate={editor.formattedDate}
 								issues={editor.issuesOf("cover")}
 								image={editor.coverImage}
+								format={editor.format}
 								onChange={editor.setCoverField}
 								onImageChange={editor.setCoverImage}
 								onImageClear={editor.clearCoverImage}
@@ -107,6 +108,9 @@ export default function ZineWizard({
 								onMove={editor.movePoem}
 								onRemove={askRemove}
 								images={editor.images}
+								format={editor.format}
+								safetyMargin={editor.safetyMarginPt}
+								pageNumbers={editor.pageNumbers}
 								onImageChange={editor.setPoemImage}
 								onImageClear={editor.clearPoemImage}
 								onAddBlock={editor.addPoemBlock}
