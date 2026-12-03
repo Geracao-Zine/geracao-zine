@@ -27,6 +27,7 @@ import {
 	canEnterStep,
 	createDraft,
 	draftIssues,
+	draftTemConteudo,
 	formatIsoDate,
 	isDraftDiagrammable,
 	isFormatAvailable,
@@ -53,6 +54,8 @@ import {
 import {
 	browserStorage,
 	clearDraft,
+	decisaoDeMigracao,
+	limparDecisao,
 	loadDraft,
 	saveDraft,
 } from "@/lib/draft-storage";
@@ -72,8 +75,11 @@ import {
 } from "@/lib/pdf";
 import { loadPanelFonts, previewPanelFor } from "@/lib/preview";
 import { LOCAL_SAVE_MS, debounce } from "@/lib/debounce";
+import { useMigrarRascunho } from "@/hooks/useMigrarRascunho";
 import { useSalvarNaConta } from "@/hooks/useSalvarNaConta";
+import type { DecisaoMigracao } from "@/lib/draft-storage";
 import { draftDoZine, obterZine } from "@/lib/zines/client";
+import type { Migracao } from "@/hooks/useMigrarRascunho";
 import type { SalvarNaConta } from "@/hooks/useSalvarNaConta";
 import { useSession } from "@/hooks/useSession";
 
@@ -161,6 +167,8 @@ export type ZineEditor = {
 	conta: SalvarNaConta;
 	/** Mensagem quando o zine pedido nao pode ser aberto. */
 	erroAbertura: string | null;
+	/** Oferta de levar o rascunho deste navegador para a conta. */
+	migracao: Migracao;
 };
 
 /**
@@ -187,17 +195,45 @@ export function useZineEditor(
 	// recarregar. O rascunho guarda so o que e texto.
 	const [images, setImages] = useState<Record<string, PageImage>>({});
 	const storage = useRef<ReturnType<typeof browserStorage> | null>(null);
+	// Lido na primeira montagem, antes de o editor comecar a regravar: e o unico
+	// momento em que o rascunho local prova que houve escrita sem conta.
+	const [tinhaRascunhoLocal, setTinhaRascunhoLocal] = useState(false);
+	const [decisaoMigracao, setDecisaoMigracao] = useState<DecisaoMigracao | null>(null);
 	const localAgendado = useRef<ReturnType<typeof debounce<[ZineDraft]>> | null>(null);
 	const pularSalvamentoInicial = useRef(false);
+	// O callback do debounce roda fora do render: e o lugar seguro para marcar que
+	// houve escrita sem conta sem disparar render em cascata.
+	const statusSessao = useRef<string>("carregando");
+
+	// So espelha na conta depois de ler o rascunho do navegador: antes disso o
+	// estado inicial vazio sobrescreveria o zine salvo.
+	const { sessao } = useSession();
+	useEffect(() => {
+		statusSessao.current = sessao.status;
+	}, [sessao.status]);
+	const conta = useSalvarNaConta(draft, sessao.status === "autenticado", ready);
+	const migracao = useMigrarRascunho({
+		lerStorage: () => storage.current,
+		tinhaRascunhoLocal,
+		autenticado: sessao.status === "autenticado",
+		contaGravada: conta.estado === "salvo",
+		decisao: decisaoMigracao,
+		aoResponder: setDecisaoMigracao,
+	});
 
 	useEffect(() => {
 		storage.current = browserStorage();
 		// Recriar o agendador descartaria um pendente: libera antes.
 		localAgendado.current?.liberar();
-		localAgendado.current = debounce<[ZineDraft]>(
-			(alvo) => saveDraft(storage.current, alvo),
-			LOCAL_SAVE_MS
-		);
+		localAgendado.current = debounce<[ZineDraft]>((alvo) => {
+			saveDraft(storage.current, alvo);
+
+			// Rascunho gravado sem conta e o que a oferta de migracao leva depois do
+			// login. A leitura da montagem so cobre o que ja existia antes desta sessao.
+			if (statusSessao.current === "anonimo" && draftTemConteudo(alvo)) {
+				setTinhaRascunhoLocal(true);
+			}
+		}, LOCAL_SAVE_MS);
 
 		// Abrir um zine da conta nao le o rascunho local: senao o que estava
 		// neste navegador venceria o zine que a pessoa clicou.
@@ -206,6 +242,8 @@ export function useZineEditor(
 		}
 
 		const stored = loadDraft(storage.current);
+		setTinhaRascunhoLocal(stored !== null && draftTemConteudo(stored));
+		setDecisaoMigracao(decisaoDeMigracao(storage.current));
 
 		if (stored) {
 			// O efeito de gravacao roda antes deste `setDraft` pintar. Sem o pulo,
@@ -735,10 +773,6 @@ export function useZineEditor(
 		downloadBlob(bytes, zineFileName(cover.title, cover.date));
 	};
 
-	// So espelha na conta depois de ler o rascunho do navegador: antes disso o
-	// estado inicial vazio sobrescreveria o zine salvo.
-	const { sessao } = useSession();
-	const conta = useSalvarNaConta(draft, sessao.status === "autenticado", ready);
 
 	// Ajuste em tempo de render: quando a URL passa a apontar para o zine que este
 	// editor acabou de criar, ele ja esta carregado e nao precisa de novo GET.
@@ -813,8 +847,21 @@ export function useZineEditor(
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [zineId]);
 
+	// Um salvamento local agendado poderia reescrever o rascunho logo depois da
+	// limpeza, deixando uma copia orfa no navegador.
+	const migracaoComLimpeza: Migracao = {
+		...migracao,
+		aceitar: (): void => {
+			localAgendado.current?.cancelar();
+			migracao.aceitar();
+		},
+	};
+
 	const reset = (): void => {
 		clearDraft(storage.current);
+		// Zine novo sem conta: ha algo novo a oferecer quando a pessoa entrar.
+		limparDecisao(storage.current);
+		setDecisaoMigracao(null);
 		conta.desvincular();
 		setImages({});
 		setDraft(createDraft());
@@ -885,5 +932,6 @@ export function useZineEditor(
 		download,
 		reset,
 		conta,
+		migracao: migracaoComLimpeza,
 	};
 }

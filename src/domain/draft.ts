@@ -295,9 +295,42 @@ export function hasPoemContent(draft: ZineDraft): boolean {
 	return poemPages(draft.doc).some(pageHasText);
 }
 
+/**
+ * Ha o que levar de um navegador para a conta?
+ *
+ * Conta o texto escrito e o titulo, que e o que a pessoa perderia ao trocar de
+ * aparelho. Autoria sozinha nao conta: e um campo que se preenche em segundos.
+ */
+export function draftTemConteudo(draft: ZineDraft): boolean {
+        return hasPoemContent(draft) || draft.cover.title.trim().length > 0;
+}
+
+/**
+ * Quando oferecer a migracao do rascunho local para a conta.
+ *
+ * `contaGravada` e a confirmacao de que a conta ja tem o texto: sem ela, aceitar
+ * a oferta apagaria o unico exemplar. `respondida` fecha a oferta para quem ja
+ * escolheu, e `tinhaRascunhoLocal` restringe o caso a quem escreveu antes de
+ * entrar — para quem ja estava logado a conta sempre teve o texto.
+ */
+export function deveOfertarMigracao(opcoes: {
+        tinhaRascunhoLocal: boolean;
+        autenticado: boolean;
+        contaGravada: boolean;
+        /** Decisao ja tomada neste navegador; `null` quando ainda nao houve oferta. */
+        decisao: "aceito" | "recusado" | null;
+}): boolean {
+        return (
+                opcoes.tinhaRascunhoLocal &&
+                opcoes.autenticado &&
+                opcoes.contaGravada &&
+                opcoes.decisao === null
+        );
+}
+
 export function draftIssues(
-	draft: ZineDraft,
-	images: Record<string, PageImage> = {}
+        draft: ZineDraft,
+        images: Record<string, PageImage> = {}
 ): DraftIssue[] {
 	const issues: DraftIssue[] = [];
 	const poems = poemPages(draft.doc);

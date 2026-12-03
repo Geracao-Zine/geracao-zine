@@ -1,6 +1,7 @@
 "use client";
 
 import type { JSX } from "react";
+import AvisoMigracao from "@/components/AvisoMigracao";
 import IssueList from "@/components/IssueList";
 import SalvarNaContaBotao from "@/components/SalvarNaConta";
 import { useSession } from "@/hooks/useSession";
@@ -69,6 +70,8 @@ export default function ZineWizard({
 					</p>
 					<SalvarNaContaBotao conta={editor.conta} autenticado={autenticado} />
 				</header>
+
+				<AvisoMigracao migracao={editor.migracao} />
 
 				<StepNav
 					current={editor.step}

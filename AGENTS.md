@@ -482,3 +482,26 @@ Ao publicar uma mudança relevante, atualize a data nos dois `.md` e incremente
 `TERMS_VERSION`/`PRIVACY_VERSION` em `src/lib/legal.ts`. O novo aceite invalida
 os anteriores automaticamente. `tests/aceite-legal.test.mjs` cobre a regra, os
 dados reais dos documentos e o bloqueio/liberação com Postgres.
+
+## Rascunho local depois do login
+
+O espelhamento da conta (`useSalvarNaConta`) grava o texto assim que há sessão,
+então quem escreveu antes de entrar não perde nada — a conta já tem o rascunho
+no primeiro salvamento automático. O que a 8.4 (#59) acrescenta é a **oferta**
+(`useMigrarRascunho` + `components/AvisoMigracao`): avisar que o rascunho mudou
+de lugar e deixar escolher entre apagar ou manter a cópia do navegador.
+
+Regras que os testes de `tests/migrar-rascunho.test.mjs` travam:
+
+- A oferta só aparece com `contaGravada` (`conta.estado === "salvo"`). Apagar a
+  cópia local antes disso descartaria o único exemplar se o POST falhasse.
+- Aceitar apaga o rascunho local; recusar não toca em nada. Os dois caminhos são
+  seguros, então o aviso não precisa de confirmação extra.
+- A resposta fica em `geracao-zine:migracao` (`aceito`/`recusado`). Sem ela a
+  oferta voltaria a cada recarregamento, porque o editor continua espelhando no
+  navegador. `limparDecisao` roda no "Começar um novo zine".
+- `draftTemConteudo` conta título e texto, não autoria: um nome digitado não é
+  rascunho a migrar.
+- A marca de "houve escrita sem conta" é feita no callback do debounce, não em
+  efeito: `setState` síncrono dentro de efeito é erro de lint neste projeto
+  (`Calling setState synchronously within an effect`).

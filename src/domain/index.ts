@@ -108,6 +108,8 @@ export {
 	canEnterStep,
 	createDraft,
 	draftIssues,
+	deveOfertarMigracao,
+	draftTemConteudo,
 	hasPoemContent,
 	isDraftDiagrammable,
 	isZineStep,
