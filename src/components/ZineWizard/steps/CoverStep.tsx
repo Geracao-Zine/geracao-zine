@@ -6,6 +6,7 @@ import CoverCard from "@/components/CoverCard";
 import FontSelector from "@/components/FontSelector";
 import IssueList from "@/components/IssueList";
 import type { Cover, DraftIssue, PageImage, ZineFormat } from "@/domain";
+import { IMAGE_ALT_MAX_LENGTH } from "@/domain";
 import { useImageUrl } from "@/hooks/useImageUrl";
 import type { FontId } from "@/lib/fonts";
 import { FONTS } from "@/lib/fonts";
@@ -20,6 +21,7 @@ type Props = {
 	format: ZineFormat;
 	onChange: (field: keyof Cover, value: string) => void;
 	onImageChange: (file: File) => void;
+	onImageDescriptionChange: (description: string) => void;
 	onImageClear: () => void;
 };
 
@@ -50,6 +52,7 @@ export default function CoverStep({
 	format,
 	onChange,
 	onImageChange,
+	onImageDescriptionChange,
 	onImageClear,
 }: Props): JSX.Element {
 	const imageUrl = useImageUrl(image?.assetId ?? null);
@@ -169,9 +172,37 @@ export default function CoverStep({
 						) : null}
 					</div>
 
+					{image ? (
+						<div className="space-y-1">
+							<label
+								htmlFor="cover-image-description"
+								className="text-sm font-semibold"
+							>
+								Descrição da imagem
+							</label>
+							<textarea
+								id="cover-image-description"
+								rows={2}
+								maxLength={IMAGE_ALT_MAX_LENGTH}
+								className={INPUT_CLASS}
+								placeholder="Descreva o que aparece na imagem"
+								value={image.alt}
+								onChange={(e) => onImageDescriptionChange(e.target.value)}
+							/>
+							<p className="text-xs text-[var(--muted)]">
+								Usada por leitores de tela e no PDF acessível.
+							</p>
+						</div>
+					) : null}
+
 					{imageUrl ? (
 						<div className="w-full max-w-xs">
-							<CoverCard cover={cover} formattedDate={formattedDate} imageUrl={imageUrl} />
+							<CoverCard
+								cover={cover}
+								formattedDate={formattedDate}
+								imageUrl={imageUrl}
+								imageAlt={image?.alt ?? null}
+							/>
 						</div>
 					) : null}
 				</div>

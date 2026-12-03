@@ -3,8 +3,8 @@
  *
  * Decisao do projeto: a imagem serve para imprimir agora e nao e salva. Nao ha
  * upload, nao ha disco e nao ha coluna no banco. Recarregar a pagina descarta
- * os bytes, e o rascunho guarda no maximo o `assetId` — que deixa de resolver e
- * simplesmente nao desenha.
+ * os bytes; o rascunho guarda apenas o texto alternativo, que volta a valer
+ * quando a mesma pagina receber uma imagem nova.
  *
  * Um `Map` de modulo basta porque so o navegador le daqui, e o PDF e gerado no
  * cliente a partir desses mesmos bytes.

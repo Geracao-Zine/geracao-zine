@@ -7,9 +7,16 @@ type Props = {
         formattedDate: string;
         /** URL do blob da imagem de fundo desta sessao; ausente usa o gradiente. */
         imageUrl?: string | null;
+        /** Texto alternativo da imagem de fundo, quando ela existe. */
+        imageAlt?: string | null;
 };
 
-export default function CoverCard({ cover, formattedDate, imageUrl = null }: Props): JSX.Element {
+export default function CoverCard({
+        cover,
+        formattedDate,
+        imageUrl = null,
+        imageAlt = null,
+}: Props): JSX.Element {
         const comImagem = Boolean(imageUrl);
 
         return (
@@ -23,7 +30,9 @@ export default function CoverCard({ cover, formattedDate, imageUrl = null }: Pro
                         {comImagem ? (
                                 <>
                                         <div
-                                                aria-hidden="true"
+                                                role={imageAlt?.trim() ? "img" : undefined}
+                                                aria-label={imageAlt?.trim() || undefined}
+                                                aria-hidden={imageAlt?.trim() ? undefined : true}
                                                 className="absolute inset-0 bg-cover bg-center"
                                                 style={{ backgroundImage: `url(${imageUrl})` }}
                                         />

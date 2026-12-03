@@ -3,7 +3,9 @@ export type { PageImage } from "./image.ts";
 export {
 	EMPTY_IMAGE_OFFSET,
 	EMPTY_IMAGE_SCALE,
+	IMAGE_ALT_MAX_LENGTH,
 	hasDrawableSize,
+	imageAltFrom,
 	pageImageFrom,
 } from "./image.ts";
 export { EMPTY_PAGE_FIELDS, pageFieldsFrom } from "./page.ts";

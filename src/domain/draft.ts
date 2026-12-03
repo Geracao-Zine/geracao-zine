@@ -15,6 +15,8 @@ import {
 	printModeFrom,
 	safetyMarginFrom,
 } from "./print.ts";
+import type { PageImage } from "./image.ts";
+import { imageAltFrom } from "./image.ts";
 import type { PageFields } from "./page.ts";
 import { pageFieldsFrom } from "./page.ts";
 import {
@@ -83,6 +85,14 @@ export type ZineDraft = {
 	pageNumbers: boolean;
 	/** Cor de fundo padrao do zine; cada pagina pode sobrescrever. */
 	background: string;
+	/**
+	 * Texto alternativo por pagina (`cover` ou id do poema).
+	 *
+	 * As imagens em si vivem so na memoria da sessao; a descricao fica no
+	 * rascunho para sobreviver a recarregar e para ser reaproveitada quando
+	 * a mesma pagina receber uma imagem de novo.
+	 */
+	imageDescriptions: Record<string, string>;
 };
 
 export type DraftIssue = {
@@ -113,6 +123,7 @@ export function createDraft(): ZineDraft {
 		foldGuide: DEFAULT_FOLD_GUIDE,
 		pageNumbers: DEFAULT_PAGE_NUMBERS,
 		background: DEFAULT_PAGE_BACKGROUND,
+		imageDescriptions: {},
 	};
 }
 
@@ -174,6 +185,7 @@ export function parseDraft(raw: string | null): ZineDraft | null {
 		foldGuide: foldGuideFrom(source.foldGuide),
 		pageNumbers: pageNumbersFrom(source.pageNumbers),
 		background: pageBackgroundFrom(source.background),
+		imageDescriptions: imageDescriptionsFrom(source.imageDescriptions),
 		cover: {
 			title: text(coverSource.title),
 			author: text(coverSource.author),
@@ -183,6 +195,24 @@ export function parseDraft(raw: string | null): ZineDraft | null {
 		},
 		doc: parseDoc(docSource, fallback.doc),
 	};
+}
+
+function imageDescriptionsFrom(value: unknown): Record<string, string> {
+	if (!value || typeof value !== "object" || Array.isArray(value)) {
+		return {};
+	}
+
+	const entries: [string, string][] = [];
+
+	for (const [id, description] of Object.entries(value as Record<string, unknown>)) {
+		if (!id.trim() || typeof description !== "string") {
+			continue;
+		}
+
+		entries.push([id, imageAltFrom(description)]);
+	}
+
+	return Object.fromEntries(entries);
 }
 
 function parseDoc(source: Record<string, unknown>, fallback: ZineDoc): ZineDoc {
@@ -265,7 +295,10 @@ export function hasPoemContent(draft: ZineDraft): boolean {
 	return poemPages(draft.doc).some(pageHasText);
 }
 
-export function draftIssues(draft: ZineDraft): DraftIssue[] {
+export function draftIssues(
+	draft: ZineDraft,
+	images: Record<string, PageImage> = {}
+): DraftIssue[] {
 	const issues: DraftIssue[] = [];
 	const poems = poemPages(draft.doc);
 
@@ -321,6 +354,32 @@ export function draftIssues(draft: ZineDraft): DraftIssue[] {
 		});
 	}
 
+	const coverImage = images[COVER_PAGE_ID];
+
+	if (coverImage && !coverImage.alt?.trim()) {
+		issues.push({
+			id: "cover-image-alt",
+			message: "Imagem de capa sem descrição",
+			severity: "warning",
+			step: "cover",
+		});
+	}
+
+	poems.forEach((poem, index) => {
+		const image = images[poem.id];
+
+		if (!image || image.alt?.trim()) {
+			return;
+		}
+
+		issues.push({
+			id: `poem-image-alt-${poem.id}`,
+			message: `Imagem da poesia ${index + 1} sem descrição`,
+			severity: "warning",
+			step: "poems",
+		});
+	});
+
 	if (poems.length > 0 && !hasPoemContent(draft)) {
 		issues.push({
 			id: "no-text",
@@ -364,8 +423,12 @@ export function canEnterStep(draft: ZineDraft, step: ZineStep): boolean {
 	return true;
 }
 
-export function stepStatus(draft: ZineDraft, step: ZineStep): StepStatus {
-	const issues = draftIssues(draft);
+export function stepStatus(
+	draft: ZineDraft,
+	step: ZineStep,
+	images: Record<string, PageImage> = {}
+): StepStatus {
+	const issues = draftIssues(draft, images);
 
 	if (step === "print") {
 		if (!isDraftDiagrammable(draft)) {

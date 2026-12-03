@@ -26,6 +26,7 @@ const imagem = (extra = {}) => ({
         scale: 1,
         offsetX: 0,
         offsetY: 0,
+        alt: "",
         ...extra,
 });
 
@@ -107,6 +108,17 @@ test("o PDF embute a imagem de capa e a ignora quando nao existe", async () => {
 
         assert.equal(temImagem(await PDFDocument.load(semImagem)), false);
         assert.equal(temImagem(await PDFDocument.load(comImagem)), true);
+});
+
+test("a capa pede a descricao da imagem e a usa no preview", () => {
+        const cadastro = ler("src/components/ZineWizard/steps/CoverStep.tsx");
+        const cartao = ler("src/components/CoverCard/index.tsx");
+
+        assert.match(cadastro, /id="cover-image-description"/);
+        assert.match(cadastro, /onImageDescriptionChange/);
+        assert.match(cadastro, /imageAlt=\{image\?\.alt \?\? null\}/);
+        assert.match(cartao, /imageAlt\?: string \| null/);
+        assert.match(cartao, /aria-label=\{imageAlt\?\.trim\(\) \|\| undefined\}/);
 });
 
 test("o cadastro oferece a imagem de capa e a capa desenha o texto sobre o veu", () => {

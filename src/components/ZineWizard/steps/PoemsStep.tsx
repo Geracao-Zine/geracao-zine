@@ -33,6 +33,7 @@ type Props = {
 	safetyMargin: number;
 	pageNumbers: boolean;
 	onImageChange: (id: string, file: File) => void;
+	onImageDescriptionChange: (id: string, description: string) => void;
 	onImageClear: (id: string) => void;
 	onAddBlock: (id: string, kind: TextBlockKind) => void;
 	onBlockTextChange: (id: string, blockId: string, text: string) => void;
@@ -65,6 +66,7 @@ export default function PoemsStep({
 	safetyMargin,
 	pageNumbers,
 	onImageChange,
+	onImageDescriptionChange,
 	onImageClear,
 	onAddBlock,
 	onBlockTextChange,
@@ -113,6 +115,7 @@ export default function PoemsStep({
 				pageNumbers={pageNumbers}
 				onImageChange={onImageChange}
 				onImageClear={onImageClear}
+				onImageDescriptionChange={onImageDescriptionChange}
 				onAddBlock={onAddBlock}
 				onBlockTextChange={onBlockTextChange}
 				onBlockRemove={onBlockRemove}

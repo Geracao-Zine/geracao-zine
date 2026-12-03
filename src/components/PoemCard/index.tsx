@@ -10,7 +10,12 @@ import type {
         TextBlockKind,
         ZineFormat,
 } from "@/domain";
-import { MAX_SHAPE_THICKNESS, MIN_SHAPE_THICKNESS, shapeLabel } from "@/domain";
+import {
+	IMAGE_ALT_MAX_LENGTH,
+	MAX_SHAPE_THICKNESS,
+	MIN_SHAPE_THICKNESS,
+	shapeLabel,
+} from "@/domain";
 import SeletorDeCor from "@/components/SeletorDeCor";
 import { useImageUrl } from "@/hooks/useImageUrl";
 import { poemPrintResolution } from "@/lib/print-resolution";
@@ -39,6 +44,7 @@ type Props = {
 	/** Numera os paineis, como o PDF faz quando a opcao esta ligada. */
 	pageNumbers: boolean;
 	onImageChange: (id: string, file: File) => void;
+	onImageDescriptionChange: (id: string, description: string) => void;
 	onImageClear: (id: string) => void;
 	onMove: (id: string, direction: -1 | 1) => void;
 	onRemove: (id: string) => void;
@@ -81,6 +87,7 @@ export default function PoemCard({
 	safetyMargin,
 	pageNumbers,
 	onImageChange,
+	onImageDescriptionChange,
 	onImageClear,
 	blocks,
 	onAddBlock,
@@ -434,6 +441,26 @@ export default function PoemCard({
 				</>
 			) : null}
 		</div>
+
+		{image ? (
+			<div className="mt-2 space-y-1">
+				<label
+					htmlFor={`poem-image-description-${id}`}
+					className="text-xs font-semibold text-[var(--muted)]"
+				>
+					Descrição da imagem
+				</label>
+				<textarea
+					id={`poem-image-description-${id}`}
+					rows={2}
+					maxLength={IMAGE_ALT_MAX_LENGTH}
+					className="w-full rounded border border-zinc-300 bg-white px-2 py-1 text-xs dark:border-zinc-600 dark:bg-zinc-900"
+					placeholder="Descreva o que aparece na imagem"
+					value={image.alt}
+					onChange={(e) => onImageDescriptionChange(id, e.target.value)}
+				/>
+			</div>
+		) : null}
 
 		<AvisoDeResolucao resolution={resolucao} />
 

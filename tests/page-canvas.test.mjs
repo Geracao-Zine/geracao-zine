@@ -74,3 +74,17 @@ test("a revisao liga o canvas editavel ao preview de cada poesia", () => {
         assert.match(preview, /<PageCanvas/);
         assert.match(preview, /const shown = editState\?\.source === pages/);
 });
+
+test("a descricao da imagem chega ao preview e ao cartao da poesia", () => {
+        const pagina = readFileSync(
+                join(raiz, "src/components/PaginaDesenhada/index.tsx"),
+                "utf8"
+        );
+        const cartao = readFileSync(join(raiz, "src/components/PoemCard/index.tsx"), "utf8");
+
+        assert.match(preview, /imageAlt=\{index === 0 \? image\?\.alt : null\}/);
+        assert.match(pagina, /aria-label=\{imageAlt\?\.trim\(\) \? `\$\{label\}\. \$\{imageAlt\.trim\(\)\}` : label\}/);
+        assert.doesNotMatch(pagina, /<title>\{imageAlt/);
+        assert.match(cartao, /id=\{`poem-image-description-\$\{id\}`\}/);
+        assert.match(cartao, /onImageDescriptionChange\(id, e\.target\.value\)/);
+});

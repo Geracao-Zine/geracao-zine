@@ -4,7 +4,8 @@
  * A imagem existe apenas em memoria, para a impressao desta sessao: os bytes
  * ficam num `Map` do navegador (`src/lib/image-store.ts`) e nunca vao para o
  * rascunho nem para o servidor. Recarregar a pagina descarta a imagem, e por
- * isso a colocacao tambem nao e serializada.
+ * isso a colocacao tambem nao e serializada. O texto alternativo e a excecao:
+ * ele fica no rascunho para sobreviver ao recarregamento.
  *
  * `scale` e um multiplicador unico sobre o tamanho que faz a imagem caber no
  * painel. Nao ha escala horizontal separada da vertical: e o que garante que a
@@ -21,13 +22,23 @@ export type PageImage = {
         /** Deslocamento como fracao do painel, para escolher o enquadramento. */
         offsetX: number;
         offsetY: number;
+        /** Texto alternativo para leitor de tela e PDF acessivel. */
+        alt: string;
 };
 
 export const EMPTY_IMAGE_SCALE = 1;
 export const EMPTY_IMAGE_OFFSET = 0;
 
+/** Limite de caracteres do texto alternativo; descricao longa deixa de ser util. */
+export const IMAGE_ALT_MAX_LENGTH = 300;
+
 function numero(value: unknown, fallback: number): number {
         return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
+/** Normaliza o texto alternativo vindo de JSON ou do formulario. */
+export function imageAltFrom(value: unknown): string {
+        return typeof value === "string" ? value.slice(0, IMAGE_ALT_MAX_LENGTH) : "";
 }
 
 function positivo(value: unknown, fallback: number): number {
@@ -60,6 +71,7 @@ export function pageImageFrom(source: unknown): PageImage | null {
                 scale: positivo(dados.scale, EMPTY_IMAGE_SCALE),
                 offsetX: numero(dados.offsetX, EMPTY_IMAGE_OFFSET),
                 offsetY: numero(dados.offsetY, EMPTY_IMAGE_OFFSET),
+                alt: imageAltFrom(dados.alt),
         };
 }
 

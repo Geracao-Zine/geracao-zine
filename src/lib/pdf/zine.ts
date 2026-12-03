@@ -3,7 +3,7 @@ import { hexToRgb } from "../../domain/page-color.ts";
 import { embedZineFonts } from "./fonts.ts";
 import { effectivePrintMode, imposeZine } from "./imposition.ts";
 import type { ImposedFace, ImposedSheet } from "./imposition.ts";
-import type { PDFDocument, PDFImage, PDFPage } from "pdf-lib";
+import type { PDFDict, PDFDocument, PDFImage, PDFPage, PDFRawStream } from "pdf-lib";
 import {
         A4_PORTRAIT,
         MARK_COLOR,
@@ -50,6 +50,8 @@ export async function generateZinePdf(input: ZinePdfInput): Promise<Uint8Array> 
         const [
                 {
                         PDFDocument,
+                        PDFHexString,
+                        PDFName,
                         StandardFonts,
                         clip,
                         closePath,
@@ -111,7 +113,25 @@ export async function generateZinePdf(input: ZinePdfInput): Promise<Uint8Array> 
         });
         const fontsFor = (layout: PanelLayout): PanelFonts =>
                 layout === cover ? coverFonts : fonts;
-        const images = await embedImages(pdfDoc, sheets, input.images);
+        const altPorAsset = new Map<string, string>();
+        const registrarAlt = (image: PageImage | null | undefined): void => {
+                const alt = image?.alt?.trim();
+
+                if (image && alt) {
+                        altPorAsset.set(image.assetId, alt);
+                }
+        };
+
+        registrarAlt(input.coverImage);
+        input.poems.forEach((poem) => registrarAlt(poem.image));
+
+        const images = await embedImages(
+                pdfDoc,
+                sheets,
+                input.images,
+                { PDFHexString, PDFName },
+                altPorAsset
+        );
 
         for (const sheet of sheets) {
                 const front = pdfDoc.addPage([width, height]);
@@ -162,6 +182,8 @@ export async function generateZinePdf(input: ZinePdfInput): Promise<Uint8Array> 
         return pdfDoc.save();
 }
 
+type AltObjects = Pick<typeof import("pdf-lib"), "PDFHexString" | "PDFName">;
+
 /**
  * Embute uma vez cada imagem usada nas faces.
  *
@@ -173,7 +195,9 @@ export async function generateZinePdf(input: ZinePdfInput): Promise<Uint8Array> 
 async function embedImages(
         pdfDoc: PDFDocument,
         sheets: ImposedSheet[],
-        bytes: ReadonlyMap<string, Uint8Array> | undefined
+        bytes: ReadonlyMap<string, Uint8Array> | undefined,
+        altObjects: AltObjects,
+        altPorAsset: ReadonlyMap<string, string>
 ): Promise<Map<string, PDFImage>> {
         const embedded = new Map<string, PDFImage>();
 
@@ -200,7 +224,19 @@ async function embedImages(
                         continue;
                 }
 
-                embedded.set(assetId, await embedOne(pdfDoc, data));
+                const image = await embedOne(pdfDoc, data);
+                const alt = altPorAsset.get(assetId);
+
+                if (alt) {
+                        await image.embed();
+
+                        const stream = pdfDoc.context.lookup(image.ref) as unknown as PDFRawStream;
+                        const dict = stream.dict as PDFDict;
+
+                        dict.set(altObjects.PDFName.of("Alt"), altObjects.PDFHexString.fromText(alt));
+                }
+
+                embedded.set(assetId, image);
         }
 
         return embedded;

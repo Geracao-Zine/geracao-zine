@@ -153,6 +153,57 @@ test("pendencias listam poesias sem titulo e paginas vazias", () => {
 	assert.ok(mensagens.includes("1 página vazia"), mensagens.join(" | "));
 });
 
+function imagem(alt) {
+        return {
+                assetId: "img-1",
+                naturalWidth: 400,
+                naturalHeight: 200,
+                scale: 1,
+                offsetX: 0,
+                offsetY: 0,
+                alt,
+        };
+}
+
+test("a descricao da imagem sobrevive a serializacao do rascunho", () => {
+        const original = draftCom(capa, [{ title: "T", body: "texto" }]);
+        const poema = poemPages(original.doc)[0];
+        original.imageDescriptions = {
+                cover: "Foto da capa",
+                [poema.id]: "Foto da poesia",
+        };
+
+        const restored = parseDraft(serializeDraft(original));
+
+        assert.ok(restored);
+        assert.deepEqual(restored.imageDescriptions, original.imageDescriptions);
+});
+
+test("imagem sem descricao aparece nas pendencias", () => {
+        const draft = draftCom(capa, [{ title: "T", body: "texto" }]);
+        const poema = poemPages(draft.doc)[0];
+        const issues = draftIssues(draft, {
+                cover: imagem(""),
+                [poema.id]: imagem("Descrição da poesia"),
+        });
+
+        assert.ok(issues.some((issue) => issue.id === "cover-image-alt" && issue.step === "cover"));
+        assert.equal(issues.some((issue) => issue.id.startsWith("poem-image-alt")), false);
+});
+
+test("descricao preenchida remove a pendencia e libera o status da etapa", () => {
+        const draft = draftCom(capa, [{ title: "T", body: "texto" }]);
+        const poema = poemPages(draft.doc)[0];
+        const imagens = {
+                cover: imagem("Foto da capa"),
+                [poema.id]: imagem("Foto da poesia"),
+        };
+
+        assert.equal(draftIssues(draft, imagens).some((issue) => issue.id.endsWith("-alt")), false);
+        assert.equal(stepStatus(draft, "cover"), "done");
+        assert.equal(stepStatus(draft, "cover", { cover: imagem("") }), "pending");
+});
+
 test("as pendencias usam singular quando ha apenas um caso", () => {
 	const draft = draftCom(capa, [{ title: "", body: "texto" }]);
 	const mensagens = draftIssues(draft).map((issue) => issue.message);

@@ -91,6 +91,7 @@ export default function ZineWizard({
 								onChange={editor.setCoverField}
 								onImageChange={editor.setCoverImage}
 								onImageClear={editor.clearCoverImage}
+								onImageDescriptionChange={editor.setCoverImageDescription}
 							/>
 						) : null}
 
@@ -113,6 +114,7 @@ export default function ZineWizard({
 								pageNumbers={editor.pageNumbers}
 								onImageChange={editor.setPoemImage}
 								onImageClear={editor.clearPoemImage}
+								onImageDescriptionChange={editor.setPoemImageDescription}
 								onAddBlock={editor.addPoemBlock}
 								onBlockTextChange={editor.changePoemBlockText}
 								onBlockRemove={editor.removePoemBlock}
@@ -146,6 +148,7 @@ export default function ZineWizard({
 								onGoTo={editor.goToStep}
 								images={editor.images}
 								onImageChange={editor.setPoemImage}
+								onImageDescriptionChange={editor.setPoemImageDescription}
 								onImageClear={editor.clearPoemImage}
 								onAddBlock={editor.addPoemBlock}
 								onBlockTextChange={editor.changePoemBlockText}

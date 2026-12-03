@@ -61,7 +61,7 @@ import { zineFileName } from "@/lib/zine-file-name";
 import { naturalSize } from "@/lib/image-file";
 import { imageBytesFor, putImage } from "@/lib/image-store";
 import type { PageImage } from "@/domain";
-import { pageImageFrom } from "@/domain";
+import { imageAltFrom, pageImageFrom } from "@/domain";
 import type { ZinePdfInput } from "@/lib/pdf";
 import { forcedPrintMode, generateZinePdf, mmToPt, templateFor } from "@/lib/pdf";
 import { previewPanelFor } from "@/lib/preview";
@@ -121,8 +121,10 @@ export type ZineEditor = {
 	/** Imagem de fundo da capa, tambem so em memoria. */
 	coverImage: PageImage | null;
 	setPoemImage: (id: string, file: File) => Promise<void>;
+	setPoemImageDescription: (id: string, description: string) => void;
 	clearPoemImage: (id: string) => void;
 	setCoverImage: (file: File) => Promise<void>;
+	setCoverImageDescription: (description: string) => void;
 	clearCoverImage: () => void;
 	addPoem: () => void;
 	removePoem: (id: string) => void;
@@ -258,7 +260,7 @@ export function useZineEditor(
 	const doc = draft.doc;
 	const poems = useMemo(() => poemPages(doc), [doc]);
 	const formattedDate = useMemo(() => formatIsoDate(cover.date), [cover.date]);
-	const issues = useMemo(() => draftIssues(draft), [draft]);
+	const issues = useMemo(() => draftIssues(draft, images), [draft, images]);
 	const diagrammable = useMemo(() => isDraftDiagrammable(draft), [draft]);
 	const template = templateFor(draft.format);
 	const forcedMode = template ? forcedPrintMode(template) : null;
@@ -368,6 +370,7 @@ export function useZineEditor(
 			assetId,
 			naturalWidth: tamanho.width,
 			naturalHeight: tamanho.height,
+			alt: draft.imageDescriptions[id] ?? "",
 		});
 
 		if (!imagem) {
@@ -375,6 +378,25 @@ export function useZineEditor(
 		}
 
 		setImages((prev) => ({ ...prev, [id]: imagem }));
+		update((current) => ({
+			...current,
+			imageDescriptions: {
+				...current.imageDescriptions,
+				[id]: current.imageDescriptions[id] ?? "",
+			},
+		}));
+	};
+
+	const setPoemImageDescription = (id: string, description: string): void => {
+		const alt = imageAltFrom(description);
+
+		setImages((prev) =>
+			prev[id] ? { ...prev, [id]: { ...prev[id], alt } } : prev
+		);
+		update((current) => ({
+			...current,
+			imageDescriptions: { ...current.imageDescriptions, [id]: alt },
+		}));
 	};
 
 	const clearPoemImage = (id: string): void => {
@@ -384,9 +406,18 @@ export function useZineEditor(
 
 			return next;
 		});
+		update((current) => {
+			const next = { ...current.imageDescriptions };
+			delete next[id];
+
+			return { ...current, imageDescriptions: next };
+		});
 	};
 
 	const setCoverImage = (file: File): Promise<void> => setPoemImage(COVER_PAGE_ID, file);
+
+	const setCoverImageDescription = (description: string): void =>
+		setPoemImageDescription(COVER_PAGE_ID, description);
 
 	const clearCoverImage = (): void => clearPoemImage(COVER_PAGE_ID);
 
@@ -594,7 +625,7 @@ export function useZineEditor(
 	const issuesOf = (step: ZineStep): DraftIssue[] =>
 		issues.filter((issue) => issue.step === step);
 
-	const statusOf = (step: ZineStep): StepStatus => stepStatus(draft, step);
+	const statusOf = (step: ZineStep): StepStatus => stepStatus(draft, step, images);
 
 	const canOpen = (step: ZineStep): boolean => canEnterStep(draft, step);
 
@@ -716,6 +747,7 @@ export function useZineEditor(
 	const reset = (): void => {
 		clearDraft(storage.current);
 		conta.desvincular();
+		setImages({});
 		setDraft(createDraft());
 	};
 
@@ -757,8 +789,10 @@ export function useZineEditor(
 		images,
 		coverImage: images[COVER_PAGE_ID] ?? null,
 		setPoemImage,
+		setPoemImageDescription,
 		clearPoemImage,
 		setCoverImage,
+		setCoverImageDescription,
 		clearCoverImage,
 		addPoem,
 		removePoem,

@@ -49,6 +49,7 @@ type Props = {
 	onGoTo: (step: ZineStep) => void;
 	images: Record<string, PageImage>;
 	onImageChange: (id: string, file: File) => void;
+	onImageDescriptionChange: (id: string, description: string) => void;
 	onImageClear: (id: string) => void;
 	onAddBlock: (id: string, kind: TextBlockKind) => void;
 	onBlockTextChange: (id: string, blockId: string, text: string) => void;
@@ -87,6 +88,7 @@ export default function ReviewStep({
 	onGoTo,
 	images,
 	onImageChange,
+	onImageDescriptionChange,
 	onImageClear,
 	onAddBlock,
 	onBlockTextChange,
@@ -108,7 +110,12 @@ export default function ReviewStep({
 				<div>
 					<h2 className="font-semibold mb-3">Capa</h2>
 					<div className="max-w-xs">
-						<CoverCard cover={cover} formattedDate={formattedDate} imageUrl={coverImageUrl} />
+						<CoverCard
+							cover={cover}
+							formattedDate={formattedDate}
+							imageUrl={coverImageUrl}
+							imageAlt={images[COVER_PAGE_ID]?.alt ?? null}
+						/>
 					</div>
 					<button
 						type="button"
@@ -155,6 +162,7 @@ export default function ReviewStep({
 					pageNumbers={pageNumbers}
 					onImageChange={onImageChange}
 					onImageClear={onImageClear}
+					onImageDescriptionChange={onImageDescriptionChange}
 					onAddBlock={onAddBlock}
 					onBlockTextChange={onBlockTextChange}
 					onBlockRemove={onBlockRemove}

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { deflateSync, inflateSync } from "node:zlib";
-import { PDFArray, PDFDocument, PDFRawStream, StandardFonts } from "pdf-lib";
+import { PDFArray, PDFDocument, PDFName, PDFRawStream, StandardFonts } from "pdf-lib";
 
 const { imageRect, imageClip } = await import("../src/lib/pdf/image-layout.ts");
 const { layoutPanel, toPanelPageLayout } = await import("../src/lib/pdf/panel.ts");
@@ -18,7 +18,9 @@ const {
 const { IMAGE_BAND_RATIO } = await import("../src/lib/pdf/layout.ts");
 const { layoutPreview } = await import("../src/lib/preview/index.ts");
 const { templateFor, panelSize } = await import("../src/lib/pdf/templates.ts");
-const { pageImageFrom } = await import("../src/domain/image.ts");
+const { IMAGE_ALT_MAX_LENGTH, imageAltFrom, pageImageFrom } = await import(
+        "../src/domain/image.ts"
+);
 
 const Tabela = new Uint32Array(256);
 
@@ -86,6 +88,7 @@ const imagem = (extra = {}) => ({
         scale: 1,
         offsetX: 0,
         offsetY: 0,
+        alt: "",
         ...extra,
 });
 
@@ -254,6 +257,29 @@ test("o PDF embute a imagem do poema", async () => {
         assert.equal(temImagem(await PDFDocument.load(comImagem)), true);
 });
 
+test("o PDF guarda a descricao da imagem como texto alternativo", async () => {
+        resetImageStore();
+        const bytes = png(4, 2);
+        const assetId = putImage(bytes, "image/png");
+        const alt = "Ilustração de uma praça com pessoas sentadas ao sol";
+
+        const saida = await generateZinePdf({
+                ...cenarioBase,
+                poems: [{ ...pagina, image: imagem({ assetId, alt }) }],
+                images: new Map([[assetId, bytes]]),
+        });
+
+        const doc = await PDFDocument.load(saida);
+        const objeto = doc.context
+                .enumerateIndirectObjects()
+                .map(([, item]) => item)
+                .find((item) => item.toString().includes("/Subtype /Image"));
+
+        assert.ok(objeto, "esperava a imagem embutida no PDF");
+        const dicionario = objeto.dict ?? objeto;
+        assert.equal(dicionario.get(PDFName.of("Alt"))?.decodeText(), alt);
+});
+
 test("sem os bytes a imagem e ignorada em vez de quebrar a geracao", async () => {
         const saida = await generateZinePdf({
                 ...cenarioBase,
@@ -267,10 +293,23 @@ test("sem os bytes a imagem e ignorada em vez de quebrar a geracao", async () =>
 // --- 7.1: normalizacao do JSON salvo ---------------------------------------
 
 test("a imagem sobrevive a ida e volta por JSON", () => {
-        const original = imagem({ scale: 2.5, offsetX: -0.4, offsetY: 0.3 });
+        const original = imagem({
+                scale: 2.5,
+                offsetX: -0.4,
+                offsetY: 0.3,
+                alt: "Foto de uma praça com pessoas sentadas ao sol",
+        });
         const voltou = pageImageFrom(JSON.parse(JSON.stringify(original)));
 
         assert.deepEqual(voltou, original);
+});
+
+test("a descricao da imagem e limitada e ignora valor que nao e texto", () => {
+        const longa = "a".repeat(IMAGE_ALT_MAX_LENGTH + 50);
+
+        assert.equal(imageAltFrom(longa).length, IMAGE_ALT_MAX_LENGTH);
+        assert.equal(imageAltFrom(42), "");
+        assert.equal(pageImageFrom(imagem({ alt: longa })).alt.length, IMAGE_ALT_MAX_LENGTH);
 });
 
 test("dado corrompido cai no padrao em vez de quebrar o rascunho", () => {
@@ -292,6 +331,7 @@ test("dado corrompido cai no padrao em vez de quebrar o rascunho", () => {
                 scale: 1,
                 offsetX: 0,
                 offsetY: 0,
+                alt: "",
         });
 });
 

@@ -20,6 +20,8 @@ type Props = {
 	font: FontId;
 	/** URL da imagem da pagina; sem ela o elemento de imagem nao desenha. */
 	imageUrl?: string | null;
+	/** Texto alternativo da imagem, quando ela tem descricao. */
+	imageAlt?: string | null;
 	/** Ajuste de tamanho; o padrao ocupa a largura disponivel. */
 	className?: string;
 };
@@ -37,6 +39,7 @@ export default function PaginaDesenhada({
 	label,
 	font,
 	imageUrl = null,
+	imageAlt = null,
 	className = "w-full",
 }: Props): JSX.Element {
 	const recorteId = useId();
@@ -45,7 +48,7 @@ export default function PaginaDesenhada({
 		<svg
 			viewBox={`0 0 ${layout.width} ${layout.height}`}
 			role="img"
-			aria-label={label}
+			aria-label={imageAlt?.trim() ? `${label}. ${imageAlt.trim()}` : label}
 			className={`${className} rounded-lg border border-zinc-400 bg-white dark:border-zinc-600`}
 		>
 			{layout.background ? (

@@ -247,6 +247,7 @@ export default function PoemPreview({
 							label={`Pré-visualização da página ${firstPage + index}`}
 							font={font}
 							imageUrl={imageUrl}
+							imageAlt={index === 0 ? image?.alt : null}
 						/>
 						)}
 					<figcaption className="text-center text-xs text-[var(--muted)]">
