@@ -437,15 +437,15 @@ Para pedir uma segunda tentativa em uma issue já processada, remova e reaplique
 | 5 — Padronização | #19, #20, #21 | #19, #20 e #21 entregues; restam 5.7 e 5.8 |
 | 6 — Fluxo e diagramação | #22 a #29 | #22 a #29 entregues; restam 6.2.5 (hifenização), 6.3.6 e 6.4.7 |
 | 7 — Imagem | #46 a #54 | #46, #47, #48, #52 e #54 entregues; #49, #50, #51 e #53 bloqueadas por #49 |
-| 8 — Conta e biblioteca | #45, #55 a #63 | #45, #55, #56, #57, #58, #60 e #62 entregues; #59 liberada; #61 bloqueada por decisão de schema; #63 travada por decisão |
+| 8 — Conta e biblioteca | #45, #55 a #63 | #45, #55, #56, #57, #58, #59, #60 e #62 entregues; #61 bloqueada por decisão de schema; #63 travada por decisão |
 | 9 — Layout livre | #44, #64 a #75 | #44, #64, #65, #66, #67, #68, #69 e #70 entregues; 9.14 (cor de fundo) entregue fora da numeração; #71 a #75 abertas |
 | 10 — Perfil do autor | 10.1 a 10.8 | 10.1, 10.3, 10.5 e 10.6 entregues; 10.2, 10.4, 10.7 e 10.8 abertas |
 
-Fechadas: #3 (lint), #4 (versão do Node), #5 (dependências e audit), #6 (`jspdf` removido), #7 (Dockerfile multi-stage), #8 (docker-compose e `.env.example`), #9 (deploy em VPS), #10 (navbar), #11 (modelo de dados do editor), #12 (quebra de palavra no PDF), #13 (imports mortos), #14 (data da capa), #15 (fonte do PDF), #16 (navbar e fonte do body), #17 (pdf-lib dinâmica), #18 (memoização — premissa inválida), #19 (regras de lint), #20 (camadas), #21 (constantes de diagramação), #22 (fluxo em etapas), #23 (modelo de página), #24 (auto-ajuste de fonte), #25 (templates T1 a T4), #26 (minizine e grampeado), #27 (trifold, Z, acordeão, gatefold e 16 páginas), #28 (frente e verso espelhado), #29 (marcas e margem de segurança), #44 (representação de página posicionada), #45 (modelo `Zine`), #46 (modelo de imagem), #47 (imagem no PDF), #48 (imagem de capa), #52 (aviso de DPI), #55 (API de zines), #56 (salvar na conta), #57 (meus zines), #58 (público/privado), #60 (biblioteca pública com busca e filtro por dobra), #64 (blocos de texto posicionáveis), #65 (renderizador), #66 (canvas), #67 (ordem e trava), #68 (página em branco), #69 (formas), #54 (texto alternativo), #70 (templates prontos como layout inicial).
+Fechadas: #3 (lint), #4 (versão do Node), #5 (dependências e audit), #6 (`jspdf` removido), #7 (Dockerfile multi-stage), #8 (docker-compose e `.env.example`), #9 (deploy em VPS), #10 (navbar), #11 (modelo de dados do editor), #12 (quebra de palavra no PDF), #13 (imports mortos), #14 (data da capa), #15 (fonte do PDF), #16 (navbar e fonte do body), #17 (pdf-lib dinâmica), #18 (memoização — premissa inválida), #19 (regras de lint), #20 (camadas), #21 (constantes de diagramação), #22 (fluxo em etapas), #23 (modelo de página), #24 (auto-ajuste de fonte), #25 (templates T1 a T4), #26 (minizine e grampeado), #27 (trifold, Z, acordeão, gatefold e 16 páginas), #28 (frente e verso espelhado), #29 (marcas e margem de segurança), #44 (representação de página posicionada), #45 (modelo `Zine`), #46 (modelo de imagem), #47 (imagem no PDF), #48 (imagem de capa), #52 (aviso de DPI), #55 (API de zines), #56 (salvar na conta), #57 (meus zines), #58 (público/privado), #60 (biblioteca pública com busca e filtro por dobra), #64 (blocos de texto posicionáveis), #65 (renderizador), #66 (canvas), #67 (ordem e trava), #68 (página em branco), #69 (formas), #54 (texto alternativo), #59 (migrar o rascunho local para a conta), #70 (templates prontos como layout inicial).
 
 ### Fila de execução
 
-**Próxima: #72 (9.11), avisos de área segura e sobreposição.** A #52 (7.7), a #54 (7.9) e a #70 (9.6) foram entregues.
+**Próxima: #72 (9.11), avisos de área segura e sobreposição.** A #52 (7.7), a #54 (7.9), a #59 (8.4) e a #70 (9.6) foram entregues.
 
 | Ordem | Issue | Item | Dependência |
 |---|---|---|---|
@@ -477,7 +477,6 @@ ENTREGUES
   9.14 cor de fundo
 
 PRONTAS (dependencia entregue; label pode estar desatualizada)
-  #59 8.4 migrar rascunho (8.3)
   #72 9.11 area segura (9.4)
   #73 9.12 persistir layout (9.1 + 8.1)
   #75 9.13 blocos reutilizaveis (9.2 + 8.3)
@@ -497,7 +496,7 @@ BLOQUEADAS
 
 1. **Próxima:** #72 (9.11), avisos de área segura e sobreposição.
 2. **Fase 6 encerrada:** #22 a #29 entregues. Restam nela 6.3.6 (validação com impressão física) e 6.4.7 (girar a folha). A 6.4.4 foi feita fora do fluxo: `zineFileName` em `src/lib/zine-file-name.ts`, coberta por `tests/zine-file-name.test.mjs`.
-3. **Fases 7 a 10 abertas:** a Fase 7 tem 4 issues abertas, a Fase 8 tem 3 (#59, #61 e #63), a Fase 9 tem 5 (#71 a #75) e a Fase 10 tem 4 itens sem issue. As dependências já entregues estão marcadas como "prontas" acima; as demais esperam decisão ou outra issue.
+3. **Fases 7 a 10 abertas:** a Fase 7 tem 4 issues abertas, a Fase 8 tem 2 (#61 e #63), a Fase 9 tem 5 (#71 a #75) e a Fase 10 tem 4 itens sem issue. As dependências já entregues estão marcadas como "prontas" acima; as demais esperam decisão ou outra issue.
 4. **Fundação entregue:** 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.9 e 9.14 já estão no código. O próximo trabalho de layout é 9.11, não mais a fundação.
 
 ### Por que a fundação veio antes, mesmo não sendo o pedido mais visível
