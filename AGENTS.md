@@ -155,12 +155,17 @@ evitam corrida entre eles:
   caso, faz um POST em vez de devolver erro. Outros erros nao viram zine novo.
 - O seletor de visibilidade mostra estado ("Privado"/"Publico"), nao acao.
   "Divulgar" como valor selecionado de um zine ja publico confundia.
-- A biblioteca vive na home (`src/components/BibliotecaDaHome`). O
-  `LibraryNav` e uma faixa de abas inline acima da lista, nas duas larguras; a
-  barra inferior do layout **nao muda de tela para tela** e mostra sempre Home,
-  Criar, Apoie e Menu. `/Library` redireciona para `/#biblioteca`, e
-  `/Library/[id]` continua sendo a leitura de um zine. O titulo da aba fica
-  embaixo do icone (`flex-col`) no celular e ao lado no desktop.
+- A biblioteca tem pagina propria em `/Library` (`src/app/Library/page.tsx`),
+  que apenas monta o `BibliotecaDaHome` com cabecalho e `metadata`; a home
+  mostra o mesmo componente na ancora `#biblioteca`. O `LibraryNav` e uma faixa
+  de abas inline acima da lista, nas duas larguras. A barra inferior do layout
+  **nao muda de tela para tela** e mostra sempre Home, Criar, Biblioteca, Apoie
+  e Menu. `/Library/[id]` continua sendo a leitura de um zine. O titulo da aba
+  fica embaixo do icone (`flex-col`) no celular e ao lado no desktop.
+- **A barra inferior acomoda qualquer quantidade de destinos.** O `NavLinks`
+  usa `grid-flow-col auto-cols-fr` no lugar de `grid-cols-2`: com tres itens o
+  `grid-cols-2` quebrava a linha. Quem acrescentar um destino nao precisa mexer
+  no CSS.
 - **Metadados de rota que e `"use client"` vao no `layout.tsx` do segmento.**
   `/Library/[id]` e cliente, e componente de cliente nao exporta
   `generateMetadata`. O layout do segmento roda no servidor e resolve isso sem
@@ -186,13 +191,13 @@ evitam corrida entre eles:
 ## Navegacao do celular
 
 O celular tem uma unica barra fixa no rodape (`BarraInferior`), com home, Criar,
-Apoie e hamburguer. A `Navbar` do topo existe so a partir de `md`
+Biblioteca, Apoie e hamburguer. A `Navbar` do topo existe so a partir de `md`
 (`hidden md:block`) e mantem o logo; no celular o logo sai e a home vira o
 icone de casa.
 
 O menu e o mesmo em todas as telas. Nenhuma pagina desenha controles proprios na
 barra: as abas da biblioteca (`LibraryNav`) ficam inline acima da lista, dentro
-da home, e nao alteram a barra inferior.
+da home e de `/Library`, e nao alteram a barra inferior.
 
 O hamburguer do celular tem tres faixas: no cabecalho, logo + conta
 (`MenuDoPerfil`, com foto e "Editar perfil") + o X; no meio,
@@ -392,6 +397,36 @@ no claro, 10% no escuro) em `duration-300 ease-out`, com
 `motion-reduce:transition-none`. Cor de marca solida fica para a acao principal
 da tela, senao os dois botoes disputam a mesma atencao. Icone de provedor e
 `aria-hidden`: o texto ao lado ja nomeia a acao.
+
+## Avisos, confirmacao e dica: nada de `alert`, `confirm` ou `title`
+
+`alert` e `window.confirm` travam a thread, nao seguem o tema e nao aparecem no
+toque do celular; `title` nativo demora cerca de um segundo e nao estiliza. Os
+tres tem substituto no app, montados no `layout.tsx`:
+
+- **`Aviso`** (`components/Aviso`) embrulha o `sonner` e exporta `toast`. Use
+  `toast.info` para o que so informa (dobra sem layout de exemplo) e
+  `toast.error` para o que impede a acao (imagem ilegivel). O `ProvedorDeAvisos`
+  posiciona os toasts acima da barra inferior.
+- **`Confirmar`** (`components/Confirmar`) e um contexto que devolve uma
+  promise: `const confirmado = await confirmar({ titulo, descricao, confirmar,
+  perigoso })`. O texto do botao diz a acao ("Remover", "Excluir", "Divulgar"),
+  nunca "OK". Use `perigoso: true` quando nao ha desfazer.
+- **`Dica`** (`components/Dica`) e o tooltip do Radix no lugar de `title=`. Sem
+  rotulo ele devolve o conteudo cru, entao da para passar `rotulo=""` quando a
+  explicacao so faz sentido em um estado.
+
+Duas regras que os testes de varredura cobram:
+
+- **Botao desabilitado precisa de um `span` por fora da dica.** Elemento
+  desabilitado nao dispara evento de ponteiro, entao o `span` em volta e quem
+  recebe o hover. Sem ele a dica nunca aparece justamente no estado em que ela
+  explica o motivo.
+- **Nao volte a usar `window.confirm`, `alert` nem `title=` em elemento HTML.**
+  `tests/dialogos.test.mjs` varre `src/` inteiro atras dos tres padroes e falha
+  apontando o arquivo. Os testes de fluxo (`tests/wizard-flow.test.mjs`,
+  `tests/meus-zines.test.mjs`, `tests/hook-salvar-conta.test.mjs`) cobram o
+  `await confirmar({` no ponto de uso.
 
 ## Card da biblioteca: area de clique e autoria
 

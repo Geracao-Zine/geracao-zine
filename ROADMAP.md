@@ -20,15 +20,15 @@ Levantamento refeito em 01/12/2026, sobre a `master` em `361e991`, depois das fa
 **O que funciona**
 
 - Build, tipagem e lint verdes (`npm run build`, `npm run typecheck`, `npm run lint`).
-- Mais de 850 testes automatizados no CI com Postgres, todos passando. Sem `DATABASE_URL`, os blocos de banco são pulados e a suíte roda com total menor.
-- Rotas: `/`, `/Create`, `/Editor`, `/Library` (redireciona para `/#biblioteca`), `/Library/[id]`, `/Perfil/[id]`, `/Perfil/editar`, `/Configuracoes`, `/Support`, `/termos` e `/privacidade`.
+- Mais de 980 testes automatizados no CI com Postgres, todos passando. Sem `DATABASE_URL`, os blocos de banco são pulados e a suíte roda com total menor.
+- Rotas: `/`, `/Create`, `/Editor`, `/Library`, `/Library/[id]`, `/Perfil/[id]`, `/Perfil/editar`, `/Configuracoes`, `/Support`, `/termos` e `/privacidade`.
 - Tela de entrada (`/Create`) para começar do zero ou continuar o rascunho, seguida do cadastro em quatro etapas com rascunho local (debounce de 250 ms).
 - Doze dobras com imposição implementada (T1–T12), em frente única e frente e verso.
 - Motor único de medição alimentando preview e PDF, com ajuste de fonte por bisseção.
 - Imagem no modelo de página, no PDF e como capa, inclusive imagem local escolhida no editor (sem upload persistente).
 - Login com Google, sessão em JWT e tabela `users` no Postgres via Prisma.
-- Zines salvos na conta, lista "Meus zines", visibilidade privada/pública, biblioteca pública na home com busca e filtro por dobra, favoritos e leitura de zine público.
-- Menu enxuto e igual em todas as telas: Criar e Apoie, sem o item Biblioteca; no celular, Home, Criar, Apoie e Menu.
+- Zines salvos na conta, lista "Meus zines", visibilidade privada/pública, biblioteca pública em `/Library` (e na home, na âncora `#biblioteca`) com busca e filtro por dobra, favoritos e leitura de zine público.
+- Menu enxuto e igual em todas as telas: Criar, Biblioteca e Apoie; no celular, Home, Criar, Biblioteca, Apoie e Menu.
 - Conta no menu: no desktop o botão Menu abre navegação, perfil, editar perfil, configurações e sair, e oferece login quando não há sessão; no celular o hambúrguer tem seções com separadores, perfil com foto e configurações no fim. `/Configuracoes` reúne conta, perfil público e documentos legais.
 - Perfil público do autor com `@handle`, bio, edição pelo dono, perfil desligável, seguir/deixar de seguir e lista de conexões.
 - Configurações da conta com inativação reversível e exclusão lógica em cascata; inativar esconde perfil e zines públicos e entrar de novo reativa, enquanto excluir desativa conta e zines sem apagar linhas.
@@ -42,7 +42,7 @@ Levantamento refeito em 01/12/2026, sobre a `master` em `361e991`, depois das fa
 |---|---|---|
 | P1 | Upload e armazenamento persistente de imagens, com limites e recomposição | `src/lib/image-store.ts`, issue #49 |
 | P2 | Redimensionar com proporção travada e recorte | issues #50 e #51 |
-| P3 | Migrar o rascunho local para a conta no primeiro login | issue #59 |
+| P3 | Migrar o rascunho local para a conta no primeiro login — feito | issue #59 |
 | P4 | Reaproveitar zine alheio (bloqueada por decisão de schema) | issue #61 |
 | P5 | Cota, moderação e remoção de conteúdo público (decisão pendente) | issue #63 |
 | P6 | Templates prontos, imagem no canvas, área segura e persistência do layout livre | issues #70 a #75 |
@@ -241,13 +241,13 @@ O rascunho local continua existindo, mas quem entra com Google passa a ter o zin
 | 8.3 Salvar na conta — feito | [#56](https://github.com/Geracao-Zine/geracao-zine/issues/56) | M | 8.2 | Botão explícito "Salvar na conta" e salvamento automático para quem está logado. Anônimo continua em `localStorage`. |
 | 8.4 Migrar o rascunho local no primeiro login — feito | [#59](https://github.com/Geracao-Zine/geracao-zine/issues/59) | P | 8.3 | Ao entrar, oferecer levar o rascunho de `localStorage` para a conta. O espelhamento da 8.3 já grava o texto na conta; a oferta (`AvisoMigracao`, `useMigrarRascunho`) informa que ele mudou de lugar e deixa escolher entre apagar ou manter a cópia do navegador. A cópia só sai depois de `contaGravada`, e a resposta fica guardada em `geracao-zine:migracao` para a oferta não voltar a cada recarregamento. |
 | 8.5 Meus zines — feito | feito | M | 8.2 | Lista com título, data, dobra e miniatura; abrir e excluir com confirmação. Duplicar fica adiado para revisão póstuma. |
-| 8.6 Biblioteca pública — feito | [#60](https://github.com/Geracao-Zine/geracao-zine/issues/60) | M | 8.1 | A home lista os zines `public` de outros autores, com busca por título/autor, filtro por dobra, miniatura e estado vazio. `/Library` redireciona para `/#biblioteca`. |
+| 8.6 Biblioteca pública — feito | [#60](https://github.com/Geracao-Zine/geracao-zine/issues/60) | M | 8.1 | A home lista os zines `public` de outros autores, com busca por título/autor, filtro por dobra, miniatura e estado vazio. `/Library` é página própria desde a issue #60, com o mesmo `BibliotecaDaHome` e `metadata`; a home mantém a âncora `#biblioteca`. |
 | 8.7 Alternar público e privado — feito | [#58](https://github.com/Geracao-Zine/geracao-zine/issues/58) | P | 8.3 | Interruptor no editor e na lista. Privado é o padrão; publicar é ação explícita. |
 | 8.8 Reaproveitar o zine de outra pessoa — bloqueada por decisão de modelo | [#61](https://github.com/Geracao-Zine/geracao-zine/issues/61) | P | 8.5, 8.6 | "Usar como base": copia o conteúdo para um zine novo do usuário, com atribuição ao autor original. Nunca edita o original. Travada: `Zine` não tem campo para guardar de qual zine a cópia veio, e escolher entre coluna `sourceZineId`, campo em `content` ou crédito textual é decisão de schema. |
 | 8.9 Cota, moderação e remoção — aberta (decisão pendente) | [#63](https://github.com/Geracao-Zine/geracao-zine/issues/63) | M | 8.6 | Limite de zines e de armazenamento por conta, denúncia de conteúdo público e remoção pelo dono do espaço. |
 | 8.10 Página de um zine público — metadados entregues, botão travado | [#62](https://github.com/Geracao-Zine/geracao-zine/issues/62) | P | 8.6 | A rota `/Library/[id]`, o 404 de zine privado e o `generateMetadata` (layout do segmento, `src/lib/zines/share.ts`) estão entregues e a issue foi fechada. O botão de reaproveitar é a 8.8, que está bloqueada. |
 
-Ordem restante: 8.4 (#59) → 8.9 (#63). A 8.8 (#61) e a 8.10 (#62) saíram da fila: a #62 foi entregue e a #61 espera decisão de schema sobre a atribuição da cópia. A 8.9 continua travada pela decisão sobre conteúdo público.
+Ordem restante: 8.9 (#63). A 8.4 (#59) foi entregue, e a 8.8 (#61) e a 8.10 (#62) saíram da fila: a #62 foi entregue e a #61 espera decisão de schema sobre a atribuição da cópia. A 8.9 continua travada pela decisão sobre conteúdo público.
 
 Riscos: conteúdo público é conteúdo de terceiros — precisa de regra de remoção e de termos antes de abrir, não depois. E `content` em JSON livre dificulta migração futura; versionar o JSON desde o início (como já é feito com `DRAFT_VERSION`) custa pouco agora e muito depois.
 

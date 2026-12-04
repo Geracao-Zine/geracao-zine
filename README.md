@@ -41,13 +41,14 @@ O projeto está em desenvolvimento ativo. O roadmap completo, com fases, tarefas
 - Aviso de resolução efetiva: imagem pequena ampliada mostra o dpi calculado e avisa abaixo de 300 dpi.
 - Login com Google, sessão em cookie e tabela de usuários no Postgres.
 - Rascunho local com debounce e espelhamento automático na conta para quem está logado.
-- Salvar zines na conta, lista "Meus zines", visibilidade privada/pública, biblioteca pública na home com busca e filtro por dobra, favoritos e leitura de zine público.
+- Salvar zines na conta, lista "Meus zines", visibilidade privada/pública, biblioteca pública em `/Library` (e na home, na âncora `#biblioteca`) com busca e filtro por dobra, favoritos e leitura de zine público.
 - Perfil público do autor com `@handle`, bio, edição pelo dono, perfil desligável, seguir/deixar de seguir e lista de conexões.
 - Configurações da conta com inativação reversível (o próximo login reativa) e exclusão lógica em cascata (conta e zines ficam inativos, sem apagar linhas), ambas com modal de confirmação.
 - Editor livre com texto, título, formas, seleção, arraste, redimensionamento, ordem de empilhamento, trava, página em branco e cor de fundo.
+- Avisos, confirmações e dicas no lugar dos diálogos nativos do navegador: o aviso não trava a tela, a confirmação nomeia a ação no botão ("Excluir", "Remover") e a dica explica o botão desabilitado.
 - Termos de Uso, Política de Privacidade e aceite legal obrigatório.
 - Página de Apoio (`/Support`) com Apoia.se e transparência de custos.
-- Mais de 840 testes automatizados no CI com Postgres; build, tipagem e lint verdes.
+- Mais de 980 testes automatizados no CI com Postgres; build, tipagem e lint verdes.
 - Empacotamento em Docker para VPS, com deploy via GitHub Actions + GHCR + Coolify, TLS e rollback documentados.
 
 **Em desenvolvimento**
@@ -167,7 +168,7 @@ As pendências aparecem já na etapa de poesias e se repetem na revisão, sempre
 
 ### Conta, biblioteca e perfil
 
-Quem entra com Google guarda os zines na conta. "Meus zines" lista o que é seu, permite abrir, excluir e alternar entre privado e público; privado é o padrão. A biblioteca pública fica na home e mostra apenas zines de outros autores, com busca por título/autor e filtro por dobra. O item Biblioteca saiu do menu; links antigos de `/Library` redirecionam para `/#biblioteca`. A leitura de um zine público mostra o autor e permite favoritar; o botão de reaproveitar ainda está pendente.
+Quem entra com Google guarda os zines na conta. "Meus zines" lista o que é seu, permite abrir, excluir e alternar entre privado e público; privado é o padrão. A biblioteca pública tem página própria em `/Library` e aparece também na home (âncora `#biblioteca`), mostrando apenas zines de outros autores, com busca por título/autor e filtro por dobra. Biblioteca é o segundo item do menu, entre Criar e Apoie. A leitura de um zine público mostra o autor e permite favoritar; o botão de reaproveitar ainda está pendente.
 
 Cada autor tem um perfil em `/Perfil/@handle` (ou pelo uuid), com bio e zines públicos. O dono edita nome, handle, bio e visibilidade do perfil; os demais só leem. Também é possível seguir e deixar de seguir autores, ver seguidores e quem o autor segue.
 
