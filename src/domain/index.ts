@@ -122,6 +122,17 @@ export {
 	stepIndex,
 	stepStatus,
 } from "./draft.ts";
+export type {
+	SavedBlockContent,
+	SavedBlockInsertion,
+} from "./saved-block.ts";
+export {
+	SAVED_BLOCK_NAME_MAX_LENGTH,
+	SAVED_BLOCK_VERSION,
+	insertSavedBlock,
+	savedBlockContentFrom,
+	savedBlockContentFromPage,
+} from "./saved-block.ts";
 export type { ZineFormat, FormatOption, FormatOrientation } from "./format.ts";
 export {
         DEFAULT_FORMAT,

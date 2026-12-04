@@ -56,8 +56,9 @@ model User {
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
-  zines     Zine[]
-  favorites Favorite[]
+  zines       Zine[]
+  favorites   Favorite[]
+  savedBlocks SavedBlock[]
   /// Relacoes de seguir: quem este usuario segue e quem o segue.
   following Follow[]   @relation("Following")
   followers Follow[]   @relation("Followers")
@@ -104,6 +105,26 @@ model Zine {
   @@index([ownerId])
   @@index([visibility, updatedAt])
   @@map("zines")
+}
+
+/// Conjunto de blocos e formas salvo para reutilizar em outro zine.
+///
+/// O conteudo e o mesmo JSON posicionado do rascunho, mas sem os campos de
+/// texto da pagina: a biblioteca guarda so o que foi montado no canvas. Cada
+/// insercao recria ids e camadas, entao o original salvo nunca e alterado.
+model SavedBlock {
+  id             String   @id @default(uuid()) @db.Uuid
+  ownerId        String   @db.Uuid
+  name           String
+  content        Json
+  contentVersion Int      @default(1)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
+  @@map("saved_blocks")
 }
 
 /// Zine que alguem marcou para achar depois.

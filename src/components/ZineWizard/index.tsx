@@ -7,9 +7,19 @@ import SalvarNaContaBotao from "@/components/SalvarNaConta";
 import { useSession } from "@/hooks/useSession";
 import StepNav from "@/components/StepNav";
 import { useZineEditor } from "@/hooks/useZineEditor";
+import { useBibliotecaDeBlocos } from "@/hooks/useBibliotecaDeBlocos";
 import { useConfirmar } from "@/components/Confirmar";
+import { toast } from "@/components/Aviso";
+import type { BibliotecaDeBlocos } from "@/lib/blocos/types";
 import type { Cover, ZineStep } from "@/domain";
-import { STEPS, stepIndex } from "@/domain";
+import {
+	SAVED_BLOCK_NAME_MAX_LENGTH,
+	STEPS,
+	insertSavedBlock,
+	positionOf,
+	savedBlockContentFromPage,
+	stepIndex,
+} from "@/domain";
 import CoverStep from "./steps/CoverStep";
 import PoemsStep from "./steps/PoemsStep";
 import PrintStep from "./steps/PrintStep";
@@ -32,6 +42,85 @@ export default function ZineWizard({
 	const { sessao } = useSession();
 	const autenticado = sessao.status === "autenticado";
 	const confirmar = useConfirmar();
+	const bibliotecaHook = useBibliotecaDeBlocos(autenticado);
+
+	const nomeDoConjunto = (poemId: string): string => {
+		const poema = editor.poems.find((candidato) => candidato.id === poemId);
+		const titulo = poema?.title.trim();
+
+		return (titulo || `Página ${poema ? positionOf(editor.doc, poema.id) : 1}`).slice(
+			0,
+			SAVED_BLOCK_NAME_MAX_LENGTH
+		);
+	};
+
+	const salvarBlocos = async (poemId: string): Promise<void> => {
+		if (!autenticado) {
+			toast.info("Entre na sua conta para salvar blocos na biblioteca.");
+			return;
+		}
+
+		const poema = editor.poems.find((candidato) => candidato.id === poemId);
+		const content = poema
+			? savedBlockContentFromPage(poema.blocks, poema.shapes)
+			: null;
+
+		if (!content) {
+			toast.info("Adicione pelo menos um bloco ou uma forma antes de salvar.");
+			return;
+		}
+
+		const resultado = await bibliotecaHook.salvar(nomeDoConjunto(poemId), content);
+
+		if (resultado.ok) {
+			toast.success(`“${resultado.bloco.name}” salvo na biblioteca de blocos.`);
+		} else {
+			toast.error(resultado.motivo);
+		}
+	};
+
+	const inserirBlocos = async (
+		poemId: string,
+		blocoId: string
+	): Promise<void> => {
+		const bloco = bibliotecaHook.blocos.find((candidato) => candidato.id === blocoId);
+		const poema = editor.poems.find((candidato) => candidato.id === poemId);
+
+		if (!bloco || !poema) {
+			return;
+		}
+
+		const resultado = insertSavedBlock(
+			bloco.content,
+			poema.blocks ?? [],
+			poema.shapes ?? []
+		);
+
+		editor.changePoemBlocks(poemId, resultado.blocks);
+		editor.changePoemShapes(poemId, resultado.shapes);
+		toast.success(`“${bloco.name}” inserido nesta página.`);
+	};
+
+	const excluirBloco = async (blocoId: string): Promise<void> => {
+		const resultado = await bibliotecaHook.excluir(blocoId);
+
+		if (resultado.ok) {
+			toast.success("Bloco removido da biblioteca.");
+		} else {
+			toast.error(resultado.motivo);
+		}
+	};
+
+	const biblioteca: BibliotecaDeBlocos = {
+		autenticado,
+		blocos: bibliotecaHook.blocos,
+		carregando: bibliotecaHook.carregando,
+		erro: bibliotecaHook.erro,
+		onSalvar: salvarBlocos,
+		onInserir: inserirBlocos,
+		onExcluir: excluirBloco,
+		onRecarregar: bibliotecaHook.recarregar,
+	};
 
 	const askRemove = async (id: string): Promise<void> => {
 		const poem = editor.poems.find((candidate) => candidate.id === id);
@@ -143,6 +232,7 @@ export default function ZineWizard({
 								onAddShape={editor.addPoemShape}
 								onRemoveShape={editor.removePoemShape}
 								onShapeChange={editor.changePoemShape}
+								biblioteca={biblioteca}
 							/>
 						) : null}
 
@@ -181,6 +271,7 @@ export default function ZineWizard({
 								onShapeChange={editor.changePoemShape}
 								onBlocksChange={editor.changePoemBlocks}
 								onShapesChange={editor.changePoemShapes}
+								biblioteca={biblioteca}
 						/>
 						) : null}
 

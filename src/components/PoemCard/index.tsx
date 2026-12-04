@@ -22,6 +22,7 @@ import { useConfirmar } from "@/components/Confirmar";
 import Dica from "@/components/Dica";
 import { poemPrintResolution } from "@/lib/print-resolution";
 import { previewPanelFor } from "@/lib/preview";
+import type { BibliotecaDeBlocos } from "@/lib/blocos/types";
 
 type Props = {
 	id: string;
@@ -65,6 +66,7 @@ type Props = {
 	onAddShape: (id: string, kind: ShapeKind) => void;
 	onRemoveShape: (id: string, shapeId: string) => void;
 	onShapeChange: (id: string, shapeId: string, patch: ShapeBlockPatch) => void;
+	biblioteca: BibliotecaDeBlocos;
 };
 
 const FIELD_CLASS = "bg-transparent outline-none w-full focus:border-purple-600";
@@ -103,8 +105,10 @@ export default function PoemCard({
 	onAddShape,
 	onRemoveShape,
 	onShapeChange,
+	biblioteca,
 }: Props): JSX.Element {
 	const confirmar = useConfirmar();
+	const podeSalvarNaBiblioteca = blocks.length + shapes.length > 0;
 
 	const aplicarExemplo = async (): Promise<void> => {
 		if (blocks.length > 0) {
@@ -121,6 +125,22 @@ export default function PoemCard({
 		}
 
 		await onApplyTemplate(id);
+	};
+
+	const excluirDaBiblioteca = async (
+		blocoId: string,
+		nome: string
+	): Promise<void> => {
+		const confirmado = await confirmar({
+			titulo: `Excluir “${nome}” da biblioteca?`,
+			descricao: "Os zines que já usam este conjunto não serão alterados.",
+			confirmar: "Excluir",
+			perigoso: true,
+		});
+
+		if (confirmado) {
+			await biblioteca.onExcluir(blocoId);
+		}
 	};
 
 	const thumbnail = useImageUrl(image?.assetId ?? null);
@@ -417,6 +437,106 @@ export default function PoemCard({
 						))}
 					</div>
 				) : null}
+			</details>
+
+			<details className="mt-3 text-xs">
+				<summary className="cursor-pointer font-semibold text-[var(--muted)] hover:text-[var(--accent)]">
+					Biblioteca de blocos ({biblioteca.blocos.length})
+				</summary>
+
+				{!biblioteca.autenticado ? (
+					<p className="mt-2 text-[var(--muted)]">
+						Entre na sua conta para salvar um conjunto e reutilizar em outro zine.
+					</p>
+				) : (
+					<>
+						<div className="mt-2">
+							<button
+								type="button"
+								onClick={() => {
+									void biblioteca.onSalvar(id);
+								}}
+								disabled={!podeSalvarNaBiblioteca}
+								className="rounded-full border border-[var(--purple)] px-3 py-1 font-semibold text-[var(--accent)] hover:bg-[var(--purple)] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+							>
+								Salvar blocos desta página
+							</button>
+							<p className="mt-2 text-[var(--muted)]">
+								Guarda os blocos e as formas posicionados aqui. Inserir em outra página
+								cria uma cópia, sem alterar o conjunto salvo.
+							</p>
+						</div>
+
+						{biblioteca.erro ? (
+							<p className="mt-2 text-red-600 dark:text-red-400" role="alert">
+								{biblioteca.erro}{" "}
+								<button
+									type="button"
+									onClick={() => {
+										void biblioteca.onRecarregar();
+									}}
+									className="underline cursor-pointer"
+								>
+									Tentar de novo
+								</button>
+							</p>
+						) : null}
+
+						{biblioteca.carregando ? (
+							<p className="mt-2 text-[var(--muted)]">Carregando biblioteca...</p>
+						) : biblioteca.blocos.length === 0 ? (
+							<p className="mt-2 text-[var(--muted)]">
+								Nenhum conjunto salvo ainda.
+							</p>
+						) : (
+							<div className="mt-2 max-h-56 space-y-2 overflow-auto pr-1">
+								{biblioteca.blocos.map((bloco) => (
+									<div
+										key={bloco.id}
+										className="rounded-lg border border-zinc-200 p-2 dark:border-zinc-600"
+									>
+										<div className="flex flex-wrap items-center justify-between gap-2">
+											<span className="font-semibold text-[var(--muted)]">
+												{bloco.name}
+											</span>
+											<div className="flex items-center gap-2">
+												<button
+													type="button"
+													onClick={() => {
+														void biblioteca.onInserir(id, bloco.id);
+													}}
+													className="text-[var(--muted)] hover:text-[var(--accent)] cursor-pointer"
+												>
+													Inserir
+												</button>
+												<button
+													type="button"
+													onClick={() => {
+														void excluirDaBiblioteca(bloco.id, bloco.name);
+													}}
+													className="text-[var(--muted)] hover:text-red-500 cursor-pointer"
+												>
+													Excluir
+												</button>
+											</div>
+										</div>
+										<p className="mt-1 text-[var(--muted)]">
+											{bloco.content.blocks.length}{" "}
+											{bloco.content.blocks.length === 1 ? "bloco" : "blocos"}
+											{bloco.content.shapes.length > 0
+												? ` · ${bloco.content.shapes.length} ${
+														bloco.content.shapes.length === 1
+															? "forma"
+															: "formas"
+													}`
+												: ""}
+										</p>
+									</div>
+								))}
+							</div>
+						)}
+					</>
+				)}
 			</details>
 
 			<details className="mt-3 text-xs">

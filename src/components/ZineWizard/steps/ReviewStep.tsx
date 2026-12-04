@@ -22,6 +22,7 @@ import type {
 } from "@/domain";
 import { COVER_PAGE_ID, formatIsoDate } from "@/domain";
 import type { FontId } from "@/lib/fonts";
+import type { BibliotecaDeBlocos } from "@/lib/blocos/types";
 import { useImageUrl } from "@/hooks/useImageUrl";
 import { usePreviewPageStarts } from "@/hooks/usePreviewPageStarts";
 
@@ -66,6 +67,7 @@ type Props = {
 	onShapeChange: (id: string, shapeId: string, patch: ShapeBlockPatch) => void;
 	onBlocksChange: (id: string, blocks: TextBlock[]) => void;
 	onShapesChange: (id: string, shapes: ShapeBlock[]) => void;
+	biblioteca: BibliotecaDeBlocos;
 };
 
 export default function ReviewStep({
@@ -102,6 +104,7 @@ export default function ReviewStep({
 	onShapeChange,
 	onBlocksChange,
 	onShapesChange,
+	biblioteca,
 }: Props): JSX.Element {
 	const starts = usePreviewPageStarts(poems, font, format, safetyMargin, images, pageNumbers);
 	const coverImageUrl = useImageUrl(images[COVER_PAGE_ID]?.assetId ?? null);
@@ -174,6 +177,7 @@ export default function ReviewStep({
 					onAddShape={onAddShape}
 					onRemoveShape={onRemoveShape}
 					onShapeChange={onShapeChange}
+					biblioteca={biblioteca}
 				/>
 			</section>
 

@@ -13,6 +13,7 @@ import type {
 	ZineFormat,
 } from "@/domain";
 import { positionOf } from "@/domain";
+import type { BibliotecaDeBlocos } from "@/lib/blocos/types";
 
 type Props = {
 	doc: ZineDoc;
@@ -44,6 +45,7 @@ type Props = {
 	onAddShape: (id: string, kind: ShapeKind) => void;
 	onRemoveShape: (id: string, shapeId: string) => void;
 	onShapeChange: (id: string, shapeId: string, patch: ShapeBlockPatch) => void;
+	biblioteca: BibliotecaDeBlocos;
 };
 
 export default function PoemGrid({
@@ -72,6 +74,7 @@ export default function PoemGrid({
 	onAddShape,
 	onRemoveShape,
 	onShapeChange,
+	biblioteca,
 }: Props): JSX.Element {
 	return (
 		<div className="space-y-8">
@@ -125,6 +128,7 @@ export default function PoemGrid({
 						onAddShape={onAddShape}
 						onRemoveShape={onRemoveShape}
 						onShapeChange={onShapeChange}
+						biblioteca={biblioteca}
 					/>
 				))}
 			</div>
