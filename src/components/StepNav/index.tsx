@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 import type { StepStatus, ZineStep } from "@/domain";
 import { STEPS } from "@/domain";
+import Dica from "@/components/Dica";
 
 type Props = {
 	current: ZineStep;
@@ -37,37 +38,48 @@ export default function StepNav({
 
 					return (
 						<li key={step.id} className="flex-1 min-w-[8rem]">
-							<button
-								type="button"
-								onClick={() => onSelect(step.id)}
-								disabled={!open}
-								aria-current={active ? "step" : undefined}
-								title={open ? step.description : "Conclua o conteúdo mínimo para liberar"}
-								className={`
-									w-full text-left rounded-xl border-2 px-3 py-1.5 transition
-									${active
-										? "border-[var(--purple-dark)] bg-white dark:bg-zinc-900"
-										: "border-transparent bg-white/60 dark:bg-zinc-900/60"}
-									${open
-										? "cursor-pointer hover:border-[var(--purple)]"
-										: "opacity-50 cursor-not-allowed"}
-								`}
+							{/* Etapa bloqueada tambem precisa explicar o motivo, e botao
+							    desabilitado nao recebe ponteiro: a dica fica no span. */}
+							<Dica
+								rotulo={
+									open
+										? step.description
+										: "Conclua o conteúdo mínimo para liberar"
+								}
 							>
-								<span className="flex items-center justify-between gap-2">
-									<span className="text-xs uppercase tracking-wide text-[var(--muted)]">
-										Etapa {index + 1}
-									</span>
-									<span
-										aria-label={`Situação: ${status}`}
-										className={`h-4 w-4 rounded-full text-[10px] flex items-center justify-center shrink-0 ${BADGE_CLASS[status]}`}
+								<span className="block">
+									<button
+										type="button"
+										onClick={() => onSelect(step.id)}
+										disabled={!open}
+										aria-current={active ? "step" : undefined}
+										className={`
+											w-full text-left rounded-xl border-2 px-3 py-1.5 transition
+											${active
+												? "border-[var(--purple-dark)] bg-white dark:bg-zinc-900"
+												: "border-transparent bg-white/60 dark:bg-zinc-900/60"}
+											${open
+												? "cursor-pointer hover:border-[var(--purple)]"
+												: "opacity-50 cursor-not-allowed"}
+										`}
 									>
-										{BADGE[status]}
-									</span>
+										<span className="flex items-center justify-between gap-2">
+											<span className="text-xs uppercase tracking-wide text-[var(--muted)]">
+												Etapa {index + 1}
+											</span>
+											<span
+												aria-label={`Situação: ${status}`}
+												className={`h-4 w-4 rounded-full text-[10px] flex items-center justify-center shrink-0 ${BADGE_CLASS[status]}`}
+											>
+												{BADGE[status]}
+											</span>
+										</span>
+										<span className="block font-semibold text-sm mt-0.5 truncate">
+											{step.label}
+										</span>
+									</button>
 								</span>
-								<span className="block font-semibold text-sm mt-0.5 truncate">
-									{step.label}
-								</span>
-							</button>
+							</Dica>
 						</li>
 					);
 				})}

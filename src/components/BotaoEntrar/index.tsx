@@ -5,6 +5,7 @@ import { FcGoogle } from "react-icons/fc";
 import { useSession } from "@/hooks/useSession";
 import { mensagemDeFalhaGis, prepararLogin, type ResultadoCode } from "@/lib/auth/gis";
 import ModalSair from "./ModalSair";
+import Dica from "@/components/Dica";
 
 const aleatorio = (bytes: number): Uint8Array => crypto.getRandomValues(new Uint8Array(bytes));
 
@@ -133,12 +134,11 @@ const BotaoEntrar: React.FC<Props> = ({ onNavegar }) => {
 
 		return (
 			<div className="flex items-center gap-2">
-				<span
-					className="hidden text-sm text-[var(--muted)] sm:inline dark:text-[var(--muted)]"
-					title={sessao.user.email}
-				>
-					{nome}
-				</span>
+				<Dica rotulo={sessao.user.email}>
+					<span className="hidden text-sm text-[var(--muted)] sm:inline dark:text-[var(--muted)]">
+						{nome}
+					</span>
+				</Dica>
 				<button
 					type="button"
 					onClick={() => setConfirmandoSaida(true)}

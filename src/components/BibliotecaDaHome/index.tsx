@@ -9,6 +9,7 @@ import AvisoLogin from "@/components/AvisoLogin";
 import FiltrosDaBiblioteca from "@/components/FiltrosDaBiblioteca";
 import LibraryNav, { ehDaConta, isAba, type Aba } from "@/components/LibraryNav";
 import { useSession } from "@/hooks/useSession";
+import { useConfirmar } from "@/components/Confirmar";
 import {
 	alternarFavorito,
 	definirVisibilidade,
@@ -36,6 +37,8 @@ function BibliotecaConteudo(): JSX.Element {
         		: sessao.status === "anonimo"
         			? false
         			: null;
+
+        const confirmar = useConfirmar();
 
         // A aba mora na URL: a home chega como `/?aba=meus` e trocar de aba
         // reescreve a query. Sem estado paralelo, link e tela nunca divergem, e
@@ -144,17 +147,20 @@ function BibliotecaConteudo(): JSX.Element {
         }, [aba, sessao.status]);
 
         const mudarVisibilidade = useCallback(
-                (zine: ZineDaConta, visibility: "private" | "public"): void => {
+                async (zine: ZineDaConta, visibility: "private" | "public"): Promise<void> => {
                         // Divulgar tira o zine do privado e o poe na biblioteca de todo
                         // mundo, com link proprio. Voltar a privar nao desfaz uma copia
                         // ja vista, entao a confirmacao vem antes de publicar.
-                        if (
-                                visibility === "public" &&
-                                !window.confirm(
-                                        `Divulgar “${zine.title}” na biblioteca publica? Qualquer pessoa com o link vai poder ler.`
-                                )
-                        ) {
-                                return;
+                        if (visibility === "public") {
+                                const confirmado = await confirmar({
+                                        titulo: `Divulgar “${zine.title}” na biblioteca pública?`,
+                                        descricao: "Qualquer pessoa com o link vai poder ler.",
+                                        confirmar: "Divulgar",
+                                });
+
+                                if (!confirmado) {
+                                        return;
+                                }
                         }
 
                         setOcupado(zine.id);
@@ -179,34 +185,40 @@ function BibliotecaConteudo(): JSX.Element {
                                 );
                         });
                 },
-                []
+                [confirmar]
         );
 
-        const excluir = useCallback((zine: ZineDaConta): void => {
-                // Excluir nao tem desfazer: a confirmacao vem antes de qualquer
-                // requisicao, e o zine so sai da lista depois do 204 da API.
-                if (
-                        !window.confirm(
-                                `Excluir “${zine.title}” da sua conta? Esta ação não pode ser desfeita.`
-                        )
-                ) {
-                        return;
-                }
+        const excluir = useCallback(
+                async (zine: ZineDaConta): Promise<void> => {
+                        // Excluir nao tem desfazer: a confirmacao vem antes de qualquer
+                        // requisicao, e o zine so sai da lista depois do 204 da API.
+                        const confirmado = await confirmar({
+                                titulo: `Excluir “${zine.title}” da sua conta?`,
+                                descricao: "Esta ação não pode ser desfeita.",
+                                confirmar: "Excluir",
+                                perigoso: true,
+                        });
 
-                setOcupado(zine.id);
-                setErro(null);
-
-                void excluirZine(zine.id).then((resultado) => {
-                        setOcupado(null);
-
-                        if (!resultado.ok) {
-                                setErro(resultado.motivo);
+                        if (!confirmado) {
                                 return;
                         }
 
-                        setZines((atuais) => atuais.filter((item) => item.id !== zine.id));
-                });
-        }, []);
+                        setOcupado(zine.id);
+                        setErro(null);
+
+                        void excluirZine(zine.id).then((resultado) => {
+                                setOcupado(null);
+
+                                if (!resultado.ok) {
+                                        setErro(resultado.motivo);
+                                        return;
+                                }
+
+                                setZines((atuais) => atuais.filter((item) => item.id !== zine.id));
+                        });
+                },
+                [confirmar]
+        );
 
         // A aba nunca e da conta sem sessao (ver `semConta`), entao a mensagem
         // vazia e sempre a da propria lista: nao ha mais "entre para ver". Na

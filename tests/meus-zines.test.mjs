@@ -23,8 +23,8 @@ test("a lista de meus zines mostra miniatura, dobra e data", () => {
 });
 
 test("excluir so aparece para o dono e pede confirmacao", () => {
-        assert.match(pagina, /const excluir = useCallback/);
-        assert.match(pagina, /window\.confirm\(/);
+        assert.match(pagina, /const excluir = useCallback\(/);
+        assert.match(pagina, /const confirmado = await confirmar\(\{/);
         assert.match(pagina, /Excluir “\$\{zine\.title\}”/);
         assert.match(pagina, /onExcluir=\{zine\.mine \? excluir : undefined\}/);
         assert.match(card, /onExcluir \?/);

@@ -18,6 +18,8 @@ import {
 } from "@/domain";
 import SeletorDeCor from "@/components/SeletorDeCor";
 import { useImageUrl } from "@/hooks/useImageUrl";
+import { useConfirmar } from "@/components/Confirmar";
+import Dica from "@/components/Dica";
 import { poemPrintResolution } from "@/lib/print-resolution";
 import { previewPanelFor } from "@/lib/preview";
 
@@ -102,6 +104,25 @@ export default function PoemCard({
 	onRemoveShape,
 	onShapeChange,
 }: Props): JSX.Element {
+	const confirmar = useConfirmar();
+
+	const aplicarExemplo = async (): Promise<void> => {
+		if (blocks.length > 0) {
+			const confirmado = await confirmar({
+				titulo: "Substituir os blocos atuais pelo layout de exemplo?",
+				descricao: "Os blocos que você posicionou nesta poesia serão substituídos.",
+				confirmar: "Substituir",
+				perigoso: true,
+			});
+
+			if (!confirmado) {
+				return;
+			}
+		}
+
+		await onApplyTemplate(id);
+	};
+
 	const thumbnail = useImageUrl(image?.assetId ?? null);
 	const painel = previewPanelFor(format);
 	const resolucao = image && blocks.length === 0
@@ -216,31 +237,24 @@ export default function PoemCard({
 					>
 						+ Texto
 					</button>
-					<button
-						type="button"
-						onClick={() => {
-							if (
-								blocks.length > 0 &&
-								!window.confirm(
-									"Substituir os blocos atuais pelo layout de exemplo?"
-								)
-							) {
-								return;
-							}
-							void onApplyTemplate(id);
-						}}
-						disabled={Boolean(image)}
-						title={
-							image
-								? "Remova a imagem para usar o layout de exemplo"
-								: undefined
-						}
-						className="rounded-full border border-[var(--purple)] px-3 py-1 font-semibold text-[var(--accent)] hover:bg-[var(--purple)] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-					>
-						{blocks.length > 0
-							? "Reaplicar layout de exemplo"
-							: "Aplicar layout de exemplo"}
-					</button>
+					{/* O botao fica desabilitado com imagem, e elemento desabilitado nao
+					    dispara evento: o span por fora e quem recebe o ponteiro da dica. */}
+					<Dica rotulo={image ? "Remova a imagem para usar o layout de exemplo" : ""}>
+						<span className={image ? "inline-flex cursor-not-allowed" : "inline-flex"}>
+							<button
+								type="button"
+								onClick={() => {
+									void aplicarExemplo();
+								}}
+								disabled={Boolean(image)}
+								className="rounded-full border border-[var(--purple)] px-3 py-1 font-semibold text-[var(--accent)] hover:bg-[var(--purple)] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+							>
+								{blocks.length > 0
+									? "Reaplicar layout de exemplo"
+									: "Aplicar layout de exemplo"}
+							</button>
+						</span>
+					</Dica>
 				</div>
 				<p className="mt-2 text-[var(--muted)]">
 					Parte do layout automático desta dobra e deixa os blocos editáveis.

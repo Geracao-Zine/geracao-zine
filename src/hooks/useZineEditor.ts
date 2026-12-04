@@ -82,6 +82,7 @@ import { draftDoZine, obterZine } from "@/lib/zines/client";
 import type { Migracao } from "@/hooks/useMigrarRascunho";
 import type { SalvarNaConta } from "@/hooks/useSalvarNaConta";
 import { useSession } from "@/hooks/useSession";
+import { toast } from "@/components/Aviso";
 
 export type ZineEditor = {
 	/** Falso enquanto o rascunho salvo ainda nao foi lido do navegador. */
@@ -403,7 +404,7 @@ export function useZineEditor(
 		const tamanho = naturalSize(bytes);
 
 		if (!tamanho) {
-			alert("Não foi possível ler a imagem. Use PNG ou JPEG.");
+			toast.error("Não foi possível ler a imagem. Use PNG ou JPEG.");
 			return;
 		}
 
@@ -524,7 +525,7 @@ export function useZineEditor(
 		}
 
 		if (images[id]) {
-			alert(
+			toast.info(
 				"O layout de exemplo não inclui imagem. Remova a imagem desta poesia para aplicá-lo."
 			);
 			return;
@@ -533,7 +534,7 @@ export function useZineEditor(
 		const fonts = await loadPanelFonts(draft.cover.titleFont).catch(() => null);
 
 		if (!fonts) {
-			alert("Não foi possível carregar as fontes do layout de exemplo.");
+			toast.error("Não foi possível carregar as fontes do layout de exemplo.");
 			return;
 		}
 
@@ -554,19 +555,19 @@ export function useZineEditor(
 		);
 
 		if (!resultado) {
-			alert("Essa dobra ainda não tem layout de exemplo.");
+			toast.info("Essa dobra ainda não tem layout de exemplo.");
 			return;
 		}
 
 		if (resultado.pageCount > 1) {
-			alert(
+			toast.info(
 				"O layout de exemplo cabe em uma página. Reduza o texto ou continue com o layout automático."
 			);
 			return;
 		}
 
 		if (resultado.blocks.length === 0) {
-			alert(
+			toast.info(
 				"Não há espaço para o corpo do texto com a margem e a numeração atuais. Reduza a margem ou desligue a numeração."
 			);
 			return;
@@ -738,7 +739,7 @@ export function useZineEditor(
 
 	const download = async (): Promise<void> => {
 		if (!isFormatAvailable(draft.format)) {
-			alert("Essa dobra ainda está em desenvolvimento. Em breve!");
+			toast.info("Essa dobra ainda está em desenvolvimento. Em breve!");
 			return;
 		}
 

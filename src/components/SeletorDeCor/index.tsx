@@ -2,6 +2,7 @@
 
 import type { JSX } from "react";
 import { PAGE_BACKGROUND_PRESETS, isDarkPageBackground } from "@/domain";
+import Dica from "@/components/Dica";
 
 type Props = {
         id: string;
@@ -56,20 +57,20 @@ export default function SeletorDeCor({
 
                         <div className="flex flex-wrap gap-2" role="group" aria-label="Cores sugeridas">
                                 {PAGE_BACKGROUND_PRESETS.map((preset) => (
-                                        <button
-                                                key={preset.color}
-                                                type="button"
-                                                onClick={() => onChange(preset.color)}
-                                                aria-label={`Usar ${preset.label.toLowerCase()}`}
-                                                aria-pressed={atual === preset.color}
-                                                title={preset.label}
-                                                className={`h-8 w-8 cursor-pointer rounded-full border-2 transition ${
-                                                        atual === preset.color
-                                                                ? "border-[var(--purple-dark)] ring-2 ring-[var(--purple-dark)] ring-offset-2 ring-offset-white dark:ring-offset-zinc-900"
-                                                                : "border-zinc-400 hover:border-[var(--purple)] dark:border-zinc-600"
-                                                }`}
-                                                style={{ backgroundColor: preset.color }}
-                                        />
+                                        <Dica key={preset.color} rotulo={preset.label}>
+	                                        <button
+	                                                type="button"
+	                                                onClick={() => onChange(preset.color)}
+	                                                aria-label={`Usar ${preset.label.toLowerCase()}`}
+	                                                aria-pressed={atual === preset.color}
+	                                                className={`h-8 w-8 cursor-pointer rounded-full border-2 transition ${
+	                                                        atual === preset.color
+	                                                                ? "border-[var(--purple-dark)] ring-2 ring-[var(--purple-dark)] ring-offset-2 ring-offset-white dark:ring-offset-zinc-900"
+	                                                                : "border-zinc-400 hover:border-[var(--purple)] dark:border-zinc-600"
+	                                                }`}
+	                                                style={{ backgroundColor: preset.color }}
+	                                        />
+                                        </Dica>
                                 ))}
                         </div>
 

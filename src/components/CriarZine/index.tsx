@@ -11,6 +11,7 @@ import {
 } from "react-icons/hi2";
 import { parseDraft, STEPS, type ZineDraft } from "@/domain";
 import { browserStorage, clearDraft, DRAFT_STORAGE_KEY } from "@/lib/draft-storage";
+import { useConfirmar } from "@/components/Confirmar";
 
 const CARTAO = "rounded-2xl border border-zinc-300 bg-[var(--surface)] p-6 shadow-sm dark:border-zinc-700";
 
@@ -71,13 +72,20 @@ function etapaDoRascunho(rascunho: ZineDraft): string {
 export default function CriarZine(): JSX.Element {
         const roteador = useRouter();
         const rascunho = useSyncExternalStore(assinarRascunho, lerRascunho, rascunhoNoServidor);
+        const confirmar = useConfirmar();
 
-        const comecarDoZero = (): void => {
-                if (
-                        rascunho &&
-                        !window.confirm("Começar um novo zine? O rascunho atual será apagado.")
-                ) {
-                        return;
+        const comecarDoZero = async (): Promise<void> => {
+                if (rascunho) {
+                        const confirmado = await confirmar({
+                                titulo: "Começar um novo zine?",
+                                descricao: "O rascunho atual será apagado.",
+                                confirmar: "Começar um novo",
+                                perigoso: true,
+                        });
+
+                        if (!confirmado) {
+                                return;
+                        }
                 }
 
                 clearDraft(browserStorage());
@@ -116,7 +124,9 @@ export default function CriarZine(): JSX.Element {
                                                 </p>
                                                 <button
                                                         type="button"
-                                                        onClick={comecarDoZero}
+                                                        onClick={() => {
+                                                            void comecarDoZero();
+                                                        }}
                                                         data-testid="botao-comecar-zine"
                                                         className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--purple-dark)] px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
                                                 >

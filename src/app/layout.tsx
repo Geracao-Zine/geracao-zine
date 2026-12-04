@@ -4,6 +4,9 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import BarraInferior from "@/components/BarraInferior";
 import { ProvedorDeSessao } from "@/components/ProvedorDeSessao";
+import { ProvedorDeAvisos } from "@/components/Aviso";
+import { ProvedorDeConfirmacao } from "@/components/Confirmar";
+import { ProvedorDeDicas } from "@/components/Dica";
 
 const geistSans = Geist({
 	variable: "--font-geist-sans",
@@ -32,13 +35,19 @@ export default function RootLayout({
 			>
 				<main className="w-full flex flex-col">
 					<ProvedorDeSessao>
-							<Navbar />
-							<BarraInferior />
-							{/* pb extra no celular: a barra inferior e fixa e cobriria o fim da
-							    pagina. Reservar aqui evita que cada pagina lembre disso. */}
-							<div className="pt-[var(--navbar-height)] pb-[var(--barra-inferior)]">
-								{children}
-							</div>
+						<ProvedorDeAvisos>
+							<ProvedorDeConfirmacao>
+								<ProvedorDeDicas>
+									<Navbar />
+									<BarraInferior />
+									{/* pb extra no celular: a barra inferior e fixa e cobriria o fim da
+									    pagina. Reservar aqui evita que cada pagina lembre disso. */}
+									<div className="pt-[var(--navbar-height)] pb-[var(--barra-inferior)]">
+										{children}
+									</div>
+								</ProvedorDeDicas>
+							</ProvedorDeConfirmacao>
+						</ProvedorDeAvisos>
 					</ProvedorDeSessao>
 				</main>
 			</body>

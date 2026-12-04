@@ -64,7 +64,7 @@ test("o status das etapas vem do dominio, sem regra duplicada no hook", () => {
 test("remover poesia pede confirmacao no wizard", () => {
 	assert.match(
 		wizard,
-		/if \(window\.confirm\([\s\S]*?\)\) \{\s*editor\.removePoem\(id\);/,
+		/const confirmado = await confirmar\(\{[\s\S]*?\}\);[\s\S]*?if \(confirmado\) \{\s*editor\.removePoem\(id\);/,
 		"a remocao so pode acontecer depois da confirmacao"
 	);
 });
@@ -72,7 +72,7 @@ test("remover poesia pede confirmacao no wizard", () => {
 test("comecar um novo zine tambem confirma antes de apagar", () => {
 	assert.match(
 		wizard,
-		/if \(window\.confirm\([\s\S]*?\)\) \{\s*editor\.reset\(\);/,
+		/const confirmado = await confirmar\(\{[\s\S]*?\}\);[\s\S]*?if \(confirmado\) \{\s*editor\.reset\(\);/,
 		"apagar o rascunho inteiro exige confirmacao"
 	);
 });

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import type { JSX } from "react";
 import { HiArrowLeft } from "react-icons/hi2";
+import Dica from "@/components/Dica";
 
 type Props = {
 	/** Para onde voltar quando nao ha historico nesta aba (link direto, aba nova). */
@@ -36,21 +37,22 @@ export default function BotaoVoltar({ destino, rotulo }: Props): JSX.Element {
 		roteador.push(destino);
 	};
 
-	return (
-		<button
-			type="button"
-			onClick={voltar}
-			aria-label={rotulo}
-			title={rotulo}
-			className="
-				inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full
-				border border-zinc-400 text-[var(--foreground)] transition
-				hover:border-[var(--purple)] hover:text-[var(--purple)]
-				dark:border-zinc-600 dark:hover:text-[var(--purple)]
-			"
-			data-testid="botao-voltar"
-		>
-			<HiArrowLeft aria-hidden className="h-5 w-5" />
-		</button>
-	);
+        return (
+                <Dica rotulo={rotulo}>
+                        <button
+                                type="button"
+                                onClick={voltar}
+                                aria-label={rotulo}
+                                className="
+                                        inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full
+                                        border border-zinc-400 text-[var(--foreground)] transition
+                                        hover:border-[var(--purple)] hover:text-[var(--purple)]
+                                        dark:border-zinc-600 dark:hover:text-[var(--purple)]
+                                "
+                                data-testid="botao-voltar"
+                        >
+                                <HiArrowLeft aria-hidden className="h-5 w-5" />
+                        </button>
+                </Dica>
+        );
 }

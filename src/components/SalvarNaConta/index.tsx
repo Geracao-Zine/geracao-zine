@@ -4,6 +4,8 @@ import type { JSX } from "react";
 import type { IconType } from "react-icons";
 import { HiArrowPath, HiCheckCircle, HiClock, HiExclamationCircle } from "react-icons/hi2";
 import type { SalvarNaConta } from "@/hooks/useSalvarNaConta";
+import { useConfirmar } from "@/components/Confirmar";
+import Dica from "@/components/Dica";
 
 const ROTULOS: Record<SalvarNaConta["estado"], string> = {
 	inativo: "Salvo apenas neste navegador",
@@ -42,6 +44,8 @@ type Props = {
  * oferecer um botao que nao pode funcionar. O rascunho local vale nos dois casos.
  */
 export default function SalvarNaContaBotao({ conta, autenticado }: Props): JSX.Element {
+	const confirmar = useConfirmar();
+
 	if (!autenticado) {
 		return (
 			<p className="text-sm text-[var(--muted)]" data-testid="conta-anonimo">
@@ -56,14 +60,24 @@ export default function SalvarNaContaBotao({ conta, autenticado }: Props): JSX.E
 	const Icone = ICONE_POR_ESTADO[conta.estado];
 	const rotuloBotao = conta.estado === "salvo" ? "Salvo na conta" : "Salvar na conta";
 
-	const alternarVisibilidade = (): void => {
-		if (
-			!publico &&
-			!window.confirm(
-				"Divulgar este zine na biblioteca publica? Qualquer pessoa com o link vai poder ler."
-			)
-		) {
-			return;
+	const dicaDoBotao =
+		conta.estado === "salvo"
+			? "Zine salvo na conta"
+			: conta.podeSalvar
+				? "Salvar este zine na sua conta"
+				: "Dê um título ao zine para salvar na conta";
+
+	const alternarVisibilidade = async (): Promise<void> => {
+		if (!publico) {
+			const confirmado = await confirmar({
+				titulo: "Divulgar este zine na biblioteca pública?",
+				descricao: "Qualquer pessoa com o link vai poder ler.",
+				confirmar: "Divulgar",
+			});
+
+			if (!confirmado) {
+				return;
+			}
 		}
 
 		void conta.definirVisibilidade(publico ? "private" : "public");
@@ -79,7 +93,9 @@ export default function SalvarNaContaBotao({ conta, autenticado }: Props): JSX.E
 						<input
 							type="checkbox"
 							checked={publico}
-							onChange={alternarVisibilidade}
+							onChange={() => {
+								void alternarVisibilidade();
+							}}
 							disabled={salvando}
 							className="h-4 w-4 accent-[var(--purple-dark)]"
 							data-testid="interruptor-visibilidade"
@@ -88,24 +104,22 @@ export default function SalvarNaContaBotao({ conta, autenticado }: Props): JSX.E
 					</label>
 				)}
 
-				<button
-					type="button"
-					onClick={() => {
-						void conta.salvarAgora();
-					}}
-					disabled={salvando || !conta.podeSalvar}
-					title={
-						conta.estado === "salvo"
-							? "Zine salvo na conta"
-							: conta.podeSalvar
-								? "Salvar este zine na sua conta"
-								: "Dê um título ao zine para salvar na conta"
-					}
-					className="ml-auto flex items-center gap-2 rounded-md bg-[var(--purple-dark)] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-				>
-					<Icone aria-hidden className={ESTILO_ICONE[conta.estado]} />
-					{rotuloBotao}
-				</button>
+				{/* Botao desabilitado nao recebe ponteiro: a dica fica no span. */}
+				<Dica rotulo={dicaDoBotao}>
+					<span className="ml-auto inline-flex">
+						<button
+							type="button"
+							onClick={() => {
+								void conta.salvarAgora();
+							}}
+							disabled={salvando || !conta.podeSalvar}
+							className="flex items-center gap-2 rounded-md bg-[var(--purple-dark)] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+						>
+							<Icone aria-hidden className={ESTILO_ICONE[conta.estado]} />
+							{rotuloBotao}
+						</button>
+					</span>
+				</Dica>
 			</div>
 
 			<div

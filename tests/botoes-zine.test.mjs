@@ -28,7 +28,10 @@ test("o coracao e vazio ou cheio, nao um botao com texto", () => {
 test("o estado do coracao e anunciado, nao so pintado", () => {
 	// Cor sozinha nao e informacao acessivel.
 	assert.match(botao, /aria-pressed=\{favoritado\}/);
-	assert.match(botao, /aria-label=\{favoritado \? "Desfavoritar" : "Favoritar"\}/);
+	assert.match(botao, /const rotulo = favoritado \? "Desfavoritar" : "Favoritar"/);
+	assert.match(botao, /aria-label=\{rotulo\}/);
+	// A dica usa o mesmo texto do rotulo acessivel, em vez de `title` nativo.
+	assert.match(botao, /<Dica rotulo=\{rotulo\}>/);
 	// O icone e decorativo: o nome vem do aria-label, senao seria lido duas vezes.
 	assert.match(botao, /<Icone aria-hidden/);
 });

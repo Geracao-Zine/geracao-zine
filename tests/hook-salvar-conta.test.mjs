@@ -133,8 +133,9 @@ test("a barra coloca o checkbox a esquerda e o botao a direita", () => {
 test("divulgar pede confirmacao antes de sair do privado", () => {
         // Publicar tem link publico e nao desfaz o que ja foi visto; privar, sim,
         // e seguro. Por isso so a ida para `public` pergunta.
-        assert.match(botao, /if \(\s*!publico &&\s*!window\.confirm\(/);
-        assert.match(botao, /biblioteca publica/);
+        assert.match(botao, /if \(!publico\) \{/);
+        assert.match(botao, /const confirmado = await confirmar\(\{/);
+        assert.match(botao, /biblioteca pública/);
 });
 
 test("sem zine na conta o interruptor nao aparece", () => {

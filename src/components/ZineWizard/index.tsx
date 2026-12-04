@@ -7,6 +7,7 @@ import SalvarNaContaBotao from "@/components/SalvarNaConta";
 import { useSession } from "@/hooks/useSession";
 import StepNav from "@/components/StepNav";
 import { useZineEditor } from "@/hooks/useZineEditor";
+import { useConfirmar } from "@/components/Confirmar";
 import type { Cover, ZineStep } from "@/domain";
 import { STEPS, stepIndex } from "@/domain";
 import CoverStep from "./steps/CoverStep";
@@ -30,18 +31,33 @@ export default function ZineWizard({
 	const editor = useZineEditor(seedCover, initialStep, zineId);
 	const { sessao } = useSession();
 	const autenticado = sessao.status === "autenticado";
+	const confirmar = useConfirmar();
 
-	const askRemove = (id: string): void => {
+	const askRemove = async (id: string): Promise<void> => {
 		const poem = editor.poems.find((candidate) => candidate.id === id);
 		const label = poem?.title.trim() ? `“${poem.title.trim()}”` : "esta poesia";
 
-		if (window.confirm(`Remover ${label}? O texto será perdido.`)) {
+		const confirmado = await confirmar({
+			titulo: `Remover ${label}?`,
+			descricao: "O texto será perdido.",
+			confirmar: "Remover",
+			perigoso: true,
+		});
+
+		if (confirmado) {
 			editor.removePoem(id);
 		}
 	};
 
-	const askReset = (): void => {
-		if (window.confirm("Começar um novo zine? O rascunho atual será apagado.")) {
+	const askReset = async (): Promise<void> => {
+		const confirmado = await confirmar({
+			titulo: "Começar um novo zine?",
+			descricao: "O rascunho atual será apagado.",
+			confirmar: "Começar um novo",
+			perigoso: true,
+		});
+
+		if (confirmado) {
 			editor.reset();
 		}
 	};
