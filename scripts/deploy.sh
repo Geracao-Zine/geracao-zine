@@ -85,7 +85,7 @@ docker tag "$REF" "$LOCAL"
 
 echo "Subindo o container..."
 # Sem `--build`: a imagem acabou de ser puxada. Com `--build` o servidor
-# tentaria compilar de novo e voltariamos ao problema de memoria.
+# tentaria compilar novamente e voltariamos ao problema de memoria.
 # `--force-recreate` e explicito porque depender da comparacao de id de imagem
 # do compose deixaria o deploy refem de um detalhe de implementacao.
 $COMPOSE up -d --no-build --force-recreate app
