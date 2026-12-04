@@ -16,7 +16,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 # O client gerado no estagio deps veio de um COPY anterior e o `COPY . .`
-# acima pode sobrescrever src/, entao gerar de novo e barato e garante que o
+# acima pode sobrescrever src/, entao gerar novamente e barato e garante que o
 # client corresponde ao schema atual. O build nao precisa de DATABASE_URL
 # porque o singleton do Prisma so conecta no primeiro acesso.
 RUN npx prisma generate

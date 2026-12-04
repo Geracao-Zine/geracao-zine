@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
 	Cover,
 	DraftIssue,
+	DraftLayoutContext,
 	PageField,
 	PoemPage,
 	StepStatus,
@@ -74,6 +75,8 @@ import {
 	templateInicialFor,
 } from "@/lib/pdf";
 import { loadPanelFonts, previewPanelFor } from "@/lib/preview";
+import type { PanelFonts } from "@/lib/preview";
+import type { FontId } from "@/lib/fonts";
 import { LOCAL_SAVE_MS, debounce } from "@/lib/debounce";
 import { useMigrarRascunho } from "@/hooks/useMigrarRascunho";
 import { useSalvarNaConta } from "@/hooks/useSalvarNaConta";
@@ -195,6 +198,10 @@ export function useZineEditor(
 	// Imagens vivem fora do rascunho: nao sao serializadas e somem ao
 	// recarregar. O rascunho guarda so o que e texto.
 	const [images, setImages] = useState<Record<string, PageImage>>({});
+	const [layoutFonts, setLayoutFonts] = useState<{
+		id: FontId;
+		fonts: PanelFonts;
+	} | null>(null);
 	const storage = useRef<ReturnType<typeof browserStorage> | null>(null);
 	// Lido na primeira montagem, antes de o editor comecar a regravar: e o unico
 	// momento em que o rascunho local prova que houve escrita sem conta.
@@ -305,8 +312,49 @@ export function useZineEditor(
 	const cover = draft.cover;
 	const doc = draft.doc;
 	const poems = useMemo(() => poemPages(doc), [doc]);
+	const hasBlocks = poems.some((poem) => (poem.blocks?.length ?? 0) > 0);
 	const formattedDate = useMemo(() => formatIsoDate(cover.date), [cover.date]);
-	const issues = useMemo(() => draftIssues(draft, images), [draft, images]);
+
+	useEffect(() => {
+		if (!hasBlocks) {
+			return;
+		}
+
+		let active = true;
+		const id = draft.cover.titleFont;
+
+		loadPanelFonts(id).then(
+			(fonts) => {
+				if (active) {
+					setLayoutFonts({ id, fonts });
+				}
+			},
+			() => undefined
+		);
+
+		return () => {
+			active = false;
+		};
+	}, [draft.cover.titleFont, hasBlocks]);
+
+	const loadedFonts =
+		layoutFonts?.id === draft.cover.titleFont ? layoutFonts.fonts : null;
+	const layout = useMemo<DraftLayoutContext>(
+		() => ({
+			panel: previewPanelFor(draft.format),
+			inset: mmToPt(draft.safetyMargin),
+			fonts: loadedFonts
+				? { title: loadedFonts.title, body: loadedFonts.body }
+				: undefined,
+		}),
+		[draft.format, draft.safetyMargin, loadedFonts]
+	);
+
+	const issues = useMemo(() => draftIssues(draft, images, layout), [
+		draft,
+		images,
+		layout,
+	]);
 	const diagrammable = useMemo(() => isDraftDiagrammable(draft), [draft]);
 	const template = templateFor(draft.format);
 	const forcedMode = template ? forcedPrintMode(template) : null;
@@ -733,7 +781,7 @@ export function useZineEditor(
 	const issuesOf = (step: ZineStep): DraftIssue[] =>
 		issues.filter((issue) => issue.step === step);
 
-	const statusOf = (step: ZineStep): StepStatus => stepStatus(draft, step, images);
+	const statusOf = (step: ZineStep): StepStatus => stepStatus(draft, step, images, layout);
 
 	const canOpen = (step: ZineStep): boolean => canEnterStep(draft, step);
 

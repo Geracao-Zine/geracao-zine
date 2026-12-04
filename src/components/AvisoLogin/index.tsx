@@ -89,7 +89,7 @@ export default function AvisoLogin({ onFechar, descricao }: Props): JSX.Element 
 			>
 				<div className="mb-4 flex items-start justify-between gap-3">
 					<h2 id="aviso-login-titulo" className="text-lg font-bold">
-						Voce nao esta logado
+						Você não está logado
 					</h2>
 					<button
 						type="button"

@@ -361,7 +361,7 @@ export default function ConfiguracoesConteudo(): JSX.Element {
                                                         onClick={recarregar}
                                                         className={`${LINK_DE_ACAO} mt-5`}
                                                 >
-                                                        Tentar de novo
+                                                        Tentar novamente
                                                 </button>
                                         </section>
                                 ) : (

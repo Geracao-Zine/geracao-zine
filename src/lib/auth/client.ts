@@ -23,20 +23,20 @@ const MENSAGENS: Record<string, string> = {
 	code_ausente: "O Google nao devolveu o codigo de autorizacao.",
 	origem_invalida: "A requisicao veio de uma origem inesperada.",
 	json_invalido: "Nao foi possivel ler a resposta do login.",
-	sessao_invalida: "Sua sessao expirou. Entre de novo.",
-	nao_autenticado: "Voce nao esta conectado.",
-	falha_no_login: "Nao foi possivel entrar agora. Tente de novo.",
+	sessao_invalida: "Sua sessão expirou. Entre novamente.",
+	nao_autenticado: "Você não está conectado.",
+	falha_no_login: "Nao foi possivel entrar agora. Tente novamente.",
 	conta_em_conflito: "Este email ja esta ligado a outra conta Google.",
 	email_nao_verificado: "Confirme seu email no Google antes de entrar.",
 	termos_pendentes: "Aceite os Termos de Uso e a Politica de Privacidade para continuar.",
-	falha_ao_aceitar: "Nao foi possivel registrar o aceite agora. Tente de novo.",
-	usuario_nao_encontrado: "Sua conta nao foi encontrada. Entre de novo.",
+	falha_ao_aceitar: "Nao foi possivel registrar o aceite agora. Tente novamente.",
+	usuario_nao_encontrado: "Sua conta nao foi encontrada. Entre novamente.",
 	conta_inativa: "Sua conta esta inativa. Entre novamente com o Google para reativa-la.",
 	conta_excluida: "Esta conta foi excluida e nao pode mais ser acessada.",
 	acao_invalida: "Acao invalida.",
-	falha_interna: "Nao foi possivel concluir a acao agora. Tente de novo.",
-	falha_ao_inativar: "Nao foi possivel inativar a conta agora. Tente de novo.",
-	falha_ao_excluir: "Nao foi possivel excluir a conta agora. Tente de novo.",
+	falha_interna: "Nao foi possivel concluir a acao agora. Tente novamente.",
+	falha_ao_inativar: "Nao foi possivel inativar a conta agora. Tente novamente.",
+	falha_ao_excluir: "Nao foi possivel excluir a conta agora. Tente novamente.",
 };
 
 export function mensagemDeErro(codigo: string): string {
@@ -185,7 +185,7 @@ export async function entrarComCode(
 		return user ? { ok: true, user } : { ok: false, motivo: mensagemDeErro("falha_no_login") };
 	} catch (erro) {
 		if (ehTimeout(erro)) {
-			return { ok: false, motivo: "O servidor demorou demais para responder. Tente de novo." };
+			return { ok: false, motivo: "O servidor demorou demais para responder. Tente novamente." };
 		}
 
 		return { ok: false, motivo: "Sem conexao com o servidor. Verifique sua rede." };
@@ -238,7 +238,7 @@ export async function aceitarDocumentosLegais(
 			: { ok: false, motivo: mensagemDeErro("falha_ao_aceitar") };
 	} catch (erro) {
 		if (ehTimeout(erro)) {
-			return { ok: false, motivo: "O servidor demorou demais para responder. Tente de novo." };
+			return { ok: false, motivo: "O servidor demorou demais para responder. Tente novamente." };
 		}
 
 		return { ok: false, motivo: "Sem conexao com o servidor. Verifique sua rede." };
@@ -274,7 +274,7 @@ export async function inativarConta(fetcher: Fetcher = fetch): Promise<Resultado
                 return { ok: true };
         } catch (erro) {
                 if (ehTimeout(erro)) {
-                        return { ok: false, motivo: "O servidor demorou demais para responder. Tente de novo." };
+                        return { ok: false, motivo: "O servidor demorou demais para responder. Tente novamente." };
                 }
 
                 return { ok: false, motivo: mensagemDeErro("falha_ao_inativar") };
@@ -297,7 +297,7 @@ export async function excluirConta(fetcher: Fetcher = fetch): Promise<ResultadoC
                 return { ok: true };
         } catch (erro) {
                 if (ehTimeout(erro)) {
-                        return { ok: false, motivo: "O servidor demorou demais para responder. Tente de novo." };
+                        return { ok: false, motivo: "O servidor demorou demais para responder. Tente novamente." };
                 }
 
                 return { ok: false, motivo: mensagemDeErro("falha_ao_excluir") };

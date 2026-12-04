@@ -456,7 +456,7 @@ O segundo caminho não recompila nada e volta em segundos; ele depende de a tag 
 | Container reinicia em loop | Build falhou ou falta memória. Confira `docker compose logs` e adicione swap. |
 | Nginx devolve 502 | A porta do `proxy_pass` não bate com o `APP_PORT` do `.env`. |
 | Certbot falha na validação | O DNS ainda não aponta para a VPS, ou a porta 80 está bloqueada. |
-| HTTPS funciona, HTTP não redireciona | O `--redirect` não foi aplicado; rode o certbot de novo. |
+| HTTPS funciona, HTTP não redireciona | O `--redirect` não foi aplicado; rode o certbot novamente. |
 | Site abre sem estilo | `/_next/static/` não está sendo servido; confira o `location` do proxy. |
 
 ## Deploy com Coolify

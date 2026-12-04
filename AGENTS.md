@@ -86,7 +86,7 @@ O fluxo tem dois pontos de espera, e cada um tem prazo proprio:
   `accounts.google.com/gsi/client` for bloqueado por extensao, proxy ou rede, a
   promessa nunca resolveria e o botao ficaria inutilizavel. No timeout o script e
   removido do DOM e a promessa memorizada e liberada, para que um novo clique
-  tente de novo.
+  tente novamente.
 - **POST /api/auth/google** (`src/lib/auth/client.ts`, `LOGIN_TIMEOUT_MS`): um
   servidor que aceita a conexao e nao responde deixaria o botao em "Entrando…"
   para sempre.
@@ -148,7 +148,7 @@ evitam corrida entre eles:
   isso, recarregar a pagina voltava a "rascunho local" e o salvamento seguinte
   criava outro zine para o mesmo texto — a origem das duplicatas na aba "Meus
   zines". Como a URL passa a apontar para o zine recem-criado, o efeito de
-  abertura precisa ignorar `zineId === conta.zineId`; buscar de novo
+  abertura precisa ignorar `zineId === conta.zineId`; buscar novamente
   sobrescreveria o rascunho em digitacao pela copia do banco.
 - **PATCH em zine apagado recria.** `atualizarZineNaConta` responde 404 com
   `zine_nao_encontrado` quando o zine sumiu (apagado em outra aba) e, nesse
@@ -373,9 +373,9 @@ esta no `.gitignore`, mas restaurar depois da captura e o que evita commitar
 segredo por acidente.
 
 Com id ficticio o script do Google nao carrega e o botao cai no estado "Tentar
-de novo" — que e util, porque prova que o fallback herdou o mesmo desenho. Para
+novamente" — que e util, porque prova que o fallback herdou o mesmo desenho. Para
 o estado normal, espere o botao aparecer com `button:has-text('Entrar com
-Google')`; se o texto virar "Tentar de novo", o script falhou e nao adianta
+Google')`; se o texto virar "Tentar novamente", o script falhou e nao adianta
 insistir.
 
 Nao tente rodar um segundo `next dev` no mesmo diretorio: o Next 16 detecta o

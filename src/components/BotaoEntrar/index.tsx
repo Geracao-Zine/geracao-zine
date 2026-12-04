@@ -107,7 +107,7 @@ const BotaoEntrar: React.FC<Props> = ({ onNavegar }) => {
 				return;
 			}
 
-			setErro("O login ainda esta carregando. Tente de novo em um instante.");
+			setErro("O login ainda esta carregando. Tente novamente em um instante.");
 			return;
 		}
 
@@ -192,7 +192,7 @@ const BotaoEntrar: React.FC<Props> = ({ onNavegar }) => {
 				{ocupado
 					? "Entrando…"
 					: falhouCarga
-						? "Tentar de novo"
+						? "Tentar novamente"
 						: "Entrar com Google"}
 			</button>
 			{erro && (

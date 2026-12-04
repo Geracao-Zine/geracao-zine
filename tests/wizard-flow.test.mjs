@@ -58,7 +58,7 @@ test("o status das etapas vem do dominio, sem regra duplicada no hook", () => {
 		/import \{[^}]*stepStatus[^}]*\} from "@\/domain"/,
 		"o hook deve importar stepStatus do dominio"
 	);
-	assert.match(hook, /statusOf = \(step: ZineStep\): StepStatus => stepStatus\(draft, step, images\)/);
+	assert.match(hook, /statusOf = \(step: ZineStep\): StepStatus => stepStatus\(draft, step, images, layout\)/);
 });
 
 test("remover poesia pede confirmacao no wizard", () => {

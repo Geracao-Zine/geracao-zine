@@ -1,8 +1,16 @@
-import type { PDFFont } from "pdf-lib";
+/**
+ * Medidor minimo de texto.
+ *
+ * O `PDFFont` do pdf-lib satisfaz esta interface, mas o dominio tambem pode
+ * medir com uma fonte de teste sem carregar o motor do PDF.
+ */
+export type TextMeasurer = {
+        widthOfTextAtSize(text: string, size: number): number;
+};
 
 export function wrapText(
 	text: string,
-	font: PDFFont,
+	font: TextMeasurer,
 	fontSize: number,
 	maxWidth: number
 ): string[] {
@@ -44,7 +52,7 @@ export function wrapText(
 
 function breakWord(
 	word: string,
-	font: PDFFont,
+	font: TextMeasurer,
 	fontSize: number,
 	maxWidth: number,
 	lines: string[]

@@ -14,6 +14,7 @@ const barra = ler("src/components/BarraInferior/index.tsx");
 const layout = ler("src/app/layout.tsx");
 const globals = ler("src/app/globals.css");
 const navLinks = ler("src/components/NavLinks/index.tsx");
+const paginaLibrary = ler("src/app/Library/page.tsx");
 
 test("a barra inferior tem home, menu principal e hamburguer", () => {
         assert.match(barra, /aria-label="Navegacao principal"/);
@@ -73,12 +74,37 @@ test("os tokens de layout batem entre si", () => {
         assert.match(globals, /@media \(min-width: 48rem\)/);
 });
 
-test("o menu nao tem mais o item Biblioteca", () => {
-        assert.ok(!navLinks.includes('href: "/Library"'));
-        assert.ok(!navLinks.includes("Explorar biblioteca"));
-        for (const rotulo of ["Criar", "Apoie"]) {
-                assert.match(navLinks, new RegExp(`curto: "${rotulo}"`), `falta o destino ${rotulo}`);
+test("o menu possui os tres destinos, na ordem Criar, Biblioteca e Apoie", () => {
+        assert.ok(navLinks.includes('href: "/Library"'), "falta o destino /Library");
+        assert.match(navLinks, /rotulo: "Biblioteca"/);
+
+        for (const curto of ["Criar", "Biblioteca", "Apoie"]) {
+                assert.match(navLinks, new RegExp(`curto: "${curto}"`), `falta o destino ${curto}`);
         }
-        assert.match(navLinks, /grid-cols-2/, "sobraram dois destinos no menu");
+
+        const ordem = ['href: "/Create"', 'href: "/Library"', 'href: "/Support"'].map((trecho) =>
+                navLinks.indexOf(trecho),
+        );
+
+        assert.ok(ordem.every((posicao) => posicao >= 0), "algum destino nao foi encontrado");
+        assert.deepEqual(
+                ordem,
+                [...ordem].sort((a, b) => a - b),
+                "a ordem deve ser Criar, Biblioteca, Apoie",
+        );
         assert.match(navLinks, /aria-current=\{selecionado \? "page" : undefined\}/);
+});
+
+test("a barra inferior acomoda qualquer quantidade de destinos", () => {
+        assert.match(navLinks, /grid-flow-col auto-cols-fr/);
+        assert.ok(
+                !navLinks.includes("grid-cols-2"),
+                "grid-cols-2 quebra a barra quando ha 3 destinos",
+        );
+});
+
+test("/Library e a pagina oficial da biblioteca", () => {
+        assert.match(paginaLibrary, /BibliotecaDaHome/, "reutiliza o mesmo componente da home");
+        assert.ok(!paginaLibrary.includes("redirect("), "nao e mais um redirect");
+        assert.match(paginaLibrary, /export const metadata/);
 });

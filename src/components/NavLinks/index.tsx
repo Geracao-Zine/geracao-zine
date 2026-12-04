@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { JSX } from "react";
 import type { IconType } from "react-icons";
-import { HiOutlineHeart, HiOutlinePencilSquare } from "react-icons/hi2";
+import { HiOutlineBookOpen, HiOutlineHeart, HiOutlinePencilSquare } from "react-icons/hi2";
 
 type Props = {
         onClick?: () => void;
@@ -24,6 +24,7 @@ type Destino = {
 
 const DESTINOS: Destino[] = [
         { href: "/Create", rotulo: "Criar meu Zine", curto: "Criar", icone: HiOutlinePencilSquare },
+        { href: "/Library", rotulo: "Biblioteca", curto: "Biblioteca", icone: HiOutlineBookOpen },
         { href: "/Support", rotulo: "Apoie", curto: "Apoie", icone: HiOutlineHeart },
 ];
 
@@ -79,7 +80,7 @@ export default function NavLinks({ onClick, variante = "topo" }: Props): JSX.Ele
         if (variante === "barra") {
                 return (
                         <nav aria-label="Menu principal" className="w-full">
-                                <div className="grid h-full grid-cols-2">
+                                <div className="grid h-full grid-flow-col auto-cols-fr">
                                         {DESTINOS.map((destino) => {
                                                 const Icone = destino.icone;
                                                 const selecionado = estaAtivo(caminho, destino.href);
