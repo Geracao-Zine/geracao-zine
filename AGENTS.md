@@ -53,6 +53,12 @@ commitar na `master`, acompanhar o workflow `Testes e deploy`, atualizar o
 com commit, run do CI e verificacao de producao. O comentario deve dizer que foi
 gerado por agente de IA em nome de quem pediu.
 
+Credenciais do ambiente: o `gh` nao esta autenticado e o
+`OH_GIT_CREDENTIAL_ACCESS_TOKEN_GITHUB` so serve de credencial de git (a API
+responde `Bad credentials` com ele). Para conferir acesso use
+`git ls-remote` para leitura e `git push --dry-run` para escrita; para a API,
+`gh` precisa de login antes.
+
 ## Marca e identidade
 
 `MARCA.md` e a fonte de verdade sobre nome, logotipo, cores, tipografia, ativos
