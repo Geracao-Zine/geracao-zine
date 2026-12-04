@@ -28,13 +28,6 @@ function contexto(id) {
 
 // --- rotas que nao dependem do banco ----------------------------------------
 
-test("perfil com id fora do formato de uuid responde 404", async () => {
-	const response = await autores.GET(pedidoPerfil("nao-e-uuid", null), contexto("nao-e-uuid"));
-
-	assert.equal(response.status, 404);
-	assert.equal((await response.json()).error, "autor_nao_encontrado");
-});
-
 test("perfil com token invalido responde 401, nao visitante", async () => {
 	const response = await autores.GET(
 		pedidoPerfil("00000000-0000-0000-0000-000000000000", `${SESSION_COOKIE}=token-forjado`),
@@ -114,6 +107,15 @@ if (semBanco) {
 
 		return { response, corpo: await response.json() };
 	}
+
+	test("perfil com id fora do formato de uuid responde 404", async () => {
+		// Id que nao e uuid vira busca por handle, e handle mora no banco:
+		// sem Postgres a consulta estourava e o 404 virava 500.
+		const { response, corpo } = await pedirPerfil("nao-e-uuid", null);
+
+		assert.equal(response.status, 404);
+		assert.equal(corpo.error, "autor_nao_encontrado");
+	});
 
 	test("perfil sem sessao responde 200 e lista so zine publico", async () => {
 		await criarZine("Publicado", "public");
