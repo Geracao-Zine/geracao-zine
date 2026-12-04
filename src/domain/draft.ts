@@ -73,13 +73,18 @@ export const STEPS: StepOption[] = [
 
 export const DEFAULT_STEP: ZineStep = "cover";
 
-export const DRAFT_VERSION = 1;
+export const DRAFT_VERSION = 2;
+
+/** Versao do schema de layout guardado dentro do rascunho. */
+export const LAYOUT_VERSION = 1;
 
 /** Paineis do minizine depois da capa, que ocupa a pagina 1. */
 export const MINIZINE_POEM_SLOTS = poemCapacity("mini-zine") ?? 0;
 
 export type ZineDraft = {
 	version: number;
+	/** Versao do schema de layout; layouts desconhecidos caem no template. */
+	layoutVersion: number;
 	step: ZineStep;
 	cover: Cover;
 	doc: ZineDoc;
@@ -174,6 +179,7 @@ export type StepStatus = "done" | "pending" | "blocked";
 export function createDraft(): ZineDraft {
 	return {
 		version: DRAFT_VERSION,
+		layoutVersion: LAYOUT_VERSION,
 		step: DEFAULT_STEP,
 		cover: {
 			title: "",
@@ -207,13 +213,13 @@ function text(value: unknown): string {
 }
 
 /**
- * Reconstroi um rascunho a partir do JSON salvo.
+ * Le o JSON salvo e aplica as migracoes de schema antes de validar.
  *
- * O conteudo vem de `localStorage`, que pode ter sido editado ou ficado de uma
- * versao anterior. Cada campo e validado isoladamente e, quando algo nao serve,
- * cai no padrao: melhor perder um campo do que descartar o rascunho inteiro.
+ * O mesmo caminho atende `localStorage` e `Zine.content`: um JSON antigo nao
+ * precisa de tratamento especial em cada tela. `null` continua sendo entrada
+ * invalida, e nao rascunho vazio.
  */
-export function parseDraft(raw: string | null): ZineDraft | null {
+export function migrateDraft(raw: string | null): Record<string, unknown> | null {
 	if (!raw) {
 		return null;
 	}
@@ -226,11 +232,54 @@ export function parseDraft(raw: string | null): ZineDraft | null {
 		return null;
 	}
 
-	if (!data || typeof data !== "object") {
+	if (!data || typeof data !== "object" || Array.isArray(data)) {
 		return null;
 	}
 
-	const source = data as Record<string, unknown>;
+	return migrateDraftSource(data as Record<string, unknown>);
+}
+
+function versionFrom(value: unknown): number {
+	return typeof value === "number" && Number.isInteger(value) && value >= 1
+		? value
+		: 1;
+}
+
+/**
+ * Migra o rascunho ate a versao atual sem tocar no conteudo escrito.
+ *
+ * A versao 1 precedeu o layout posicionado; os blocos que ja existirem nela
+ * sao legado valido. A versao 2 passa a declarar `layoutVersion` para que um
+ * layout de schema futuro possa ser recusado sem perder o texto.
+ */
+function migrateDraftSource(
+	source: Record<string, unknown>
+): Record<string, unknown> {
+	if (versionFrom(source.version) >= DRAFT_VERSION) {
+		return source;
+	}
+
+	return {
+		...source,
+		version: DRAFT_VERSION,
+		layoutVersion: source.layoutVersion ?? LAYOUT_VERSION,
+	};
+}
+
+/**
+ * Reconstroi um rascunho a partir do JSON salvo.
+ *
+ * O conteudo vem de `localStorage`, que pode ter sido editado ou ficado de uma
+ * versao anterior. Cada campo e validado isoladamente e, quando algo nao serve,
+ * cai no padrao: melhor perder um campo do que descartar o rascunho inteiro.
+ */
+export function parseDraft(raw: string | null): ZineDraft | null {
+	const source = migrateDraft(raw);
+
+	if (!source) {
+		return null;
+	}
+
 	const coverSource =
 		source.cover && typeof source.cover === "object"
 			? (source.cover as Record<string, unknown>)
@@ -241,9 +290,11 @@ export function parseDraft(raw: string | null): ZineDraft | null {
 			: {};
 
 	const fallback = createDraft();
+	const layoutVersion = layoutVersionFrom(source.layoutVersion);
 
 	return {
 		version: DRAFT_VERSION,
+		layoutVersion: LAYOUT_VERSION,
 		step: isZineStep(source.step) ? source.step : DEFAULT_STEP,
 		format: formatFrom(source.format),
 		printMode: printModeFrom(source.printMode),
@@ -260,8 +311,23 @@ export function parseDraft(raw: string | null): ZineDraft | null {
 			authorFont: resolveFontId(text(coverSource.authorFont)),
 			date: text(coverSource.date),
 		},
-		doc: parseDoc(docSource, fallback.doc),
+		doc: parseDoc(
+			docSource,
+			fallback.doc,
+			layoutVersion !== null && layoutVersion <= LAYOUT_VERSION
+		),
 	};
+}
+
+function layoutVersionFrom(value: unknown): number | null {
+	if (value === undefined) {
+		// Rascunhos anteriores a `layoutVersion` ja podiam ter blocos.
+		return LAYOUT_VERSION;
+	}
+
+	return typeof value === "number" && Number.isInteger(value) && value >= 1
+		? value
+		: null;
 }
 
 function imageDescriptionsFrom(value: unknown): Record<string, string> {
@@ -282,7 +348,11 @@ function imageDescriptionsFrom(value: unknown): Record<string, string> {
 	return Object.fromEntries(entries);
 }
 
-function parseDoc(source: Record<string, unknown>, fallback: ZineDoc): ZineDoc {
+function parseDoc(
+	source: Record<string, unknown>,
+	fallback: ZineDoc,
+	keepLayout: boolean
+): ZineDoc {
 	if (!Array.isArray(source.pages)) {
 		return fallback;
 	}
@@ -308,8 +378,8 @@ function parseDoc(source: Record<string, unknown>, fallback: ZineDoc): ZineDoc {
 		}
 
 		const fields: PageFields = pageFieldsFrom(page);
-		const blocks = textBlocksFrom(page.blocks);
-		const shapes = shapeBlocksFrom(page.shapes);
+		const blocks = keepLayout ? textBlocksFrom(page.blocks) : [];
+		const shapes = keepLayout ? shapeBlocksFrom(page.shapes) : [];
 		const background = pageBackgroundOrNull(page.background);
 		const poem: PoemPage = { id, kind: "poem", ...fields };
 

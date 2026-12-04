@@ -10,7 +10,7 @@ const { SESSION_COOKIE, signSessionToken } = await import("../src/lib/session.ts
 const { criarZineNaConta, atualizarZineNaConta, listarZinesDaConta, draftDoZine, podeSalvar } = await import(
 	"../src/lib/zines/client.ts"
 );
-const { createDraft, poemPages } = await import("../src/domain/index.ts");
+const { DRAFT_VERSION, createDraft, poemPages } = await import("../src/domain/index.ts");
 
 const DATABASE_URL = process.env.DATABASE_URL;
 const semBanco = !DATABASE_URL;
@@ -166,7 +166,7 @@ if (semBanco) {
 
 		assert.equal(conteudo.cover.title, "Completo");
 		assert.equal(conteudo.doc.pages[0].body, "primeiro verso");
-		assert.equal(gravado.contentVersion, 1);
+		assert.equal(gravado.contentVersion, DRAFT_VERSION);
 		assert.equal(gravado.visibility, "private", "salvar na conta nao divulga");
 	});
 

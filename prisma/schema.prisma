@@ -80,7 +80,9 @@ enum ZineVisibility {
 /// `content` recebe o mesmo JSON do rascunho de `localStorage`, entao o
 /// editor nao precisa de duas representacoes. `contentVersion` acompanha
 /// `DRAFT_VERSION`: sem ele, um JSON antigo so pode ser interpretado
-/// adivinhando a forma, e migrar depois exige inspecionar cada linha.
+/// adivinhando a forma, e migrar depois exige inspecionar cada linha. O
+/// default 1 atende linhas anteriores ao layout versionado; a API grava a
+/// versao atual em toda criacao ou atualizacao.
 model Zine {
   id             String         @id @default(uuid()) @db.Uuid
   ownerId        String         @db.Uuid

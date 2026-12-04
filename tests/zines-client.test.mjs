@@ -5,7 +5,7 @@ process.env.JWT_SECRET = "segredo-de-teste-com-mais-de-32-caracteres!!";
 
 const { criarZineNaConta, atualizarZineNaConta, listarZinesDaConta, excluirZine, draftDoZine, podeSalvar, mensagemDeErro, MENSAGEM_FALHA_GENERICA } =
 	await import("../src/lib/zines/client.ts");
-const { createDraft } = await import("../src/domain/index.ts");
+const { DRAFT_VERSION, LAYOUT_VERSION, createDraft } = await import("../src/domain/index.ts");
 
 function rascunhoComTitulo(title = "Meu Zine") {
 	const draft = createDraft();
@@ -55,7 +55,8 @@ test("criar manda titulo, conteudo e versao, sem ownerId", async () => {
 
 	assert.equal(corpo.title, "Meu Zine");
 	assert.equal("ownerId" in corpo, false, "o dono vem da sessao, nunca do corpo");
-	assert.equal(corpo.contentVersion, 1);
+	assert.equal(corpo.contentVersion, DRAFT_VERSION);
+	assert.equal(corpo.content.layoutVersion, LAYOUT_VERSION);
 });
 
 test("a etapa do editor nao vai para a conta", async () => {

@@ -105,6 +105,7 @@ export type {
 export {
 	DEFAULT_STEP,
 	DRAFT_VERSION,
+	LAYOUT_VERSION,
 	MINIZINE_POEM_SLOTS,
 	STEPS,
 	canEnterStep,
@@ -115,6 +116,7 @@ export {
 	hasPoemContent,
 	isDraftDiagrammable,
 	isZineStep,
+	migrateDraft,
 	parseDraft,
 	serializeDraft,
 	stepIndex,
