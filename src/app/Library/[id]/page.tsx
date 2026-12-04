@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import type { JSX } from "react";
 import { useCallback, useEffect, useState } from "react";
+import BotaoCompartilhar from "@/components/BotaoCompartilhar";
 import BotaoFavoritar from "@/components/BotaoFavoritar";
 import AvisoLogin from "@/components/AvisoLogin";
 import BotaoVoltar from "@/components/BotaoVoltar";
@@ -140,6 +141,12 @@ export default function LerZinePage(): JSX.Element {
                                         </div>
 
                                         <div className="flex flex-wrap gap-2">
+                                                <BotaoCompartilhar
+                                                        zineId={zine.id}
+                                                        titulo={zine.title}
+                                                        autor={zine.author.name}
+                                                        publico={zine.visibility === "public"}
+                                                />
                                                 {zine.mine ? (
                                                         <Link
                                                                 href={`/Editor?zine=${zine.id}`}
