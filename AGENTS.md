@@ -45,6 +45,14 @@ Consequencias praticas:
 - O CLI roda como o usuario `nextjs`, entao o diretorio copiado precisa manter
   permissao de leitura e execucao.
 
+## Fluxo de entrega de issue
+
+Ao concluir uma issue: implementar, validar com lint/typecheck/testes/build,
+commitar na `master`, acompanhar o workflow `Testes e deploy`, atualizar o
+`ROADMAP.md` (item, lista de fechadas, fila e grafo) e comentar/fechar a issue
+com commit, run do CI e verificacao de producao. O comentario deve dizer que foi
+gerado por agente de IA em nome de quem pediu.
+
 ## Marca e identidade
 
 `MARCA.md` e a fonte de verdade sobre nome, logotipo, cores, tipografia, ativos
@@ -346,6 +354,22 @@ paginas na ordem de leitura. Dois cuidados que custaram um bug:
   lista vazia. Trate isso como "carregando", nao como "zine vazio" — sao estados
   diferentes e o usuario percebe a diferenca.
 
+## Pendencias de layout e medicao de texto
+
+`draftIssues(draft, images, layout?)` e `stepStatus(draft, step, images, layout?)`
+recebem um `DraftLayoutContext` com `panel` (tamanho do painel), `inset` (margem
+em pontos) e `fonts` opcionais (`title`/`body`). A checagem de area segura e
+geometrica e roda sem fontes; o estouro de texto usa `wrapText` com a fonte real,
+por isso so aparece quando as fontes carregam.
+
+`src/lib/wrap-text.ts` exporta `TextMeasurer` (`widthOfTextAtSize`). O `PDFFont`
+do pdf-lib satisfaz a interface, entao o dominio mede texto de forma sincrona sem
+importar `pdf-lib` em runtime.
+
+`useZineEditor` carrega `loadPanelFonts(cover.titleFont)` apenas quando ha blocos
+posicionados e guarda `{ id, fonts }` para nao medir com fonte antiga depois de
+trocar a tipografia. O mesmo `layout` alimenta `draftIssues` e `stepStatus`.
+
 ## Verificacao visual sem o navegador integrado
 
 O navegador do agente fica instavel nesta app (timeouts em `get_state`/click).
@@ -363,6 +387,10 @@ Para testar estados de sessao sem banco, suba `next build && npx next start -p
 sem ele o `ModalAceiteLegal` cobre a tela e intercepta todos os cliques. Use
 `viewport={"width":390,"height":844}` — o navegador do agente abre em 1920px, onde
 o menu mobile (`md:hidden`) nem renderiza.
+
+Para testar o editor sem manipular o canvas, grave um `ZineDraft` serializado em
+`localStorage["geracao-zine:draft"]` e recarregue `/Editor`. A etapa Revisao
+mostra `editor.issues`; use isso para conferir avisos de layout direto no deploy.
 
 O dev server nem sempre esta na porta que se espera: `npm run dev` reclama
 "Another next dev server is already running" e reaproveita a que existir

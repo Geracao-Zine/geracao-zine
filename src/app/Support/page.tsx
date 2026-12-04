@@ -64,7 +64,7 @@ const RECOMPENSAS = [
 ] as const;
 
 const CUSTOS = [
-        { item: "VPS/Coolify atual", valor: "R$ 30,39/mês" },
+        { item: "Hospedagem", valor: "R$ 30,39/mês" },
         { item: "Domínio e TLS", valor: "R$ 5,92/mês (média anual)" },
         { item: "Imagens no Cloudflare R2", valor: "~R$ 15/mês" },
 ] as const;
