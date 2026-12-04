@@ -104,5 +104,5 @@ test("o rotulo do botao continua dizendo o provedor", () => {
 // O icone sozinho nao nomeia a acao para quem le o texto.
 assert.match(botao, /"Entrar com Google"/);
 assert.match(botao, /"Entrando…"/);
-assert.match(botao, /"Tentar de novo"/);
+assert.match(botao, /"Tentar novamente"/);
 });

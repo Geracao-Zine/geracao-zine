@@ -149,7 +149,7 @@ test("o modal oferece o login com Google", () => {
 });
 
 test("o modal diz que nao esta logado, e nao que a sessao expirou", () => {
-	assert.match(modal, /Voce nao esta logado/);
+	assert.match(modal, /Você não está logado/);
 	assert.ok(
 		!/sessao expirou/i.test(modal),
 		"quem nunca entrou nao teve sessao para expirar",

@@ -54,7 +54,7 @@ export class FalhaGis extends Error {
 /** Texto para a tela. O motivo tecnico nao interessa a quem esta tentando entrar. */
 export function mensagemDeFalhaGis(erro: unknown): string {
 	if (erro instanceof FalhaGis && erro.motivo === "timeout") {
-		return "O login do Google demorou demais para responder. Verifique sua conexao e tente de novo.";
+		return "O login do Google demorou demais para responder. Verifique sua conexao e tente novamente.";
 	}
 
 	return "Nao foi possivel carregar o login do Google.";
@@ -138,7 +138,7 @@ export function carregarGis(
 			carregando = null;
 
 			// Um script que nao respondeu nao vai responder depois: remover deixa a
-			// proxima tentativa pedir o arquivo de novo. So vale para a tag que este
+			// proxima tentativa pedir o arquivo novamente. So vale para a tag que este
 			// carregador inseriu; uma tag pre-existente e de outra parte da pagina.
 			if (!existente) {
 				script.remove();
@@ -210,7 +210,7 @@ export function interpretarResposta(
 	}
 
 	if (!stateConfere(esperado, resposta.state)) {
-		return { ok: false, motivo: "Resposta de login inesperada. Tente de novo." };
+		return { ok: false, motivo: "Resposta de login inesperada. Tente novamente." };
 	}
 
 	if (typeof resposta.code !== "string" || resposta.code.length === 0) {

@@ -43,8 +43,8 @@ export type ResultadoSalvar =
 // Codigos da API de zines que tem traducao util na tela. O resto cai numa
 // mensagem generica: melhor "nao foi possivel salvar" do que um codigo cru.
 const MENSAGENS: Record<string, string> = {
-	nao_autenticado: "Sua sessao expirou. Entre de novo para salvar na conta.",
-	sessao_invalida: "Sua sessao expirou. Entre de novo para salvar na conta.",
+	nao_autenticado: "Sua sessao expirou. Entre novamente para salvar na conta.",
+	sessao_invalida: "Sua sessao expirou. Entre novamente para salvar na conta.",
 	titulo_ausente: "Dê um título ao zine antes de salvar na conta.",
 	titulo_longo: "O título é longo demais para salvar.",
 	conteudo_invalido: "O conteúdo do zine nao pode ser salvo.",
@@ -53,7 +53,7 @@ const MENSAGENS: Record<string, string> = {
 	origem_invalida: "A requisicao veio de uma origem inesperada.",
 };
 
-export const MENSAGEM_FALHA_GENERICA = "Nao foi possivel salvar agora. Tente de novo.";
+export const MENSAGEM_FALHA_GENERICA = "Nao foi possivel salvar agora. Tente novamente.";
 
 export function mensagemDeErro(codigo: string): string {
 	return MENSAGENS[codigo] ?? MENSAGEM_FALHA_GENERICA;
@@ -442,10 +442,10 @@ export type ResultadoPerfil =
 
 const MENSAGENS_PERFIL: Record<string, string> = {
     autor_nao_encontrado: "Este perfil nao existe ou foi removido.",
-    nao_pode_seguir_a_si: "Voce nao pode seguir a si mesmo.",
-    nao_autenticado: "Sua sessao expirou. Entre de novo.",
-    sessao_invalida: "Sua sessao expirou. Entre de novo.",
-    usuario_nao_encontrado: "Sua sessao expirou. Entre de novo.",
+    nao_pode_seguir_a_si: "Você não pode seguir a si mesmo.",
+    nao_autenticado: "Sua sessao expirou. Entre novamente.",
+    sessao_invalida: "Sua sessao expirou. Entre novamente.",
+    usuario_nao_encontrado: "Sua sessao expirou. Entre novamente.",
     nome_invalido: "O nome precisa ser um texto.",
     nome_longo: `O nome pode ter no maximo ${NOME_MAX_LENGTH} caracteres.`,
     bio_invalido: "A bio precisa ser um texto.",
