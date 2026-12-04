@@ -38,6 +38,8 @@ export type PublicZine = {
         /** Verdadeiro quando quem pediu e o dono. */
         mine: boolean;
         favorited: boolean;
+        /** Quantas contas favoritaram o zine, o "curtir" da interface. */
+        likesCount: number;
 };
 
 /**
@@ -54,7 +56,7 @@ type AutorDoBanco = {
         profilePublic: boolean;
 };
 
-type ZineComAutor = ZineModel & { owner?: AutorDoBanco | null };
+type ZineComAutor = ZineModel & { owner?: AutorDoBanco | null; _count?: { favorites: number } };
 
 /**
  * `viewerId` decide `mine`; `favorited` vem de quem consultou, porque depende
@@ -89,6 +91,9 @@ export function toPublicZine(
                 },
                 mine: viewerId !== null && zine.ownerId === viewerId,
                 favorited,
+                // `?? 0` cobre consulta que esqueca o `_count`: sem a contagem o
+                // numero certo e zero, nunca `undefined` na tela.
+                likesCount: zine._count?.favorites ?? 0,
         };
 }
 
@@ -102,6 +107,12 @@ const AUTOR = {
                 profilePublic: true,
         },
 } as const;
+
+/**
+ * `_count` numa lista nao vira N+1: o Prisma resolve a contagem no mesmo
+ * `findMany`, com um `group by` no banco.
+ */
+const COM_CONTAGEM = { owner: AUTOR, _count: { select: { favorites: true } } } as const;
 
 /** Conta que ainda aparece e pode assinar um zine publico. */
 const AUTOR_ATIVO = { deactivatedAt: null, deletedAt: null } as const;
@@ -154,7 +165,7 @@ export async function listOwnZines(db: PrismaClient, ownerId: string): Promise<P
         const zines = await db.zine.findMany({
                 where: { ownerId, deletedAt: null },
                 orderBy: { updatedAt: "desc" },
-                include: { owner: AUTOR },
+                include: COM_CONTAGEM,
         });
 
         const favoritos = await favoritedIds(db, ownerId);
@@ -176,7 +187,7 @@ export async function listPublicZines(
                         ...(viewerId ? { ownerId: { not: viewerId } } : {}),
                 },
                 orderBy: { updatedAt: "desc" },
-                include: { owner: AUTOR },
+                include: COM_CONTAGEM,
         });
 
         const favoritos = await favoritedIds(db, viewerId);
@@ -200,7 +211,7 @@ export async function listFavoritedZines(db: PrismaClient, userId: string): Prom
                         favorites: { some: { userId } },
                 },
                 orderBy: { updatedAt: "desc" },
-                include: { owner: AUTOR },
+                include: COM_CONTAGEM,
         });
 
         return zines.map((zine) => toPublicZine(zine, userId, true));
@@ -240,7 +251,7 @@ export async function getOwnZine(db: PrismaClient, ownerId: string, id: string):
 
         const zine = await db.zine.findFirst({
                 where: { id, ownerId, deletedAt: null },
-                include: { owner: AUTOR },
+                include: COM_CONTAGEM,
         });
 
         if (!zine) {
@@ -261,7 +272,7 @@ export async function getPublicZine(
 
         const zine = await db.zine.findFirst({
                 where: { id, visibility: "public", deletedAt: null, owner: AUTOR_ATIVO },
-                include: { owner: AUTOR },
+                include: COM_CONTAGEM,
         });
 
         if (!zine) {
@@ -289,7 +300,7 @@ export async function createZine(
                         contentVersion: dados.contentVersion,
                         visibility: dados.visibility,
                 },
-                include: { owner: AUTOR },
+                include: COM_CONTAGEM,
         });
 
         if (dados.visibility !== "public") {
@@ -299,7 +310,7 @@ export async function createZine(
         const comSlug = await db.zine.update({
                 where: { id: zine.id },
                 data: { slug: await slugFor(db, dados.title, zine.id) },
-                include: { owner: AUTOR },
+                include: COM_CONTAGEM,
         });
 
         return toPublicZine(comSlug, ownerId);
@@ -358,7 +369,7 @@ export async function updateZine(
         }
 
         try {
-                const zine = await db.zine.update({ where: { id }, data, include: { owner: AUTOR } });
+                const zine = await db.zine.update({ where: { id }, data, include: COM_CONTAGEM });
                 return toPublicZine(zine, ownerId);
         } catch (error) {
                 // Duas publicacoes simultaneas com o mesmo titulo podem escolher o
@@ -368,7 +379,7 @@ export async function updateZine(
                         const zine = await db.zine.update({
                                 where: { id },
                                 data: { ...data, slug: slugWithSuffix(slugify(tituloFinal), id) },
-                                include: { owner: AUTOR },
+                                include: COM_CONTAGEM,
                         });
 
                         return toPublicZine(zine, ownerId);
@@ -396,7 +407,7 @@ export async function favoriteZine(db: PrismaClient, userId: string, zineId: str
 
         const zine = await db.zine.findFirst({
                 where: { id: zineId, visibility: "public", deletedAt: null, owner: AUTOR_ATIVO },
-                include: { owner: AUTOR },
+                include: COM_CONTAGEM,
         });
 
         if (!zine) {
@@ -412,7 +423,12 @@ export async function favoriteZine(db: PrismaClient, userId: string, zineId: str
                 }
         }
 
-        return toPublicZine(zine, userId, true);
+        // A contagem do `findFirst` acima e anterior ao `create`, e no primeiro
+        // favorito sairia uma unidade atras. Contar depois do insert devolve o
+        // numero que a tela vai mostrar.
+        const total = await db.favorite.count({ where: { zineId } });
+
+        return toPublicZine({ ...zine, _count: { favorites: total } }, userId, true);
 }
 
 /** Remove o favorito. Desfavoritar o que nao estava favoritado nao e erro. */
@@ -486,7 +502,7 @@ export async function getPublicProfile(
                                 ? { ownerId: autorId, deletedAt: null }
                                 : { ownerId: autorId, visibility: "public", deletedAt: null },
                         orderBy: { updatedAt: "desc" },
-                        include: { owner: AUTOR },
+                        include: COM_CONTAGEM,
                 }),
                 db.follow.count({ where: { followingId: autorId, follower: AUTOR_ATIVO } }),
                 db.follow.count({ where: { followerId: autorId, following: AUTOR_ATIVO } }),

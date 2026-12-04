@@ -27,7 +27,7 @@ Levantamento refeito em 01/12/2026, sobre a `master` em `361e991`, depois das fa
 - Motor único de medição alimentando preview e PDF, com ajuste de fonte por bisseção.
 - Imagem no modelo de página, no PDF e como capa, inclusive imagem local escolhida no editor (sem upload persistente).
 - Login com Google, sessão em JWT e tabela `users` no Postgres via Prisma.
-- Zines salvos na conta, lista "Meus zines", visibilidade privada/pública, biblioteca pública em `/Library` (e na home, na âncora `#biblioteca`) com busca e filtro por dobra, favoritos e leitura de zine público.
+- Zines salvos na conta, lista "Meus zines", visibilidade privada/pública, biblioteca pública em `/Library` (e na home, na âncora `#biblioteca`) com busca e filtro por dobra, favoritos com a contagem de curtidas no card e na leitura do zine público.
 - Menu enxuto e igual em todas as telas: Criar, Biblioteca e Apoie; no celular, Home, Criar, Biblioteca, Apoie e Menu.
 - Conta no menu: no desktop o botão Menu abre navegação, perfil, editar perfil, configurações e sair, e oferece login quando não há sessão; no celular o hambúrguer tem seções com separadores, perfil com foto e configurações no fim. `/Configuracoes` reúne conta, perfil público e documentos legais.
 - Perfil público do autor com `@handle`, bio, edição pelo dono, perfil desligável, seguir/deixar de seguir e lista de conexões.

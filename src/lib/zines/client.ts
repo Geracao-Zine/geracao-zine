@@ -34,6 +34,8 @@ export type ZineDaConta = {
 	/** Verdadeiro quando o zine e de quem esta vendo. */
 	mine: boolean;
 	favorited: boolean;
+	/** Quantas contas favoritaram o zine, o "curtir" da interface. */
+	likesCount: number;
 };
 
 export type ResultadoSalvar =
@@ -97,6 +99,10 @@ function zineDe(corpo: unknown): ZineDaConta | null {
 		},
 		mine: candidato.mine === true,
 		favorited: candidato.favorited === true,
+		likesCount:
+			typeof candidato.likesCount === "number" && Number.isFinite(candidato.likesCount)
+				? Math.max(0, Math.floor(candidato.likesCount))
+				: 0,
 	};
 }
 
@@ -341,7 +347,12 @@ export async function obterZine(id: string, fetcher: Fetcher = fetch): Promise<R
 }
 
 export type ResultadoFavorito =
-        | { ok: true; favorited: boolean }
+        | {
+                  ok: true;
+                  favorited: boolean;
+                  /** Contagem que a API devolveu ao favoritar; ausente no desfavoritar. */
+                  likesCount?: number;
+          }
         // `codigo` e o codigo cru da API: quem chama precisa distinguir sessao
         // ausente, que pede login, de outras falhas, que so pedem uma mensagem.
         | { ok: false; motivo: string; codigo: string };
@@ -351,6 +362,10 @@ export type ResultadoFavorito =
  *
  * Devolve o estado final em vez do zine inteiro: e o unico campo que o clique
  * muda, e assim o DELETE nao precisa de um GET so para preencher o resto.
+ *
+ * O POST responde com o zine, entao a contagem de curtidas vem de la. O DELETE
+ * responde 204 sem corpo e por isso nao traz numero: quem chama ajusta o total
+ * a partir do que ja tinha na tela.
  */
 export async function alternarFavorito(
 	id: string,
@@ -370,9 +385,40 @@ export async function alternarFavorito(
 			return { ok: false, motivo: mensagemDeErro(codigo), codigo };
 		}
 
-		return { ok: true, favorited: favoritar };
+		if (!favoritar) {
+			return { ok: true, favorited: false };
+		}
+
+		const total = await likesCountDaResposta(resposta);
+
+		return total === undefined
+			? { ok: true, favorited: true }
+			: { ok: true, favorited: true, likesCount: total };
 	} catch {
 		return { ok: false, motivo: MENSAGEM_FALHA_GENERICA, codigo: "rede" };
+	}
+}
+
+/** Le `zine.likesCount` do corpo do POST. Corpo estranho nao vira erro. */
+async function likesCountDaResposta(resposta: Response): Promise<number | undefined> {
+	try {
+		const corpo: unknown = await resposta.json();
+
+		if (typeof corpo !== "object" || corpo === null) {
+			return undefined;
+		}
+
+		const zine = (corpo as { zine?: unknown }).zine;
+
+		if (typeof zine !== "object" || zine === null) {
+			return undefined;
+		}
+
+		const total = (zine as { likesCount?: unknown }).likesCount;
+
+		return typeof total === "number" && Number.isFinite(total) ? total : undefined;
+	} catch {
+		return undefined;
 	}
 }
 

@@ -19,6 +19,7 @@ import {
 	listarZinesDaConta,
 	type ZineDaConta,
 } from "@/lib/zines/client";
+import { curtidasAposDesfavoritar } from "@/lib/zines/curtidas";
 import { filtrarZines, TODAS_AS_DOBRAS, type FiltroDeDobra } from "@/lib/zines/filtro-biblioteca";
 
 const VAZIO: Record<Aba, string> = {
@@ -134,7 +135,15 @@ function BibliotecaConteudo(): JSX.Element {
 
                         setZines((atuais) => {
                                 const atualizados = atuais.map((item) =>
-                                        item.id === zine.id ? { ...item, favorited: resultado.favorited } : item
+                                        item.id === zine.id
+                                                ? {
+                                                                ...item,
+                                                                favorited: resultado.favorited,
+                                                                likesCount:
+                                                                        resultado.likesCount ??
+                                                                        curtidasAposDesfavoritar(item.likesCount),
+                                                        }
+                                                : item
                                 );
 
                                 // Na aba de favoritos, desfavoritar tira o zine da lista:

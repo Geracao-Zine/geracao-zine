@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { JSX } from "react";
 import BotaoFavoritar from "@/components/BotaoFavoritar";
+import Curtidas from "@/components/Curtidas";
 import {
 	DEFAULT_PAGE_BACKGROUND,
 	authorClassOf,
@@ -167,9 +168,15 @@ export default function ZineCard({
 					{handle || nomeDoAutor ? `@${autor}` : autor}
 				</span>
 			)}
-			<p className="mb-4 text-xs text-[var(--muted)]" data-testid="detalhes-zine">
+			<p className="mb-2 text-xs text-[var(--muted)]" data-testid="detalhes-zine">
 				{detalhes}
 			</p>
+
+			{/* Abaixo do zine, como no pedido: a contagem fica junto dos outros
+			   metadados, sem competir com o coracao da capa. */}
+			<div className="mb-4">
+				<Curtidas total={zine.likesCount} />
+			</div>
 
 			{zine.mine ? (
 				<span

@@ -9,6 +9,7 @@ import BotaoFavoritar from "@/components/BotaoFavoritar";
 import AvisoLogin from "@/components/AvisoLogin";
 import BotaoVoltar from "@/components/BotaoVoltar";
 import CarrosselDoZine from "@/components/CarrosselDoZine";
+import Curtidas from "@/components/Curtidas";
 import PaginaDesenhada from "@/components/PaginaDesenhada";
 import { useSession } from "@/hooks/useSession";
 import { usePaginasDoZine } from "@/hooks/usePaginasDoZine";
@@ -19,6 +20,7 @@ import {
         obterZine,
         type ZineDaConta,
 } from "@/lib/zines/client";
+import { curtidasAposDesfavoritar } from "@/lib/zines/curtidas";
 
 type Estado =
         | { fase: "carregando" }
@@ -94,7 +96,16 @@ export default function LerZinePage(): JSX.Element {
 
                         setEstado((atual) =>
                                 atual.fase === "pronto"
-                                        ? { ...atual, zine: { ...atual.zine, favorited: resultado.favorited } }
+                                        ? {
+                                                        ...atual,
+                                                        zine: {
+                                                                ...atual.zine,
+                                                                favorited: resultado.favorited,
+                                                                likesCount:
+                                                                        resultado.likesCount ??
+                                                                        curtidasAposDesfavoritar(atual.zine.likesCount),
+                                                        },
+                                                }
                                         : atual
                         );
                 });
@@ -167,6 +178,12 @@ export default function LerZinePage(): JSX.Element {
                                 ) : null}
 
                                 <LeituraDoZine draft={draft} poems={poems} />
+
+                                {/* Abaixo do zine, como no pedido: depois da leitura,
+                                   junto do fim do conteudo e nao do cabecalho. */}
+                                <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+                                        <Curtidas total={zine.likesCount} className="text-sm" />
+                                </div>
                         </div>
 
                         {pedindoLogin ? <AvisoLogin onFechar={() => setPedindoLogin(false)} /> : null}
