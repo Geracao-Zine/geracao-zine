@@ -330,6 +330,6 @@ test("aceitarDocumentosLegais traduz a falha do servidor", async () => {
 
 	assert.deepEqual(await aceitarDocumentosLegais(fetcher), {
 		ok: false,
-		motivo: "você não está conectado.",
+		motivo: "Você não está conectado.",
 	});
 });

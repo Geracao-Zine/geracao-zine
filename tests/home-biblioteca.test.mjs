@@ -12,9 +12,8 @@ function ler(rel) {
 
 const home = ler("src/app/page.tsx");
 const biblioteca = ler("src/components/BibliotecaDaHome/index.tsx");
-const paginaAntiga = ler("src/app/Library/page.tsx");
 
-test("a biblioteca passa a viver na home", () => {
+test("a home e /Library montam o mesmo componente de biblioteca", () => {
         assert.match(home, /import BibliotecaDaHome from "@\/components\/BibliotecaDaHome"/);
         assert.match(home, /<BibliotecaDaHome \/>/);
         assert.match(biblioteca, /id="biblioteca"/);
