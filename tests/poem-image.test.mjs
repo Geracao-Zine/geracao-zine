@@ -161,6 +161,14 @@ test("a caixa da imagem para na faixa, para a foto ampliada nao invadir o texto"
         assert.equal(primeira.imageBox.width, 300);
 });
 
+test("ampliar a imagem nao empurra o texto para fora do painel", () => {
+        const [normal] = layoutPanel(pagina, fonts, 600, 300, 0, imagem());
+        const [ampliada] = layoutPanel(pagina, fonts, 600, 300, 0, imagem({ scale: 4 }));
+
+        assert.equal(ampliada.box.top, normal.box.top);
+        assert.ok(ampliada.image.height > normal.image.height);
+});
+
 test("a continuacao nao repete a imagem nem a caixa dela", () => {
         const longa = { ...pagina, body: Array.from({ length: 400 }, () => "verso").join("\n") };
         const paginas = layoutPanel(longa, fonts, 200, 200, 0, imagem());
@@ -343,14 +351,16 @@ test("sem assetId nao existe imagem", () => {
         assert.equal(pageImageFrom({ assetId: 42 }), null);
 });
 
-test("a escala normalizada e sempre uniforme, nunca por eixo", () => {
-        // o modelo nao tem campo de escala horizontal separado do vertical:
-        // se um dia tiver, este teste falha antes de a imagem sair esticada
+test("a escala normalizada continua uniforme por padrao", () => {
+        // o modo livre guarda a deformacao em stretchX/stretchY; a escala em si
+        // continua sendo uma so, entao a imagem nao nasce esticada
         const campos = Object.keys(pageImageFrom(imagem()));
 
         assert.equal(campos.includes("scaleX"), false);
         assert.equal(campos.includes("scaleY"), false);
         assert.equal(campos.filter((c) => c.startsWith("scale")).length, 1);
+        assert.equal(campos.includes("stretchX"), false);
+        assert.equal(campos.includes("stretchY"), false);
 });
 
 test("a razao de aspecto do arquivo sobrevive a qualquer escala", () => {

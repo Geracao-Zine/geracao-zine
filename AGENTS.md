@@ -346,6 +346,16 @@ Componentes de tela nao importam `@/lib/pdf`: usam `@/lib/print-resolution`, que
 reexporta apenas a conta. Assim `pdf-lib` continua fora do bundle do editor e o
 teste `tests/domain-layers.test.mjs` continua valendo.
 
+## Ajuste de imagem
+
+`src/lib/image-adjust.ts` concentra a geometria das alcas e reexporta
+`imageBoxFor`, `imageRect` e `imageClip` para os componentes de tela nao
+importarem `@/lib/pdf` diretamente. A escala e uniforme por padrao;
+`stretchX`/`stretchY` so entram no `PageImage` quando o autor marca "Proporcao
+livre". Em `layoutPanelElements`, a altura reservada para o texto e
+`imageBox.height`, nao a altura do retangulo ampliado: a imagem pode crescer e
+ser recortada sem empurrar o texto para fora do painel.
+
 ## Hooks que medem com fontes reais
 
 `usePaginasDoZine` mede o zine inteiro (capa + poesias) uma vez e devolve as

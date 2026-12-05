@@ -208,21 +208,21 @@ Esforço: **P** = até um dia, **M** = dois a quatro dias, **G** = uma semana ou
 
 Objetivo: o autor coloca uma imagem na página, redimensiona mantendo a proporção e escolhe o enquadramento, sem deformar.
 
-A intenção declarada é **escala uniforme**: as alças redimensionam o retângulo inteiro mantendo a razão de aspecto, nunca um lado isolado. Esticar a imagem num eixo só é justamente o que a deforma — é o comportamento a evitar, não a oferecer. O recorte (o que fica visível) é uma operação separada da escala, e por isso aparece como tarefa própria (7.5).
+A intenção declarada é **escala uniforme por padrão**: as alças redimensionam o retângulo inteiro mantendo a razão de aspecto, nunca um lado isolado. O modo livre é uma exceção explícita, com aviso de deformação, para quando o autor realmente quer esticar. O recorte (o que fica visível) é uma operação separada da escala, e por isso aparece como tarefa própria (7.5).
 
 | Item | Issue | Esforço | Depende de | Entrega |
 |---|---|---|---|---|
 | 7.1 Modelo de imagem no domínio — feito | [#46](https://github.com/Geracao-Zine/geracao-zine/issues/46) | P | — | `PageImage` com `assetId`, tamanho natural, escala, deslocamento e retângulo de recorte. Normalização de JSON salvo, como já acontece com `PageFields`. |
 | 7.2 Imagem no PDF a partir de um arquivo local — feito | [#47](https://github.com/Geracao-Zine/geracao-zine/issues/47) | P | 9.1 | `pdf-lib` embute PNG e JPEG (`embedPng`, `embedJpg`). Desenho no painel respeitando a proporção. Cobre o caso de uma imagem fixa de teste, sem upload. |
-| 7.3 Upload e armazenamento — aberta (decisão de infraestrutura) | [#49](https://github.com/Geracao-Zine/geracao-zine/issues/49) | M | 7.1 | Receber o arquivo, validar tipo e tamanho, gravar e servir. Exige decisão de infraestrutura: volume Docker com backup, ou storage S3-compatível. Ver "Decisões pendentes". |
-| 7.4 Redimensionar com proporção travada — aberta (depende de 7.3) | [#50](https://github.com/Geracao-Zine/geracao-zine/issues/50) | M | 7.2, 7.3 | Alças nos cantos e nas bordas que mudam a escala uniformemente. Um botão "livre" permite destravar, com aviso de deformação. |
+| 7.3 Upload e armazenamento — feito | [#49](https://github.com/Geracao-Zine/geracao-zine/issues/49) | M | 7.1 | Receber o arquivo, validar tipo e tamanho, gravar e servir. A decisão foi storage S3-compatível (R2), com fallback local em desenvolvimento. |
+| 7.4 Redimensionar com proporção travada — feito | [#50](https://github.com/Geracao-Zine/geracao-zine/issues/50) | M | 7.2, 7.3 | Alças nos cantos e nas bordas que mudam a escala uniformemente. Um botão "livre" permite destravar, com aviso de deformação. |
 | 7.5 Enquadramento (recorte) — aberta (depende de 7.4) | [#51](https://github.com/Geracao-Zine/geracao-zine/issues/51) | M | 7.4 | Mover a imagem dentro da moldura sem mudar a moldura, e cortar o excedente. É o que o Canva chama de *crop*. |
 | 7.6 Imagem de capa — feito | [#48](https://github.com/Geracao-Zine/geracao-zine/issues/48) | P | 7.2 | A capa ganha uma imagem de fundo opcional, com o texto por cima. |
 | 7.7 Aviso de resolução para impressão — feito | [#52](https://github.com/Geracao-Zine/geracao-zine/issues/52) | P | 7.2 | Compara os pixels disponíveis com o tamanho impresso e avisa abaixo de 300 dpi, com o valor calculado. É o aviso que evita a impressão borrada. |
 | 7.8 Limites e recomposição — aberta (depende de 7.3) | [#53](https://github.com/Geracao-Zine/geracao-zine/issues/53) | P | 7.3 | Tamanho máximo por arquivo, limite de imagens por zine e recomposição de imagem grande antes de gravar. |
 | 7.9 Texto alternativo — pronta por dependência | [#54](https://github.com/Geracao-Zine/geracao-zine/issues/54) | P | 7.1 | Campo de descrição, usado no PDF acessível e no preview. |
 
-Ordem restante: 7.3 (#49) → 7.4 (#50) → 7.5 (#51) → 7.8 (#53) → 7.9 (#54). A 7.3 depende da decisão de armazenamento.
+Ordem restante: 7.5 (#51) → 7.8 (#53). A 7.3 e a 7.4 foram entregues; a 7.9 já estava pronta por dependência.
 
 Riscos: `pdf-lib` embute PNG e JPEG, mas **não** SVG nem WebP — converter no cliente ou recusar o formato. Imagem grande embutida infla o PDF: precisa de recomposição e de um teto de resolução, senão o download passa de dezenas de megabytes.
 
@@ -492,7 +492,7 @@ BLOQUEADAS
 
 1. **Próxima:** nenhuma issue pronta; desbloquear #49, #61, #63 ou #74.
 2. **Fase 6 encerrada:** #22 a #29 entregues. Restam nela 6.3.6 (validação com impressão física) e 6.4.7 (girar a folha). A 6.4.4 foi feita fora do fluxo: `zineFileName` em `src/lib/zine-file-name.ts`, coberta por `tests/zine-file-name.test.mjs`.
-3. **Fases 7 a 10 abertas:** a Fase 7 tem 4 issues abertas, a Fase 8 tem 2 (#61 e #63), a Fase 9 tem 2 (#71 e #74) e a Fase 10 tem 4 itens sem issue. As dependências já entregues estão marcadas como "prontas" acima; as demais esperam decisão ou outra issue.
+3. **Fases 7 a 10 abertas:** a Fase 7 tem 2 issues abertas (#51 e #53), a Fase 8 tem 2 (#61 e #63), a Fase 9 tem 2 (#71 e #74) e a Fase 10 tem 4 itens sem issue. As dependências já entregues estão marcadas como "prontas" acima; as demais esperam decisão ou outra issue.
 4. **Fundação entregue:** 9.1 a 9.7, 9.9, 9.12, 9.13 e 9.14 já estão no código. Restam no layout a imagem (9.8) e o arquivo (9.10).
 
 ### Por que a fundação veio antes, mesmo não sendo o pedido mais visível

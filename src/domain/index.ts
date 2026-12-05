@@ -4,6 +4,8 @@ export {
 	EMPTY_IMAGE_OFFSET,
 	EMPTY_IMAGE_SCALE,
 	IMAGE_ALT_MAX_LENGTH,
+	IMAGE_STRETCH_MAX,
+	IMAGE_STRETCH_MIN,
 	hasDrawableSize,
 	imageAltFrom,
 	pageImageFrom,

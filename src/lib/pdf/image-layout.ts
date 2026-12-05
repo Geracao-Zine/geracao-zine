@@ -1,5 +1,5 @@
 import type { PageImage } from "../../domain/image.ts";
-import { hasDrawableSize } from "../../domain/image.ts";
+import { hasDrawableSize, IMAGE_STRETCH_MAX, IMAGE_STRETCH_MIN } from "../../domain/image.ts";
 import {
         IMAGE_BAND_RATIO,
         IMAGE_MAX_SCALE,
@@ -24,6 +24,10 @@ export type ImageBox = {
         width: number;
         height: number;
 };
+
+function stretchOf(value: number | undefined): number {
+        return Math.min(Math.max(value ?? 1, IMAGE_STRETCH_MIN), IMAGE_STRETCH_MAX);
+}
 
 /**
  * Caixa da faixa de imagem de uma pagina de poesia.
@@ -74,14 +78,14 @@ export function coverImageRect(image: PageImage, box: ImageBox): ImageRect | nul
                 larguraCaixa / image.naturalWidth,
                 alturaCaixa / image.naturalHeight
         ) * escala;
-        const width = image.naturalWidth * fator;
-        const height = image.naturalHeight * fator;
+        const width = image.naturalWidth * fator * stretchOf(image.stretchX);
+        const height = image.naturalHeight * fator * stretchOf(image.stretchY);
         const sobraX = Math.max(0, width - larguraCaixa);
         const sobraY = Math.max(0, height - alturaCaixa);
 
         return {
-                x: -sobraX / 2 + image.offsetX * sobraX,
-                y: -sobraY / 2 + image.offsetY * sobraY,
+                x: (larguraCaixa - width) / 2 + image.offsetX * sobraX,
+                y: (alturaCaixa - height) / 2 + image.offsetY * sobraY,
                 width,
                 height,
         };
@@ -115,15 +119,17 @@ export function imageRect(image: PageImage, box: ImageBox): ImageRect | null {
         // ampliar alem disso so gasta memoria com pixel que a impressao perde.
         const escala = Math.min(Math.max(image.scale, IMAGE_MIN_SCALE), IMAGE_MAX_SCALE);
         const fator = encaixe * escala;
-        const width = image.naturalWidth * fator;
-        const height = image.naturalHeight * fator;
+        const width = image.naturalWidth * fator * stretchOf(image.stretchX);
+        const height = image.naturalHeight * fator * stretchOf(image.stretchY);
 
         // Deslocamento em fracao da caixa: 0 centraliza, e o limite mantem a
-        // imagem sempre cobrindo a caixa, sem abrir faixa branca.
+        // imagem sempre cobrindo a caixa, sem abrir faixa branca. Quando a
+        // imagem e menor que a caixa em um eixo, ela fica centrada nesse eixo:
+        // diminuir a escala precisa encolher em volta do centro, nao do canto.
         const sobraX = Math.max(0, width - larguraCaixa);
         const sobraY = Math.max(0, height - alturaCaixa);
-        const x = -sobraX / 2 + image.offsetX * sobraX;
-        const y = -sobraY / 2 + image.offsetY * sobraY;
+        const x = (larguraCaixa - width) / 2 + image.offsetX * sobraX;
+        const y = (alturaCaixa - height) / 2 + image.offsetY * sobraY;
 
         return { x, y, width, height };
 }

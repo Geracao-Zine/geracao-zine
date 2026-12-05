@@ -7,8 +7,9 @@
  * desta sessao.
  *
  * `scale` e um multiplicador unico sobre o tamanho que faz a imagem caber no
- * painel. Nao ha escala horizontal separada da vertical: e o que garante que a
- * imagem nunca apareca esticada.
+ * painel. Por padrao a proporcao nunca quebra. O modo livre adiciona
+ * `stretchX`/`stretchY`, que deformam a imagem de proposito e so existem
+ * quando o autor destrava a proporcao.
  */
 export type PageImage = {
         /** Id do `ImageAsset` no banco e chave do objeto no storage. */
@@ -21,12 +22,21 @@ export type PageImage = {
         /** Deslocamento como fracao do painel, para escolher o enquadramento. */
         offsetX: number;
         offsetY: number;
+        /** Multiplicador extra no eixo X; ausente ou 1 mantem a proporcao. */
+        stretchX?: number;
+        /** Multiplicador extra no eixo Y; ausente ou 1 mantem a proporcao. */
+        stretchY?: number;
+        /** `true` quando o autor destravou a proporcao no ajuste da imagem. */
+        freeAspect?: boolean;
         /** Texto alternativo para leitor de tela e PDF acessivel. */
         alt: string;
 };
 
 export const EMPTY_IMAGE_SCALE = 1;
 export const EMPTY_IMAGE_OFFSET = 0;
+/** Limites da deformacao do modo livre, para um JSON corrompido nao explodir. */
+export const IMAGE_STRETCH_MIN = 0.2;
+export const IMAGE_STRETCH_MAX = 5;
 
 /** Limite de caracteres do texto alternativo; descricao longa deixa de ser util. */
 export const IMAGE_ALT_MAX_LENGTH = 300;
@@ -45,11 +55,18 @@ function positivo(value: unknown, fallback: number): number {
         return numero > 0 ? numero : fallback;
 }
 
+function limitado(value: unknown, fallback: number, min: number, max: number): number {
+        return Math.min(Math.max(numero(value, fallback), min), max);
+}
+
 /**
  * Normaliza uma imagem vinda de fora (estado do editor, teste).
  *
  * Devolve null quando falta o `assetId` ou um tamanho natural valido: sem esses
  * dados nao ha como calcular o retangulo de desenho.
+ *
+ * `stretchX`, `stretchY` e `freeAspect` so entram no objeto quando o modo livre
+ * foi usado. Assim um rascunho antigo continua com exatamente os mesmos campos.
  */
 export function pageImageFrom(source: unknown): PageImage | null {
         if (!source || typeof source !== "object") {
@@ -63,15 +80,28 @@ export function pageImageFrom(source: unknown): PageImage | null {
                 return null;
         }
 
-        return {
+        const imagem: PageImage = {
                 assetId,
                 naturalWidth: positivo(dados.naturalWidth, 0),
                 naturalHeight: positivo(dados.naturalHeight, 0),
                 scale: positivo(dados.scale, EMPTY_IMAGE_SCALE),
-                offsetX: numero(dados.offsetX, EMPTY_IMAGE_OFFSET),
-                offsetY: numero(dados.offsetY, EMPTY_IMAGE_OFFSET),
+                offsetX: limitado(dados.offsetX, EMPTY_IMAGE_OFFSET, -1, 1),
+                offsetY: limitado(dados.offsetY, EMPTY_IMAGE_OFFSET, -1, 1),
                 alt: imageAltFrom(dados.alt),
         };
+
+        const stretchX = limitado(dados.stretchX, 1, IMAGE_STRETCH_MIN, IMAGE_STRETCH_MAX);
+        const stretchY = limitado(dados.stretchY, 1, IMAGE_STRETCH_MIN, IMAGE_STRETCH_MAX);
+        const deformada = stretchX !== 1 || stretchY !== 1;
+        const livre = dados.freeAspect === true || deformada;
+
+        if (livre) {
+                imagem.stretchX = stretchX;
+                imagem.stretchY = stretchY;
+                imagem.freeAspect = true;
+        }
+
+        return imagem;
 }
 
 /** Verdadeiro quando o tamanho natural permite desenhar a imagem. */

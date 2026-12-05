@@ -137,6 +137,8 @@ export type ZineEditor = {
 	/** Imagem de fundo da capa, persistida como as demais. */
 	coverImage: PageImage | null;
 	setPoemImage: (id: string, file: File) => Promise<void>;
+	/** Atualiza escala, deslocamento e modo livre sem reenviar a imagem. */
+	setPoemImageTransform: (id: string, patch: Partial<PageImage>) => void;
 	setPoemImageDescription: (id: string, description: string) => void;
 	clearPoemImage: (id: string) => void;
 	setCoverImage: (file: File) => Promise<void>;
@@ -478,6 +480,30 @@ export function useZineEditor(
 					[id]: current.imageDescriptions[id] ?? "",
 				},
 			};
+		});
+	};
+
+	/**
+	 * Aplica um ajuste de geometria na imagem da pagina.
+	 *
+	 * Passa pela normalizacao do dominio para limitar deslocamento e deformacao;
+	 * um patch invalido nao apaga a imagem que ja estava la.
+	 */
+	const setPoemImageTransform = (id: string, patch: Partial<PageImage>): void => {
+		update((current) => {
+			const atual = current.images[id];
+
+			if (!atual) {
+				return current;
+			}
+
+			const imagem = pageImageFrom({ ...atual, ...patch });
+
+			if (!imagem) {
+				return current;
+			}
+
+			return { ...current, images: { ...current.images, [id]: imagem } };
 		});
 	};
 
@@ -954,6 +980,7 @@ export function useZineEditor(
 		images,
 		coverImage: images[COVER_PAGE_ID] ?? null,
 		setPoemImage,
+		setPoemImageTransform,
 		setPoemImageDescription,
 		clearPoemImage,
 		setCoverImage,

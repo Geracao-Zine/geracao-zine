@@ -50,6 +50,7 @@ type Props = {
 	onGoTo: (step: ZineStep) => void;
 	images: Record<string, PageImage>;
 	onImageChange: (id: string, file: File) => void;
+	onImageTransform: (id: string, patch: Partial<PageImage>) => void;
 	onImageDescriptionChange: (id: string, description: string) => void;
 	onImageClear: (id: string) => void;
 	onAddBlock: (id: string, kind: TextBlockKind) => void;
@@ -91,6 +92,7 @@ export default function ReviewStep({
 	onGoTo,
 	images,
 	onImageChange,
+	onImageTransform,
 	onImageDescriptionChange,
 	onImageClear,
 	onAddBlock,
@@ -166,6 +168,7 @@ export default function ReviewStep({
 					safetyMargin={safetyMargin}
 					pageNumbers={pageNumbers}
 					onImageChange={onImageChange}
+					onImageTransform={onImageTransform}
 					onImageClear={onImageClear}
 					onImageDescriptionChange={onImageDescriptionChange}
 					onAddBlock={onAddBlock}

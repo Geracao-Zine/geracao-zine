@@ -159,7 +159,7 @@ export default function CoverStep({
 							}}
 						/>
 						<p className="max-w-sm text-xs text-[var(--muted)]">
-							PNG ou JPEG. A imagem fica apenas nesta sessão e não é salva no rascunho.
+							PNG ou JPEG. A imagem é enviada ao armazenamento e fica salva no rascunho.
 						</p>
 						{image ? (
 							<button

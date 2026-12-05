@@ -1,4 +1,5 @@
 import type { JSX } from "react";
+import AjusteDeImagem from "@/components/AjusteDeImagem";
 import AvisoDeResolucao from "@/components/AvisoDeResolucao";
 import type {
         PageField,
@@ -22,6 +23,7 @@ import { useConfirmar } from "@/components/Confirmar";
 import Dica from "@/components/Dica";
 import { poemPrintResolution } from "@/lib/print-resolution";
 import { previewPanelFor } from "@/lib/preview";
+import { imageBoxFor } from "@/lib/image-adjust";
 import type { BibliotecaDeBlocos } from "@/lib/blocos/types";
 
 type Props = {
@@ -47,6 +49,7 @@ type Props = {
 	/** Numera os paineis, como o PDF faz quando a opcao esta ligada. */
 	pageNumbers: boolean;
 	onImageChange: (id: string, file: File) => void;
+	onImageTransform: (id: string, patch: Partial<PageImage>) => void;
 	onImageDescriptionChange: (id: string, description: string) => void;
 	onImageClear: (id: string) => void;
 	onMove: (id: string, direction: -1 | 1) => void;
@@ -92,6 +95,7 @@ export default function PoemCard({
 	safetyMargin,
 	pageNumbers,
 	onImageChange,
+	onImageTransform,
 	onImageDescriptionChange,
 	onImageClear,
 	blocks,
@@ -625,6 +629,15 @@ export default function PoemCard({
 					onChange={(e) => onImageDescriptionChange(id, e.target.value)}
 				/>
 			</div>
+		) : null}
+
+		{image && blocks.length === 0 ? (
+			<AjusteDeImagem
+				image={image}
+				imageUrl={thumbnail}
+				box={imageBoxFor(painel.width, painel.height, safetyMargin, pageNumbers)}
+				onChange={(patch) => onImageTransform(id, patch)}
+			/>
 		) : null}
 
 		<AvisoDeResolucao resolution={resolucao} />

@@ -201,7 +201,9 @@ export function layoutPanelElements(
 	// imagem a faixa nao existe e o layout e exatamente o de antes.
 	const imageBox: ImageBox = imageBoxFor(width, panelHeight, inset, pageNumbers);
 	const band = imageBand(image, imageBox);
-	const textTop = band ? band.height + POEM_GAP_AFTER_IMAGE : 0;
+	// A faixa reservada e a caixa, nao o retangulo ampliado: a imagem pode
+	// crescer e ser recortada, mas o texto nao pode descer junto.
+	const textTop = band ? imageBox.height + POEM_GAP_AFTER_IMAGE : 0;
 	const textHeight = textArea - textTop;
 	const header = headerBlocks(page, fonts, contentWidth);
 	const placed = placeHeader(header);
