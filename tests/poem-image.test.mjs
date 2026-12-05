@@ -137,6 +137,17 @@ test("o recorte nunca passa da caixa do painel", () => {
         assert.equal(clip.height, 200);
 });
 
+test("mover o enquadramento desloca a imagem sem mudar o recorte da caixa", () => {
+        const box = { width: 200, height: 200 };
+        const rect = imageRect(imagem({ scale: 2, offsetX: 0.5 }), box);
+        const clip = imageClip(rect, box);
+
+        assert.equal(rect.x, 0);
+        assert.equal(clip.x, 0);
+        assert.equal(clip.width, 200);
+        assert.equal(clip.height, 200);
+});
+
 test("a imagem reserva uma faixa no topo e so aparece na primeira pagina", () => {
         const [primeira] = layoutPanel(pagina, fonts, 600, 300, 0, imagem());
 
@@ -190,6 +201,17 @@ test("o preview mede a imagem na mesma caixa que o PDF", () => {
 
         assert.deepEqual(doPreview.image, doPdf.image);
         assert.deepEqual(doPreview.imageBox, doPdf.imageBox);
+});
+
+test("o preview e o PDF recortam a mesma parte quando a imagem e deslocada", () => {
+        const painel = { width: 300, height: 600 };
+        const deslocada = imagem({ scale: 2, offsetX: 0.4, offsetY: -0.2 });
+        const doPdf = layoutPanel(pagina, fonts, painel.height, painel.width, 12, deslocada)[0];
+        const doPreview = toPanelPageLayout(
+                layoutPreview(pagina, fonts, painel, 12, deslocada)[0]
+        );
+
+        assert.deepEqual(doPreview.image, doPdf.image);
 });
 
 test("o PNG tem o tamanho lido do cabecalho, sem decodificar", () => {

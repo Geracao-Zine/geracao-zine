@@ -19,7 +19,13 @@ export type PageImage = {
         naturalHeight: number;
         /** Multiplicador uniforme sobre o encaixe que cabe no painel. */
         scale: number;
-        /** Deslocamento como fracao do painel, para escolher o enquadramento. */
+        /**
+         * Deslocamento do enquadramento, de -0.5 a 0.5 em cada eixo.
+         *
+         * 0 centraliza; os extremos alinham a borda da imagem a borda da
+         * moldura, sem abrir faixa branca. So tem efeito no eixo em que a
+         * imagem e maior que a moldura.
+         */
         offsetX: number;
         offsetY: number;
         /** Multiplicador extra no eixo X; ausente ou 1 mantem a proporcao. */
@@ -34,6 +40,9 @@ export type PageImage = {
 
 export const EMPTY_IMAGE_SCALE = 1;
 export const EMPTY_IMAGE_OFFSET = 0;
+/** Faixa do enquadramento que mantem a imagem cobrindo a moldura. */
+export const IMAGE_OFFSET_MIN = -0.5;
+export const IMAGE_OFFSET_MAX = 0.5;
 /** Limites da deformacao do modo livre, para um JSON corrompido nao explodir. */
 export const IMAGE_STRETCH_MIN = 0.2;
 export const IMAGE_STRETCH_MAX = 5;
@@ -85,8 +94,8 @@ export function pageImageFrom(source: unknown): PageImage | null {
                 naturalWidth: positivo(dados.naturalWidth, 0),
                 naturalHeight: positivo(dados.naturalHeight, 0),
                 scale: positivo(dados.scale, EMPTY_IMAGE_SCALE),
-                offsetX: limitado(dados.offsetX, EMPTY_IMAGE_OFFSET, -1, 1),
-                offsetY: limitado(dados.offsetY, EMPTY_IMAGE_OFFSET, -1, 1),
+                offsetX: limitado(dados.offsetX, EMPTY_IMAGE_OFFSET, IMAGE_OFFSET_MIN, IMAGE_OFFSET_MAX),
+                offsetY: limitado(dados.offsetY, EMPTY_IMAGE_OFFSET, IMAGE_OFFSET_MIN, IMAGE_OFFSET_MAX),
                 alt: imageAltFrom(dados.alt),
         };
 

@@ -1,11 +1,25 @@
 import type { PageImage } from "../domain/image.ts";
-import { hasDrawableSize, IMAGE_STRETCH_MAX, IMAGE_STRETCH_MIN } from "../domain/image.ts";
+import {
+        hasDrawableSize,
+        IMAGE_OFFSET_MAX,
+        IMAGE_OFFSET_MIN,
+        IMAGE_STRETCH_MAX,
+        IMAGE_STRETCH_MIN,
+} from "../domain/image.ts";
 import { IMAGE_MAX_SCALE } from "./pdf/layout.ts";
-import { coverImageRect, imageRect } from "./pdf/image-layout.ts";
+import { coverImageRect, imageClip, imageRect } from "./pdf/image-layout.ts";
 import type { ImageBox, ImageRect } from "./pdf/image-layout.ts";
 
 export { imageBoxFor, imageClip } from "./pdf/image-layout.ts";
 export type { ImageBox, ImageRect } from "./pdf/image-layout.ts";
+
+/** Retangulo visivel da imagem, normalizado em relacao ao arquivo original. */
+export type ImageCropRect = {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+};
 
 /** Alcas do ajuste: quatro cantos e quatro bordas. */
 export type ImageHandle = "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w";
@@ -175,9 +189,81 @@ export function geometryPatch(
 
         return {
                 ...next,
-                offsetX: overflowX > 0 ? limitar((centerX - box.width / 2) / overflowX, -1, 1) : 0,
-                offsetY: overflowY > 0 ? limitar((centerY - box.height / 2) / overflowY, -1, 1) : 0,
+                offsetX:
+                        overflowX > 0
+                                ? limitar((centerX - box.width / 2) / overflowX, IMAGE_OFFSET_MIN, IMAGE_OFFSET_MAX)
+                                : 0,
+                offsetY:
+                        overflowY > 0
+                                ? limitar((centerY - box.height / 2) / overflowY, IMAGE_OFFSET_MIN, IMAGE_OFFSET_MAX)
+                                : 0,
         };
+}
+
+/**
+ * Move o enquadramento sem tocar na escala.
+ *
+ * O delta chega em pontos da moldura. A sobra de cada eixo e o quanto a imagem
+ * passa da moldura; dividir o delta por ela converte pixels em fracao. O limite
+ * de -0.5 a 0.5 impede que a borda da imagem entre na moldura.
+ */
+export function panPatch(
+        image: PageImage,
+        box: ImageBox,
+        mode: ImageFitMode,
+        start: Pick<PageImage, "offsetX" | "offsetY">,
+        delta: { x: number; y: number }
+): Partial<PageImage> {
+        const rect = imageRectFor(image, box, mode);
+
+        if (!rect) {
+                return {};
+        }
+
+        const overflowX = Math.max(0, rect.width - box.width);
+        const overflowY = Math.max(0, rect.height - box.height);
+
+        return {
+                offsetX:
+                        overflowX > 0
+                                ? limitar(start.offsetX + delta.x / overflowX, IMAGE_OFFSET_MIN, IMAGE_OFFSET_MAX)
+                                : 0,
+                offsetY:
+                        overflowY > 0
+                                ? limitar(start.offsetY + delta.y / overflowY, IMAGE_OFFSET_MIN, IMAGE_OFFSET_MAX)
+                                : 0,
+        };
+}
+
+/** Retangulo de recorte visivel, derivado da escala e do deslocamento salvos. */
+export function visibleCropRect(
+        image: PageImage,
+        box: ImageBox,
+        mode: ImageFitMode = "fit"
+): ImageCropRect | null {
+        const rect = imageRectFor(image, box, mode);
+
+        if (!rect || rect.width <= 0 || rect.height <= 0) {
+                return null;
+        }
+
+        const clip = imageClip(rect, box);
+
+        if (clip.width <= 0 || clip.height <= 0) {
+                return null;
+        }
+
+        return {
+                x: limitar((clip.x - rect.x) / rect.width, 0, 1),
+                y: limitar((clip.y - rect.y) / rect.height, 0, 1),
+                width: limitar(clip.width / rect.width, 0, 1),
+                height: limitar(clip.height / rect.height, 0, 1),
+        };
+}
+
+/** Volta ao centro sem mexer na escala: o recorte reversivel do enquadramento. */
+export function centralizePatch(): Partial<PageImage> {
+        return { offsetX: 0, offsetY: 0 };
 }
 
 /** Volta ao encaixe original, com proporcao travada e sem deslocamento. */

@@ -5,12 +5,14 @@ import { useId, useRef } from "react";
 import type { PageImage } from "@/domain";
 import type { ImageFitMode, ImageHandle } from "@/lib/image-adjust";
 import {
+        centralizePatch,
         fillImagePatch,
         geometryPatch,
         imageClip,
         imageFillScale,
         imageRectFor,
         isFreeAspect,
+        panPatch,
         resetImagePatch,
         scaleForDrag,
         snapScale,
@@ -31,6 +33,12 @@ type Sessao = {
         handle: ImageHandle;
         startImage: PageImage;
         startPointer: { x: number; y: number };
+};
+
+type SessaoDeMovimento = {
+        startPointer: { x: number; y: number };
+        startOffsetX: number;
+        startOffsetY: number;
 };
 
 type Alca = {
@@ -92,10 +100,14 @@ export default function AjusteDeImagem({
         const tituloId = useId();
         const containerRef = useRef<HTMLDivElement | null>(null);
         const sessao = useRef<Sessao | null>(null);
+        const movimento = useRef<SessaoDeMovimento | null>(null);
         const rect = imageRectFor(image, box, mode);
         const clip = rect ? imageClip(rect, box) : null;
         const livre = isFreeAspect(image);
         const escalaDoPainel = imageFillScale(image, box, mode);
+        const podeMover = rect
+                ? rect.width > box.width + 0.5 || rect.height > box.height + 0.5
+                : false;
 
         const comecarArraste = (
                 event: ReactPointerEvent<HTMLButtonElement>,
@@ -171,6 +183,55 @@ export default function AjusteDeImagem({
                 );
         };
 
+        const comecarMovimento = (event: ReactPointerEvent<HTMLDivElement>): void => {
+                const element = containerRef.current;
+
+                if (!element || !podeMover) {
+                        return;
+                }
+
+                event.preventDefault();
+                event.currentTarget.setPointerCapture(event.pointerId);
+                movimento.current = {
+                        startPointer: pointInBox(event, element, box),
+                        startOffsetX: image.offsetX,
+                        startOffsetY: image.offsetY,
+                };
+        };
+
+        const moverImagem = (event: ReactPointerEvent<HTMLDivElement>): void => {
+                const element = containerRef.current;
+                const atual = movimento.current;
+
+                if (!element || !atual) {
+                        return;
+                }
+
+                event.preventDefault();
+                const pointer = pointInBox(event, element, box);
+
+                onChange(
+                        panPatch(
+                                image,
+                                box,
+                                mode,
+                                { offsetX: atual.startOffsetX, offsetY: atual.startOffsetY },
+                                {
+                                        x: pointer.x - atual.startPointer.x,
+                                        y: pointer.y - atual.startPointer.y,
+                                }
+                        )
+                );
+        };
+
+        const terminarMovimento = (event: ReactPointerEvent<HTMLDivElement>): void => {
+                movimento.current = null;
+
+                if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                        event.currentTarget.releasePointerCapture(event.pointerId);
+                }
+        };
+
         const terminar = (event: ReactPointerEvent<HTMLButtonElement>): void => {
                 sessao.current = null;
 
@@ -209,7 +270,15 @@ export default function AjusteDeImagem({
                                 className="relative mx-auto w-full max-w-md touch-none"
                                 style={{ aspectRatio: `${box.width} / ${box.height}` }}
                         >
-                                <div className="absolute inset-0 overflow-hidden rounded-lg border border-zinc-300 bg-[repeating-conic-gradient(#f4f4f5_0%_25%,#ffffff_0%_50%)] bg-[length:16px_16px] dark:border-zinc-600 dark:bg-[repeating-conic-gradient(#27272a_0%_25%,#18181b_0%_50%)]">
+                                <div
+                                        className={`absolute inset-0 overflow-hidden rounded-lg border border-zinc-300 bg-[repeating-conic-gradient(#f4f4f5_0%_25%,#ffffff_0%_50%)] bg-[length:16px_16px] dark:border-zinc-600 dark:bg-[repeating-conic-gradient(#27272a_0%_25%,#18181b_0%_50%)] ${
+                                                podeMover ? "cursor-move touch-none" : ""
+                                        }`}
+                                        onPointerDown={comecarMovimento}
+                                        onPointerMove={moverImagem}
+                                        onPointerUp={terminarMovimento}
+                                        onPointerCancel={terminarMovimento}
+                                >
                                         {imageUrl && rect ? (
                                                 <div
                                                         aria-hidden="true"
@@ -272,6 +341,14 @@ export default function AjusteDeImagem({
                                 >
                                         Voltar ao encaixe
                                 </button>
+                                <button
+                                        type="button"
+                                        onClick={() => onChange(centralizePatch())}
+                                        disabled={image.offsetX === 0 && image.offsetY === 0}
+                                        className="rounded-full border border-zinc-400 px-3 py-1 font-semibold hover:border-[var(--purple)] disabled:opacity-40 dark:border-zinc-600"
+                                >
+                                        Centralizar
+                                </button>
                                 <label className="flex items-center gap-1">
                                         <input
                                                 type="checkbox"
@@ -296,6 +373,12 @@ export default function AjusteDeImagem({
                                         mantida.
                                 </p>
                         )}
+
+                        <p className="text-[11px] text-[var(--muted)]">
+                                {podeMover
+                                        ? "Arraste a imagem dentro da moldura para escolher o recorte. O excedente fica cortado."
+                                        : "Amplie a imagem para poder mover o enquadramento."}
+                        </p>
                 </section>
         );
 }

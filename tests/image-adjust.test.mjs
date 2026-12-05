@@ -2,16 +2,19 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 const {
+        centralizePatch,
         fillImagePatch,
         geometryPatch,
         imageFillScale,
         imageRectFor,
         isFreeAspect,
+        panPatch,
         resetImagePatch,
         scaleForDrag,
         snapScale,
         snapStretch,
         stretchForDrag,
+        visibleCropRect,
 } = await import("../src/lib/image-adjust.ts");
 const { imageRect } = await import("../src/lib/pdf/image-layout.ts");
 const { pageImageFrom } = await import("../src/domain/image.ts");
@@ -182,6 +185,67 @@ test("modo livre e detectado pela deformacao mesmo sem a flag", () => {
         assert.equal(isFreeAspect(imagem({ freeAspect: true })), true);
 });
 
+test("mover o enquadramento nao altera a escala", () => {
+        const base = imagem({ scale: 2 });
+        const patch = panPatch(base, caixa(), "fit", { offsetX: 0, offsetY: 0 }, { x: 50, y: 30 });
+
+        assert.deepEqual(patch, { offsetX: 0.25, offsetY: 0 });
+        assert.equal({ ...base, ...patch }.scale, 2);
+});
+
+test("o deslocamento para nas bordas da moldura", () => {
+        const base = imagem({ scale: 2 });
+        const direita = panPatch(base, caixa(), "fit", { offsetX: 0, offsetY: 0 }, { x: 10000, y: 0 });
+        const esquerda = panPatch(base, caixa(), "fit", { offsetX: 0, offsetY: 0 }, { x: -10000, y: 0 });
+
+        assert.equal(direita.offsetX, 0.5);
+        assert.equal(esquerda.offsetX, -0.5);
+});
+
+test("sem sobra de imagem nao ha o que mover", () => {
+        const patch = panPatch(imagem(), caixa(), "fit", { offsetX: 0, offsetY: 0 }, { x: 50, y: 50 });
+
+        assert.deepEqual(patch, { offsetX: 0, offsetY: 0 });
+});
+
+test("o retangulo de recorte acompanha o deslocamento", () => {
+        const centrada = visibleCropRect(imagem({ scale: 2 }), caixa());
+        const deslocada = visibleCropRect(imagem({ scale: 2, offsetX: 0.5 }), caixa());
+
+        assert.deepEqual(centrada, { x: 0.25, y: 0, width: 0.5, height: 1 });
+        assert.deepEqual(deslocada, { x: 0, y: 0, width: 0.5, height: 1 });
+});
+
+test("centralizar devolve o recorte original sem mexer na escala", () => {
+        const base = imagem({ scale: 2, offsetX: 0.5 });
+        const centralizada = { ...base, ...centralizePatch() };
+
+        assert.equal(centralizada.scale, 2);
+        assert.deepEqual(visibleCropRect(centralizada, caixa()), {
+                x: 0.25,
+                y: 0,
+                width: 0.5,
+                height: 1,
+        });
+});
+
+test("o recorte sobrevive a ida e volta por JSON", () => {
+        const original = imagem({ scale: 2, offsetX: 0.25, offsetY: 0.1 });
+        const antes = visibleCropRect(original, caixa());
+        const depois = visibleCropRect(pageImageFrom(JSON.parse(JSON.stringify(original))), caixa());
+
+        assert.deepEqual(depois, antes);
+});
+
+test("offset absurdo nao abre faixa branca na moldura", () => {
+        const limitado = imageRect(imagem({ scale: 2, offsetX: 5 }), caixa());
+        const naBorda = imageRect(imagem({ scale: 2, offsetX: 0.5 }), caixa());
+
+        assert.deepEqual(limitado, naBorda);
+        assert.ok(limitado.x <= 0);
+        assert.ok(limitado.x + limitado.width >= 200);
+});
+
 test("rascunho antigo continua com os mesmos campos", () => {
         assert.deepEqual(Object.keys(pageImageFrom(imagem())), [
                 "assetId",
@@ -199,6 +263,6 @@ test("o modo livre sobrevive a normalizacao com limites", () => {
 
         assert.equal(livre.stretchX, 5);
         assert.equal(livre.stretchY, 0.2);
-        assert.equal(livre.offsetX, 1);
+        assert.equal(livre.offsetX, 0.5);
         assert.equal(livre.freeAspect, true);
 });

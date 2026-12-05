@@ -37,7 +37,8 @@ O projeto está em desenvolvimento ativo. O roadmap completo, com fases, tarefas
 - Frente única ou frente e verso, com o verso espelhado na borda da dobra.
 - Marcas de corte e dobra opcionais, margem de segurança configurável, numeração de páginas e página final de instruções.
 - Ajuste automático de fonte por área limitada, com página de continuação identificada.
-- Imagem no PDF e como capa, inclusive imagem local escolhida no editor; ainda sem upload persistente.
+- Imagem no PDF, como capa e nas poesias, com upload persistente no storage S3/R2 (fallback local em desenvolvimento).
+- Ajuste de imagem com alças, proporção travada por padrão, modo livre avisado e recorte por arraste dentro da moldura.
 - Aviso de resolução efetiva: imagem pequena ampliada mostra o dpi calculado e avisa abaixo de 300 dpi.
 - Login com Google, sessão em cookie e tabela de usuários no Postgres.
 - Rascunho local com debounce e espelhamento automático na conta para quem está logado.

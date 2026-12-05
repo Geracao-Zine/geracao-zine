@@ -356,6 +356,12 @@ livre". Em `layoutPanelElements`, a altura reservada para o texto e
 `imageBox.height`, nao a altura do retangulo ampliado: a imagem pode crescer e
 ser recortada sem empurrar o texto para fora do painel.
 
+O recorte usa `offsetX`/`offsetY`, limitados a -0.5..0.5 para a imagem nunca
+abrir faixa branca na moldura. `panPatch` move so o deslocamento, sem tocar em
+`scale`; `visibleCropRect` deriva o retangulo visivel e `centralizePatch` volta
+ao centro. Arrastar a moldura no `AjusteDeImagem` aplica `panPatch`; o preview e
+o PDF recortam pelo mesmo `imageClip`.
+
 ## Hooks que medem com fontes reais
 
 `usePaginasDoZine` mede o zine inteiro (capa + poesias) uma vez e devolve as

@@ -1,5 +1,11 @@
 import type { PageImage } from "../../domain/image.ts";
-import { hasDrawableSize, IMAGE_STRETCH_MAX, IMAGE_STRETCH_MIN } from "../../domain/image.ts";
+import {
+        hasDrawableSize,
+        IMAGE_OFFSET_MAX,
+        IMAGE_OFFSET_MIN,
+        IMAGE_STRETCH_MAX,
+        IMAGE_STRETCH_MIN,
+} from "../../domain/image.ts";
 import {
         IMAGE_BAND_RATIO,
         IMAGE_MAX_SCALE,
@@ -27,6 +33,10 @@ export type ImageBox = {
 
 function stretchOf(value: number | undefined): number {
         return Math.min(Math.max(value ?? 1, IMAGE_STRETCH_MIN), IMAGE_STRETCH_MAX);
+}
+
+function offsetOf(value: number | undefined): number {
+        return Math.min(Math.max(value ?? 0, IMAGE_OFFSET_MIN), IMAGE_OFFSET_MAX);
 }
 
 /**
@@ -84,8 +94,8 @@ export function coverImageRect(image: PageImage, box: ImageBox): ImageRect | nul
         const sobraY = Math.max(0, height - alturaCaixa);
 
         return {
-                x: (larguraCaixa - width) / 2 + image.offsetX * sobraX,
-                y: (alturaCaixa - height) / 2 + image.offsetY * sobraY,
+                x: (larguraCaixa - width) / 2 + offsetOf(image.offsetX) * sobraX,
+                y: (alturaCaixa - height) / 2 + offsetOf(image.offsetY) * sobraY,
                 width,
                 height,
         };
@@ -128,8 +138,8 @@ export function imageRect(image: PageImage, box: ImageBox): ImageRect | null {
         // diminuir a escala precisa encolher em volta do centro, nao do canto.
         const sobraX = Math.max(0, width - larguraCaixa);
         const sobraY = Math.max(0, height - alturaCaixa);
-        const x = (larguraCaixa - width) / 2 + image.offsetX * sobraX;
-        const y = (alturaCaixa - height) / 2 + image.offsetY * sobraY;
+        const x = (larguraCaixa - width) / 2 + offsetOf(image.offsetX) * sobraX;
+        const y = (alturaCaixa - height) / 2 + offsetOf(image.offsetY) * sobraY;
 
         return { x, y, width, height };
 }
