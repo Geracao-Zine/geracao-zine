@@ -25,6 +25,7 @@ import {
 	pageBackgroundOrNull,
 } from "./page-color.ts";
 import type { PoemPage, ZineDoc } from "./zine.ts";
+import { imageBlocksFrom } from "./image-block.ts";
 import { shapeBlocksFrom } from "./shape-block.ts";
 import type { TextBlock } from "./text-block.ts";
 import { textBlockHasText, textBlocksFrom } from "./text-block.ts";
@@ -391,6 +392,7 @@ function parseDoc(
 		const fields: PageFields = pageFieldsFrom(page);
 		const blocks = keepLayout ? textBlocksFrom(page.blocks) : [];
 		const shapes = keepLayout ? shapeBlocksFrom(page.shapes) : [];
+		const imageBlocks = keepLayout ? imageBlocksFrom(page.imageBlocks) : [];
 		const background = pageBackgroundOrNull(page.background);
 		const poem: PoemPage = { id, kind: "poem", ...fields };
 
@@ -400,6 +402,10 @@ function parseDoc(
 
 		if (shapes.length > 0) {
 			poem.shapes = shapes;
+		}
+
+		if (imageBlocks.length > 0) {
+			poem.imageBlocks = imageBlocks;
 		}
 
 		if (background) {

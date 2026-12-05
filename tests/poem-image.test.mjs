@@ -4,7 +4,11 @@ import { deflateSync, inflateSync } from "node:zlib";
 import { PDFArray, PDFDocument, PDFName, PDFRawStream, StandardFonts } from "pdf-lib";
 
 const { imageRect, imageClip } = await import("../src/lib/pdf/image-layout.ts");
-const { layoutPanel, toPanelPageLayout } = await import("../src/lib/pdf/panel.ts");
+const { layoutPanel, layoutPanelElements, toPanelPageLayout } = await import(
+        "../src/lib/pdf/panel.ts"
+);
+const { panelDrawables } = await import("../src/lib/pdf/panel-render.ts");
+const { imageBlockRect } = await import("../src/lib/pdf/image-block.ts");
 const { generateZinePdf } = await import("../src/lib/pdf/zine.ts");
 const { naturalSize } = await import("../src/lib/image-file.ts");
 const {
@@ -129,6 +133,17 @@ const imagem = (extra = {}) => ({
         offsetY: 0,
         alt: "",
         ...extra,
+});
+
+const blocoImagem = (extra = {}) => ({
+        ...imagem(extra),
+        id: "image-1",
+        x: 20,
+        y: 30,
+        width: 200,
+        height: 100,
+        z: 0,
+        locked: false,
 });
 
 const pdfDoc = await PDFDocument.create();
@@ -540,4 +555,65 @@ test("o content stream desenha a imagem com a matriz que o modelo calculou", asy
         // O arquivo e 4x2 (2:1). Sem esticar, o desenho tem que manter 2:1.
         const razao = encontrada.width / encontrada.height;
         assert.ok(Math.abs(razao - 2) < 1e-6, `saiu deformada: ${encontrada.width}x${encontrada.height}`);
+});
+
+test("a imagem posicionada ocupa a caixa e o recorte do modelo", () => {
+        const bloco = blocoImagem({ scale: 2, offsetX: 0.25 });
+        const [layout] = layoutPanelElements(
+                { ...pagina, imageBlocks: [bloco] },
+                fonts,
+                702,
+                455,
+                0,
+                null,
+                false
+        );
+        const elemento = layout.elements.find((item) => item.type === "image");
+        const esperado = imageBlockRect(bloco, 455, 702);
+
+        assert.ok(elemento);
+        assert.ok(esperado);
+        assert.deepEqual(elemento.rect, esperado.rect);
+        assert.deepEqual(elemento.clip, esperado.clip);
+        assert.equal(elemento.content.assetId, bloco.assetId);
+});
+
+test("o preview desenha a imagem posicionada com o mesmo recorte do PDF", () => {
+        const bloco = blocoImagem({ scale: 1.5, offsetY: -0.2 });
+        const [layout] = layoutPanelElements(
+                { ...pagina, imageBlocks: [bloco] },
+                fonts,
+                702,
+                455,
+                0,
+                null,
+                false
+        );
+        const desenho = panelDrawables(layout).find((item) => item.kind === "image");
+        const esperado = imageBlockRect(bloco, 455, 702);
+
+        assert.ok(desenho);
+        assert.ok(esperado);
+        assert.equal(desenho.x, esperado.rect.x);
+        assert.equal(desenho.y, esperado.rect.y);
+        assert.equal(desenho.width, esperado.rect.width);
+        assert.equal(desenho.height, esperado.rect.height);
+        assert.equal(desenho.clipX, esperado.clip.x);
+        assert.equal(desenho.clipY, esperado.clip.y);
+        assert.equal(desenho.clipWidth, esperado.clip.width);
+        assert.equal(desenho.clipHeight, esperado.clip.height);
+});
+
+test("o PDF embute a imagem posicionada no canvas livre", async () => {
+        resetImageStore();
+        const bytes = png(4, 2);
+        const assetId = putImage(bytes, "image/png");
+
+        const saida = await generateZinePdf({
+                ...cenarioBase,
+                poems: [{ ...pagina, imageBlocks: [blocoImagem({ assetId })] }],
+                images: new Map([[assetId, bytes]]),
+        });
+
+        assert.equal(temImagem(await PDFDocument.load(saida)), true);
 });

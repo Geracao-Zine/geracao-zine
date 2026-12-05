@@ -233,6 +233,11 @@ export default function ZineWizard({
 								onAddShape={editor.addPoemShape}
 								onRemoveShape={editor.removePoemShape}
 								onShapeChange={editor.changePoemShape}
+								onAddImageBlock={editor.addPoemImageBlock}
+								onRemoveImageBlock={editor.removePoemImageBlock}
+								onImageBlockChange={editor.changePoemImageBlock}
+								onImageBlockLayerChange={editor.movePoemImageBlockLayer}
+								onImageBlockLockToggle={editor.togglePoemImageBlockLock}
 								biblioteca={biblioteca}
 							/>
 						) : null}
@@ -271,8 +276,14 @@ export default function ZineWizard({
 								onAddShape={editor.addPoemShape}
 								onRemoveShape={editor.removePoemShape}
 								onShapeChange={editor.changePoemShape}
+								onAddImageBlock={editor.addPoemImageBlock}
+								onRemoveImageBlock={editor.removePoemImageBlock}
+								onImageBlockChange={editor.changePoemImageBlock}
+								onImageBlockLayerChange={editor.movePoemImageBlockLayer}
+								onImageBlockLockToggle={editor.togglePoemImageBlockLock}
 								onBlocksChange={editor.changePoemBlocks}
 								onShapesChange={editor.changePoemShapes}
+								onImageBlocksChange={editor.changePoemImageBlocks}
 								biblioteca={biblioteca}
 						/>
 						) : null}

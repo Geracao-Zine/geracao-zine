@@ -2,6 +2,8 @@ import type { JSX } from "react";
 import AjusteDeImagem from "@/components/AjusteDeImagem";
 import AvisoDeResolucao from "@/components/AvisoDeResolucao";
 import type {
+        ImageBlock,
+        ImageBlockPatch,
         PageField,
         PageImage,
         ShapeBlock,
@@ -56,6 +58,7 @@ type Props = {
 	onRemove: (id: string) => void;
 	blocks: TextBlock[];
 	shapes: ShapeBlock[];
+	imageBlocks: ImageBlock[];
 	onAddBlock: (id: string, kind: TextBlockKind) => void;
 	onApplyTemplate: (id: string) => Promise<void>;
 	onBlockTextChange: (id: string, blockId: string, text: string) => void;
@@ -69,6 +72,15 @@ type Props = {
 	onAddShape: (id: string, kind: ShapeKind) => void;
 	onRemoveShape: (id: string, shapeId: string) => void;
 	onShapeChange: (id: string, shapeId: string, patch: ShapeBlockPatch) => void;
+	onAddImageBlock: (id: string) => void;
+	onRemoveImageBlock: (id: string, blockId: string) => void;
+	onImageBlockChange: (id: string, blockId: string, patch: ImageBlockPatch) => void;
+	onImageBlockLayerChange: (
+		id: string,
+		blockId: string,
+		direction: "front" | "back"
+	) => void;
+	onImageBlockLockToggle: (id: string, blockId: string) => void;
 	biblioteca: BibliotecaDeBlocos;
 };
 
@@ -106,9 +118,15 @@ export default function PoemCard({
 	onBlockLayerChange,
 	onBlockLockToggle,
 	shapes,
+	imageBlocks,
 	onAddShape,
 	onRemoveShape,
 	onShapeChange,
+	onAddImageBlock,
+	onRemoveImageBlock,
+	onImageBlockChange,
+	onImageBlockLayerChange,
+	onImageBlockLockToggle,
 	biblioteca,
 }: Props): JSX.Element {
 	const confirmar = useConfirmar();
@@ -232,6 +250,7 @@ export default function PoemCard({
 
 			{blocks.length === 0 &&
 			shapes.length === 0 &&
+			imageBlocks.length === 0 &&
 			!title.trim() &&
 			!subtitle.trim() &&
 			!date &&
@@ -243,7 +262,7 @@ export default function PoemCard({
 
 			<details className="mt-3 text-xs">
 				<summary className="cursor-pointer font-semibold text-[var(--muted)] hover:text-[var(--accent)]">
-					Blocos posicionados ({blocks.length})
+					Blocos posicionados ({blocks.length + imageBlocks.length})
 				</summary>
 
 				<div className="mt-2 flex flex-wrap gap-2">
@@ -261,6 +280,24 @@ export default function PoemCard({
 					>
 						+ Texto
 					</button>
+					<Dica
+						rotulo={
+							image
+								? ""
+								: "Adicione uma imagem à página para inseri-la no layout"
+						}
+					>
+						<span className={image ? "inline-flex" : "inline-flex cursor-not-allowed"}>
+							<button
+								type="button"
+								onClick={() => onAddImageBlock(id)}
+								disabled={!image}
+								className="rounded-full border border-zinc-400 px-3 py-1 font-semibold hover:border-[var(--purple)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer dark:border-zinc-600"
+							>
+								+ Imagem
+							</button>
+						</span>
+					</Dica>
 					{/* O botao fica desabilitado com imagem, e elemento desabilitado nao
 					    dispara evento: o span por fora e quem recebe o ponteiro da dica. */}
 					<Dica rotulo={image ? "Remova a imagem para usar o layout de exemplo" : ""}>
@@ -353,6 +390,67 @@ export default function PoemCard({
 							))}
 						</div>
 					</>
+				) : null}
+
+				{imageBlocks.length > 0 ? (
+					<div className="mt-2 max-h-56 space-y-2 overflow-auto pr-1">
+						{imageBlocks.map((block) => (
+							<div
+								key={block.id}
+								className="rounded-lg border border-zinc-200 p-2 dark:border-zinc-600"
+							>
+								<div className="flex flex-wrap items-center justify-between gap-2">
+									<span className="font-semibold text-[var(--muted)]">
+										Imagem{block.locked ? " · travado" : ""}
+									</span>
+									<div className="flex items-center gap-2">
+										<button
+											type="button"
+											onClick={() =>
+												onImageBlockLayerChange(id, block.id, "back")
+											}
+											aria-label="Enviar imagem para trás"
+											className="text-[var(--muted)] hover:text-[var(--accent)] cursor-pointer"
+										>
+											Trás
+										</button>
+										<button
+											type="button"
+											onClick={() =>
+												onImageBlockLayerChange(id, block.id, "front")
+											}
+											aria-label="Trazer imagem para frente"
+											className="text-[var(--muted)] hover:text-[var(--accent)] cursor-pointer"
+										>
+											Frente
+										</button>
+										<button
+											type="button"
+											onClick={() => onImageBlockLockToggle(id, block.id)}
+											aria-pressed={block.locked}
+											className="text-[var(--muted)] hover:text-[var(--accent)] cursor-pointer"
+										>
+											{block.locked ? "Destravar" : "Travar"}
+										</button>
+										<button
+											type="button"
+											onClick={() => onRemoveImageBlock(id, block.id)}
+											aria-label="Remover imagem do layout"
+											className="text-[var(--muted)] hover:text-red-500 cursor-pointer"
+										>
+											Remover
+										</button>
+									</div>
+								</div>
+								<AjusteDeImagem
+									image={block}
+									imageUrl={thumbnail}
+									box={{ width: block.width, height: block.height }}
+									onChange={(patch) => onImageBlockChange(id, block.id, patch)}
+								/>
+							</div>
+						))}
+					</div>
 				) : null}
 			</details>
 
@@ -631,7 +729,7 @@ export default function PoemCard({
 			</div>
 		) : null}
 
-		{image && blocks.length === 0 ? (
+		{image && blocks.length === 0 && imageBlocks.length === 0 ? (
 			<AjusteDeImagem
 				image={image}
 				imageUrl={thumbnail}

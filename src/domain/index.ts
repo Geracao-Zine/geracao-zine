@@ -14,6 +14,22 @@ export {
 	pageImagesFrom,
 } from "./image.ts";
 export { EMPTY_PAGE_FIELDS, pageFieldsFrom } from "./page.ts";
+export type { ImageBlock, ImageBlockArea, ImageBlockPatch } from "./image-block.ts";
+export {
+        DEFAULT_IMAGE_BLOCK_HEIGHT,
+        DEFAULT_IMAGE_BLOCK_WIDTH,
+        addImageBlock,
+        createImageBlock,
+        imageBlockFrom,
+        imageBlocksFrom,
+        moveImageBlockLayer,
+        nextImageBlockId,
+        nextImageBlockZ,
+        placeImageBlock,
+        removeImageBlock,
+        toggleImageBlockLock,
+        updateImageBlock,
+} from "./image-block.ts";
 export type {
         ShapeArea,
         ShapeBlock,
@@ -86,6 +102,7 @@ export {
 	setPoemBackground,
 	setPoemBlocks,
 	setPoemField,
+	setPoemImageBlocks,
 	setPoemShapes,
 } from "./zine.ts";
 export type { PageBackgroundPreset } from "./page-color.ts";

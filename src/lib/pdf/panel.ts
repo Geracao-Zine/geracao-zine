@@ -1,4 +1,5 @@
 import type { PDFFont } from "pdf-lib";
+import type { ImageBlock } from "../../domain/image-block.ts";
 import type { PageImage } from "../../domain/image.ts";
 import type { PageFields } from "../../domain/page.ts";
 import { DEFAULT_TEXT_BLOCK_SIZE } from "../../domain/text-block.ts";
@@ -13,6 +14,7 @@ import { fitBody } from "./fit-body.ts";
 import type { BodyMetrics } from "./fit-body.ts";
 import { coverImageRect, imageBoxFor, imageRect } from "./image-layout.ts";
 import type { ImageBox } from "./image-layout.ts";
+import { imageBlockRect } from "./image-block.ts";
 import type {
 	PanelElement,
 	PanelImageElement,
@@ -155,7 +157,12 @@ type PlacedBlock = {
  * continuacao identificada, sem perder linha.
  */
 export function layoutPanelElements(
-	page: PageFields & { blocks?: TextBlock[]; shapes?: ShapeBlock[]; background?: string },
+	page: PageFields & {
+		blocks?: TextBlock[];
+		shapes?: ShapeBlock[];
+		imageBlocks?: ImageBlock[];
+		background?: string;
+	},
 	fonts: PanelFonts,
 	panelHeight: number = PANEL_HEIGHT,
 	width: number = A4_CONTENT_WIDTH,
@@ -172,16 +179,18 @@ export function layoutPanelElements(
 	pageNumbers = false
 ): PanelLayout[] {
 	const shapes = page.shapes ?? [];
+	const imageBlocks = page.imageBlocks ?? [];
 	const cor = pageBackgroundOrNull(page.background);
 	const background =
 		cor && cor !== DEFAULT_PAGE_BACKGROUND ? cor : undefined;
 	const comFundo = (layout: PanelLayout): PanelLayout =>
 		background ? { ...layout, background } : layout;
 
-	if (page.blocks && page.blocks.length > 0) {
+	if ((page.blocks && page.blocks.length > 0) || imageBlocks.length > 0) {
 		const layout = layoutBlockPage(
-			page.blocks,
+			page.blocks ?? [],
 			shapes,
+			imageBlocks,
 			fonts,
 			width,
 			panelHeight,
@@ -412,6 +421,7 @@ function shapeElements(
 function layoutBlockPage(
 	blocks: TextBlock[],
 	shapes: ShapeBlock[],
+	imageBlocks: ImageBlock[],
 	fonts: PanelFonts,
 	width: number,
 	height: number,
@@ -428,6 +438,12 @@ function layoutBlockPage(
 	);
 
 	elements.push(...shapeElements(shapes, width, height));
+
+	elements.push(
+		...imageBlocks
+			.map((block) => imageBlockRect(block, width, height))
+			.filter((element): element is PanelImageElement => element !== null)
+	);
 
 	if (!elements.some((element) => element.type === "text" && element.content.role === "body")) {
 		elements.push({

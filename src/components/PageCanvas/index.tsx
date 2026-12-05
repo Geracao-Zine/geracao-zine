@@ -15,6 +15,7 @@ import {
         RESIZE_HANDLES,
         alignmentGuides,
         canDragElement,
+        elementFrameRect,
         keyboardDelta,
         moveRect,
         resizeRect,
@@ -110,7 +111,7 @@ export default function PageCanvas({
                         const element = layout.elements[index];
                         setGuides(
                                 element
-                                        ? alignmentGuides(element.rect, bounds, {
+                                        ? alignmentGuides(elementFrameRect(element), bounds, {
                                                 inset,
                                                 threshold: DEFAULT_SNAP_THRESHOLD,
                                         })
@@ -120,9 +121,29 @@ export default function PageCanvas({
         };
 
         const replaceRect = (index: number, rect: PanelRect): void => {
-                const elements = layout.elements.map((element, current) =>
-                        current === index ? { ...element, rect } : element
-                );
+                const elements = layout.elements.map((element, current) => {
+                        if (current !== index) {
+                                return element;
+                        }
+
+                        if (element.type === "image") {
+                                const frame = elementFrameRect(element);
+                                const dx = rect.x - frame.x;
+                                const dy = rect.y - frame.y;
+
+                                return {
+                                        ...element,
+                                        clip: rect,
+                                        rect: {
+                                                ...element.rect,
+                                                x: element.rect.x + dx,
+                                                y: element.rect.y + dy,
+                                        },
+                                };
+                        }
+
+                        return { ...element, rect };
+                });
 
                 onChange({ ...layout, elements });
         };
@@ -152,7 +173,7 @@ export default function PageCanvas({
                         index,
                         handle,
                         start: point(event),
-                        startRect: element.rect,
+                        startRect: elementFrameRect(element),
                 };
                 svgRef.current?.setPointerCapture(event.pointerId);
         };
@@ -220,14 +241,15 @@ export default function PageCanvas({
                         return;
                 }
 
+                const frame = elementFrameRect(element);
                 const result =
                         mode === "move"
-                                ? moveRect(element.rect, delta.dx, delta.dy, bounds, {
+                                ? moveRect(frame, delta.dx, delta.dy, bounds, {
                                           inset,
                                           threshold: DEFAULT_SNAP_THRESHOLD,
                                   })
                                 : resizeRect(
-                                          element.rect,
+                                          frame,
                                           handle,
                                           delta.dx,
                                           delta.dy,
@@ -312,7 +334,7 @@ export default function PageCanvas({
                                 !layout.elements[selected] ||
                                 !canDragElement(layout.elements[selected]) ? null : (
                                         <SelectionHandles
-                                                rect={layout.elements[selected]?.rect}
+                                                rect={layout.elements[selected] ? elementFrameRect(layout.elements[selected]) : undefined}
                                                 onStart={start}
                                                 onKeyboard={keyboard}
                                                 selected={selected}
@@ -374,6 +396,8 @@ function CanvasElement({
         } as const;
 
         if (element.type === "image") {
+                const frame = elementFrameRect(element);
+
                 return (
                         <g {...common}>
                                 {imageUrl ? (
@@ -400,26 +424,26 @@ function CanvasElement({
                                         </>
                                 ) : (
                                         <rect
-                                                x={element.rect.x}
-                                                y={element.rect.y}
-                                                width={element.rect.width}
-                                                height={element.rect.height}
+                                                x={frame.x}
+                                                y={frame.y}
+                                                width={frame.width}
+                                                height={frame.height}
                                                 fill={IMAGE_FALLBACK_FILL}
                                                 stroke="#a1a1aa"
                                                 strokeDasharray="4 4"
                                         />
                                 )}
                                 <rect
-                                        x={element.rect.x}
-                                        y={element.rect.y}
-                                        width={element.rect.width}
-                                        height={element.rect.height}
+                                        x={frame.x}
+                                        y={frame.y}
+                                        width={frame.width}
+                                        height={frame.height}
                                         fill="transparent"
                                         stroke={selected ? SELECTION_COLOR : "transparent"}
                                         strokeWidth={1.5}
                                         pointerEvents="none"
                                 />
-                                <LockBadge element={element} />
+                                <LockBadge element={element} rect={frame} />
                         </g>
                 );
         }
@@ -447,7 +471,7 @@ function CanvasElement({
                                         strokeWidth={1.5}
                                         pointerEvents="none"
                                 />
-                                <LockBadge element={element} />
+                                <LockBadge element={element} rect={element.rect} />
                         </g>
                 );
         }
@@ -475,7 +499,7 @@ function CanvasElement({
                                         strokeWidth={1.5}
                                         pointerEvents="none"
                                 />
-                                <LockBadge element={element} />
+                                <LockBadge element={element} rect={element.rect} />
                         </g>
                 );
         }
@@ -509,7 +533,7 @@ function CanvasElement({
                                         strokeWidth={1.5}
                                         pointerEvents="none"
                                 />
-                                <LockBadge element={element} />
+                                <LockBadge element={element} rect={element.rect} />
                 </g>
         );
 }
@@ -614,15 +638,21 @@ function ariaLabel(element: PanelElement, index: number): string {
         return `Texto ${number}: ${element.content.lines[0]?.text ?? "vazio"}${sufixo}`;
 }
 
-function LockBadge({ element }: { element: PanelElement }): JSX.Element | null {
+function LockBadge({
+        element,
+        rect,
+}: {
+        element: PanelElement;
+        rect: PanelRect;
+}): JSX.Element | null {
         if (!element.locked) {
                 return null;
         }
 
         return (
                 <text
-                        x={element.rect.x}
-                        y={Math.max(9, element.rect.y - 4)}
+                        x={rect.x}
+                        y={Math.max(9, rect.y - 4)}
                         fontSize={8}
                         fill="#71717a"
                         pointerEvents="none"

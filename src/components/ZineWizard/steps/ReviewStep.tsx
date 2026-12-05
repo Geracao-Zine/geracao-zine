@@ -8,6 +8,8 @@ import PoemGrid from "./PoemGrid";
 import type {
 	Cover,
 	DraftIssue,
+	ImageBlock,
+	ImageBlockPatch,
 	PageField,
 	PageImage,
 	PoemPage,
@@ -68,6 +70,16 @@ type Props = {
 	onShapeChange: (id: string, shapeId: string, patch: ShapeBlockPatch) => void;
 	onBlocksChange: (id: string, blocks: TextBlock[]) => void;
 	onShapesChange: (id: string, shapes: ShapeBlock[]) => void;
+	onAddImageBlock: (id: string) => void;
+	onRemoveImageBlock: (id: string, blockId: string) => void;
+	onImageBlockChange: (id: string, blockId: string, patch: ImageBlockPatch) => void;
+	onImageBlockLayerChange: (
+		id: string,
+		blockId: string,
+		direction: "front" | "back"
+	) => void;
+	onImageBlockLockToggle: (id: string, blockId: string) => void;
+	onImageBlocksChange: (id: string, imageBlocks: ImageBlock[]) => void;
 	biblioteca: BibliotecaDeBlocos;
 };
 
@@ -106,6 +118,12 @@ export default function ReviewStep({
 	onShapeChange,
 	onBlocksChange,
 	onShapesChange,
+	onAddImageBlock,
+	onRemoveImageBlock,
+	onImageBlockChange,
+	onImageBlockLayerChange,
+	onImageBlockLockToggle,
+	onImageBlocksChange,
 	biblioteca,
 }: Props): JSX.Element {
 	const starts = usePreviewPageStarts(poems, font, format, safetyMargin, images, pageNumbers);
@@ -180,6 +198,11 @@ export default function ReviewStep({
 					onAddShape={onAddShape}
 					onRemoveShape={onRemoveShape}
 					onShapeChange={onShapeChange}
+					onAddImageBlock={onAddImageBlock}
+					onRemoveImageBlock={onRemoveImageBlock}
+					onImageBlockChange={onImageBlockChange}
+					onImageBlockLayerChange={onImageBlockLayerChange}
+					onImageBlockLockToggle={onImageBlockLockToggle}
 					biblioteca={biblioteca}
 				/>
 			</section>
@@ -200,6 +223,7 @@ export default function ReviewStep({
 							body={poem.body}
 							blocks={poem.blocks}
 							shapes={poem.shapes}
+							imageBlocks={poem.imageBlocks}
 							background={poem.background ?? background}
 							font={cover.titleFont}
 							format={format}
@@ -209,6 +233,7 @@ export default function ReviewStep({
 							image={images[poem.id] ?? null}
 							onBlocksChange={(next) => onBlocksChange(poem.id, next)}
 							onShapesChange={(next) => onShapesChange(poem.id, next)}
+							onImageBlocksChange={(next) => onImageBlocksChange(poem.id, next)}
 							editable
 						/>
 					))}

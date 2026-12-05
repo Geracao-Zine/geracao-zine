@@ -3,7 +3,7 @@
 import type { JSX } from "react";
 import { useId } from "react";
 import type { PageImage } from "@/domain";
-import { useImageUrl } from "@/hooks/useImageUrl";
+import { resolveImageUrl } from "@/hooks/useImageUrl";
 import type { FontId } from "@/lib/fonts";
 import { gray, panelDrawables } from "@/lib/preview";
 import type { PanelLayout } from "@/lib/preview";
@@ -51,8 +51,7 @@ export default function PaginaDesenhada({
 	className = "w-full",
 }: Props): JSX.Element {
 	const recorteId = useId();
-	const resolvida = useImageUrl(image?.assetId ?? null, zineId);
-	const url = imageUrl ?? resolvida;
+	const fallbackUrl = imageUrl ?? (image?.assetId ? resolveImageUrl(image.assetId, zineId) : null);
 	const imageAlt = imageAltProp ?? image?.alt ?? null;
 
 	return (
@@ -73,6 +72,11 @@ export default function PaginaDesenhada({
 			) : null}
 			{panelDrawables(layout).map((item, itemIndex) => {
 				if (item.kind === "image") {
+					const url =
+						item.assetId === image?.assetId && fallbackUrl
+							? fallbackUrl
+							: resolveImageUrl(item.assetId, zineId);
+
 					if (!url) {
 						return null;
 					}

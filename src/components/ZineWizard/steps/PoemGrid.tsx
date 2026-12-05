@@ -3,6 +3,7 @@
 import type { JSX } from "react";
 import PoemCard from "@/components/PoemCard";
 import type {
+	ImageBlockPatch,
 	PageField,
 	PageImage,
 	PoemPage,
@@ -46,6 +47,15 @@ type Props = {
 	onAddShape: (id: string, kind: ShapeKind) => void;
 	onRemoveShape: (id: string, shapeId: string) => void;
 	onShapeChange: (id: string, shapeId: string, patch: ShapeBlockPatch) => void;
+	onAddImageBlock: (id: string) => void;
+	onRemoveImageBlock: (id: string, blockId: string) => void;
+	onImageBlockChange: (id: string, blockId: string, patch: ImageBlockPatch) => void;
+	onImageBlockLayerChange: (
+		id: string,
+		blockId: string,
+		direction: "front" | "back"
+	) => void;
+	onImageBlockLockToggle: (id: string, blockId: string) => void;
 	biblioteca: BibliotecaDeBlocos;
 };
 
@@ -76,6 +86,11 @@ export default function PoemGrid({
 	onAddShape,
 	onRemoveShape,
 	onShapeChange,
+	onAddImageBlock,
+	onRemoveImageBlock,
+	onImageBlockChange,
+	onImageBlockLayerChange,
+	onImageBlockLockToggle,
 	biblioteca,
 }: Props): JSX.Element {
 	return (
@@ -131,6 +146,12 @@ export default function PoemGrid({
 						onAddShape={onAddShape}
 						onRemoveShape={onRemoveShape}
 						onShapeChange={onShapeChange}
+						imageBlocks={poem.imageBlocks ?? []}
+						onAddImageBlock={onAddImageBlock}
+						onRemoveImageBlock={onRemoveImageBlock}
+						onImageBlockChange={onImageBlockChange}
+						onImageBlockLayerChange={onImageBlockLayerChange}
+						onImageBlockLockToggle={onImageBlockLockToggle}
 						biblioteca={biblioteca}
 					/>
 				))}

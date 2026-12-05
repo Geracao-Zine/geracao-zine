@@ -22,6 +22,7 @@ import type {
 import {
 	COVER_PAGE_ID,
 	STEPS,
+	addImageBlock,
 	addShapeBlock,
 	addPage,
 	addTextBlock as appendTextBlock,
@@ -33,10 +34,12 @@ import {
 	isDraftDiagrammable,
 	isFormatAvailable,
 	isZineStep,
+	moveImageBlockLayer,
 	movePage,
 	moveTextBlockLayer,
 	nextTextBlockZ,
 	poemPages,
+	removeImageBlock,
 	removeShapeBlock,
 	removePage,
 	pageBackgroundFrom,
@@ -44,9 +47,12 @@ import {
 	setPoemBackground,
 	setPoemBlocks,
 	setPoemField,
+	setPoemImageBlocks,
 	setPoemShapes,
+	updateImageBlock,
 	updateShapeBlock,
 	updateTextBlock,
+	toggleImageBlockLock,
 	toggleTextBlockLock,
 	safetyMarginFrom,
 	stepIndex,
@@ -70,7 +76,7 @@ import {
 	printPixelsFor,
 } from "@/lib/imagens/limits";
 import { imageBoxFor } from "@/lib/image-adjust";
-import type { PageImage } from "@/domain";
+import type { ImageBlock, ImageBlockPatch, PageImage } from "@/domain";
 import { imageAltFrom, pageImageFrom } from "@/domain";
 import type { ZinePdfInput } from "@/lib/pdf";
 import {
@@ -168,6 +174,16 @@ export type ZineEditor = {
 	removePoemShape: (id: string, shapeId: string) => void;
 	changePoemShape: (id: string, shapeId: string, patch: ShapeBlockPatch) => void;
 	changePoemShapes: (id: string, shapes: ShapeBlock[]) => void;
+	addPoemImageBlock: (id: string) => void;
+	removePoemImageBlock: (id: string, blockId: string) => void;
+	changePoemImageBlock: (id: string, blockId: string, patch: ImageBlockPatch) => void;
+	changePoemImageBlocks: (id: string, blocks: ImageBlock[]) => void;
+	movePoemImageBlockLayer: (
+		id: string,
+		blockId: string,
+		direction: "front" | "back"
+	) => void;
+	togglePoemImageBlockLock: (id: string, blockId: string) => void;
 	issues: DraftIssue[];
 	issuesOf: (step: ZineStep) => DraftIssue[];
 	statusOf: (step: ZineStep) => StepStatus;
@@ -491,6 +507,21 @@ export function useZineEditor(
 				return current;
 			}
 
+			const poema = poemPages(current.doc).find((page) => page.id === id);
+			const imageBlocks = (poema?.imageBlocks ?? []).map((block) => ({
+				...block,
+				assetId: imagem.assetId,
+				naturalWidth: imagem.naturalWidth,
+				naturalHeight: imagem.naturalHeight,
+				scale: 1,
+				offsetX: 0,
+				offsetY: 0,
+				alt: imagem.alt,
+				stretchX: undefined,
+				stretchY: undefined,
+				freeAspect: undefined,
+			}));
+
 			return {
 				...current,
 				images: { ...current.images, [id]: imagem },
@@ -498,6 +529,9 @@ export function useZineEditor(
 					...current.imageDescriptions,
 					[id]: current.imageDescriptions[id] ?? "",
 				},
+				doc: poema
+					? setPoemImageBlocks(current.doc, id, imageBlocks)
+					: current.doc,
 			};
 		});
 	};
@@ -531,6 +565,11 @@ export function useZineEditor(
 
 		update((current) => {
 			const atual = current.images[id];
+			const poema = poemPages(current.doc).find((page) => page.id === id);
+			const imageBlocks = (poema?.imageBlocks ?? []).map((block) => ({
+				...block,
+				alt,
+			}));
 
 			return {
 				...current,
@@ -538,6 +577,9 @@ export function useZineEditor(
 					? { ...current.images, [id]: { ...atual, alt } }
 					: current.images,
 				imageDescriptions: { ...current.imageDescriptions, [id]: alt },
+				doc: poema
+					? setPoemImageBlocks(current.doc, id, imageBlocks)
+					: current.doc,
 			};
 		});
 	};
@@ -550,7 +592,12 @@ export function useZineEditor(
 			delete imagens[id];
 			delete descricoes[id];
 
-			return { ...current, images: imagens, imageDescriptions: descricoes };
+			return {
+				...current,
+				images: imagens,
+				imageDescriptions: descricoes,
+				doc: setPoemImageBlocks(current.doc, id, []),
+			};
 		});
 	};
 
@@ -827,6 +874,131 @@ export function useZineEditor(
 		update((current) => ({ ...current, doc: setPoemShapes(current.doc, id, shapes) }));
 	};
 
+	const addPoemImageBlock = (id: string): void => {
+		const imagem = images[id];
+
+		if (!imagem) {
+			toast.info("Adicione uma imagem à página antes de inseri-la no layout.");
+			return;
+		}
+
+		update((current) => {
+			const poema = poemPages(current.doc).find((page) => page.id === id);
+
+			if (!poema) {
+				return current;
+			}
+
+			const panel = previewPanelFor(current.format);
+			const baseZ =
+				Math.max(
+					-1,
+					...(poema.blocks ?? []).map((block) => block.z),
+					...(poema.shapes ?? []).map((shape) => shape.z),
+					...(poema.imageBlocks ?? []).map((block) => block.z)
+				) + 1;
+			const imageBlocks = addImageBlock(
+				poema.imageBlocks ?? [],
+				imagem,
+				{ ...panel, inset: mmToPt(current.safetyMargin) },
+				baseZ
+			);
+
+			return { ...current, doc: setPoemImageBlocks(current.doc, id, imageBlocks) };
+		});
+	};
+
+	const removePoemImageBlock = (id: string, blockId: string): void => {
+		update((current) => {
+			const poema = poemPages(current.doc).find((page) => page.id === id);
+
+			if (!poema) {
+				return current;
+			}
+
+			return {
+				...current,
+				doc: setPoemImageBlocks(
+					current.doc,
+					id,
+					removeImageBlock(poema.imageBlocks ?? [], blockId)
+				),
+			};
+		});
+	};
+
+	const changePoemImageBlock = (
+		id: string,
+		blockId: string,
+		patch: ImageBlockPatch
+	): void => {
+		update((current) => {
+			const poema = poemPages(current.doc).find((page) => page.id === id);
+
+			if (!poema) {
+				return current;
+			}
+
+			return {
+				...current,
+				doc: setPoemImageBlocks(
+					current.doc,
+					id,
+					updateImageBlock(poema.imageBlocks ?? [], blockId, patch)
+				),
+			};
+		});
+	};
+
+	const changePoemImageBlocks = (id: string, blocks: ImageBlock[]): void => {
+		update((current) => ({
+			...current,
+			doc: setPoemImageBlocks(current.doc, id, blocks),
+		}));
+	};
+
+	const movePoemImageBlockLayer = (
+		id: string,
+		blockId: string,
+		direction: "front" | "back"
+	): void => {
+		update((current) => {
+			const poema = poemPages(current.doc).find((page) => page.id === id);
+
+			if (!poema) {
+				return current;
+			}
+
+			return {
+				...current,
+				doc: setPoemImageBlocks(
+					current.doc,
+					id,
+					moveImageBlockLayer(poema.imageBlocks ?? [], blockId, direction)
+				),
+			};
+		});
+	};
+
+	const togglePoemImageBlockLock = (id: string, blockId: string): void => {
+		update((current) => {
+			const poema = poemPages(current.doc).find((page) => page.id === id);
+
+			if (!poema) {
+				return current;
+			}
+
+			return {
+				...current,
+				doc: setPoemImageBlocks(
+					current.doc,
+					id,
+					toggleImageBlockLock(poema.imageBlocks ?? [], blockId)
+				),
+			};
+		});
+	};
+
 	const changePoemBlocks = (id: string, blocks: TextBlock[]): void => {
 		update((current) => ({
 			...current,
@@ -868,6 +1040,7 @@ export function useZineEditor(
 				body: poem.body,
 				blocks: poem.blocks,
 				shapes: poem.shapes,
+				imageBlocks: poem.imageBlocks,
 				background: poem.background ?? draft.background,
 				image: images[poem.id] ?? null,
 			})),
@@ -1029,6 +1202,12 @@ export function useZineEditor(
 		removePoemShape,
 		changePoemShape,
 		changePoemShapes,
+		addPoemImageBlock,
+		removePoemImageBlock,
+		changePoemImageBlock,
+		changePoemImageBlocks,
+		movePoemImageBlockLayer,
+		togglePoemImageBlockLock,
 		issues,
 		issuesOf,
 		statusOf,

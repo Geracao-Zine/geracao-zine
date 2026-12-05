@@ -1,3 +1,4 @@
+import type { ImageBlock } from "./image-block.ts";
 import type { PageFields } from "./page.ts";
 import { EMPTY_PAGE_FIELDS } from "./page.ts";
 import type { ShapeBlock } from "./shape-block.ts";
@@ -19,6 +20,8 @@ export type PoemPage = PageFields & {
 	blocks?: TextBlock[];
 	/** Formas posicionadas por cima do layout da pagina. */
 	shapes?: ShapeBlock[];
+	/** Imagens posicionadas no canvas livre. */
+	imageBlocks?: ImageBlock[];
 	/** Sobrescreve a cor de fundo do zine; ausente herda a global. */
 	background?: string;
 };
@@ -166,6 +169,32 @@ export function setPoemShapes(
                         }
 
                         return { ...page, shapes };
+                }),
+        };
+}
+
+/** Substitui as imagens posicionadas de uma pagina; lista vazia remove o campo. */
+export function setPoemImageBlocks(
+        doc: ZineDoc,
+        id: string,
+        imageBlocks: ImageBlock[]
+): ZineDoc {
+        return {
+                ...doc,
+                pages: doc.pages.map((page) => {
+                        if (page.id !== id || page.kind !== "poem") {
+                                return page;
+                        }
+
+                        if (imageBlocks.length === 0) {
+                                const rest = { ...page };
+
+                                delete rest.imageBlocks;
+
+                                return rest;
+                        }
+
+                        return { ...page, imageBlocks };
                 }),
         };
 }

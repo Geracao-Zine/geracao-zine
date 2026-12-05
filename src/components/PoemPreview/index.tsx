@@ -4,8 +4,8 @@ import type { JSX } from "react";
 import { useEffect, useMemo, useState } from "react";
 import PageCanvas from "@/components/PageCanvas";
 import PaginaDesenhada from "@/components/PaginaDesenhada";
-import type { PageImage, ShapeBlock, TextBlock, ZineFormat } from "@/domain";
-import { useImageUrl } from "@/hooks/useImageUrl";
+import type { ImageBlock, PageImage, ShapeBlock, TextBlock, ZineFormat } from "@/domain";
+import { resolveImageUrl, useImageUrl } from "@/hooks/useImageUrl";
 import type { FontId } from "@/lib/fonts";
 import {
 	layoutPreview,
@@ -32,12 +32,16 @@ type Props = {
 	blocks?: TextBlock[];
 	/** Formas posicionadas por cima do layout da pagina. */
 	shapes?: ShapeBlock[];
+	/** Imagens posicionadas no canvas livre. */
+	imageBlocks?: ImageBlock[];
 	/** Cor de fundo resolvida para esta pagina. */
 	background?: string;
 	/** Persiste a geometria dos blocos ajustada no canvas. */
 	onBlocksChange?: (blocks: TextBlock[]) => void;
 	/** Persiste a geometria das formas ajustada no canvas. */
 	onShapesChange?: (shapes: ShapeBlock[]) => void;
+	/** Persiste a geometria das imagens ajustada no canvas. */
+	onImageBlocksChange?: (imageBlocks: ImageBlock[]) => void;
 	/** Habilita o canvas de selecao, arraste e redimensionamento. */
 	editable?: boolean;
 	/** Numera os paineis, como o PDF faz quando a opcao esta ligada. */
@@ -74,9 +78,11 @@ export default function PoemPreview({
 	image = null,
 	blocks,
 	shapes,
+	imageBlocks,
 	background,
 	onBlocksChange,
 	onShapesChange,
+	onImageBlocksChange,
 	editable = false,
 	pageNumbers = false,
 	firstPage = 1,
@@ -128,7 +134,8 @@ export default function PoemPreview({
 					image,
 					blocks,
 					shapes,
-					pageNumbers
+					pageNumbers,
+					imageBlocks
 				).map((page, index) =>
 					pageNumbers
 						? withPageNumber(page, firstPage + index, fonts.date)
@@ -147,6 +154,7 @@ export default function PoemPreview({
 			image,
 			blocks,
 			shapes,
+			imageBlocks,
 			pageNumbers,
 			firstPage,
 		]
@@ -212,6 +220,27 @@ export default function PoemPreview({
 				})
 			);
 		}
+		if (onImageBlocksChange && imageBlocks && imageBlocks.length > 0) {
+			onImageBlocksChange(
+				imageBlocks.map((block) => {
+					const element = next.elements.find(
+						(item) => item.type === "image" && item.id === block.id
+					);
+
+					if (!element || element.type !== "image") {
+						return block;
+					}
+
+					return {
+						...block,
+						x: element.clip.x,
+						y: element.clip.y,
+						width: element.clip.width,
+						height: element.clip.height,
+					};
+				})
+			);
+		}
 	};
 
 	return (
@@ -239,7 +268,7 @@ export default function PoemPreview({
 							selected={selected}
 							onSelect={setSelected}
 							onChange={(next) => commitLayout(index, next)}
-							resolveImage={() => imageUrl}
+							resolveImage={(assetId) => resolveImageUrl(assetId)}
 						/>
 					) : (
 						<PaginaDesenhada

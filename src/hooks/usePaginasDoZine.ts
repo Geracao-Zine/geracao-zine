@@ -140,7 +140,8 @@ export function usePaginasDoZine(
 						imagens[poem.id] ?? null,
 						poem.blocks,
 						poem.shapes,
-						numerar
+						numerar,
+						poem.imageBlocks
 					);
 					const titulo = poem.title.trim() || "Poesia";
 

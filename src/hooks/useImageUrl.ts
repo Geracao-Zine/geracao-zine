@@ -37,9 +37,14 @@ function urlFor(assetId: string, zineId?: string | null): string {
         return url;
 }
 
+/** Resolve a URL sem hook, para listas de imagens e desenho de varias camadas. */
+export function resolveImageUrl(assetId: string, zineId?: string | null): string {
+        return urlFor(assetId, zineId);
+}
+
 export function useImageUrl(assetId: string | null, zineId?: string | null): string | null {
         return useMemo(
-                () => (assetId ? urlFor(assetId, zineId) : null),
+                () => (assetId ? resolveImageUrl(assetId, zineId) : null),
                 [assetId, zineId]
         );
 }

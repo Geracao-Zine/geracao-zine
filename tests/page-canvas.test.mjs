@@ -39,7 +39,7 @@ test("o teclado move e redimensiona", () => {
 
 test("o arraste usa o mesmo encaixe do motor puro", () => {
         assert.match(canvas, /moveRect\(current\.startRect, dx, dy, bounds/);
-        assert.match(canvas, /alignmentGuides\(element\.rect, bounds/);
+        assert.match(canvas, /alignmentGuides\(elementFrameRect\(element\), bounds/);
         assert.match(canvas, /DEFAULT_SNAP_THRESHOLD/);
 });
 
@@ -58,9 +58,10 @@ test("elemento travado nao pode ser arrastado nem redimensionado", () => {
 test("alterar um elemento preserva os outros e a ordem de empilhamento", () => {
         assert.match(
                 canvas,
-                /current === index \? \{ \.\.\.element, rect \} : element/,
+                /if \(current !== index\) \{\s*return element;/,
                 "o canvas nao pode recriar os outros elementos"
         );
+        assert.match(canvas, /return \{ \.\.\.element, rect \};/);
 });
 
 const review = readFileSync(

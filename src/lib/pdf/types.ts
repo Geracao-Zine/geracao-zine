@@ -1,4 +1,5 @@
 import type { ZineFormat } from "../../domain/format.ts";
+import type { ImageBlock } from "../../domain/image-block.ts";
 import type { PageImage } from "../../domain/image.ts";
 import type { PageFields } from "../../domain/page.ts";
 import type { ShapeBlock } from "../../domain/shape-block.ts";
@@ -10,6 +11,7 @@ import type { FontId } from "../fonts";
 export type PdfPoem = PageFields & {
         blocks?: TextBlock[];
         shapes?: ShapeBlock[];
+        imageBlocks?: ImageBlock[];
         /** Cor de fundo ja resolvida (override da pagina ou cor global). */
         background?: string;
 };

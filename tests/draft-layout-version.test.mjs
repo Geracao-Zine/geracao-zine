@@ -11,6 +11,7 @@ const {
 	serializeDraft,
 	setPoemBlocks,
 	setPoemField,
+	setPoemImageBlocks,
 	setPoemShapes,
 } = await import("../src/domain/index.ts");
 const { draftDoZine } = await import("../src/lib/zines/client.ts");
@@ -44,12 +45,30 @@ const forma = {
 	locked: false,
 };
 
+const imagemLivre = {
+	id: "image-1",
+	assetId: "asset-1",
+	naturalWidth: 400,
+	naturalHeight: 200,
+	scale: 1,
+	offsetX: 0,
+	offsetY: 0,
+	alt: "foto",
+	x: 20,
+	y: 30,
+	width: 180,
+	height: 90,
+	z: 2,
+	locked: false,
+};
+
 function rascunhoComLayout() {
 	const base = createDraft();
 	const poema = poemPages(base.doc)[0];
 	let doc = setPoemField(base.doc, poema.id, "body", "texto antigo");
 	doc = setPoemBlocks(doc, poema.id, [bloco]);
 	doc = setPoemShapes(doc, poema.id, [forma]);
+	doc = setPoemImageBlocks(doc, poema.id, [imagemLivre]);
 
 	return {
 		...base,
@@ -78,6 +97,7 @@ test("zine com layout salvo reabre identico", () => {
 	assert.equal(poema.body, "texto antigo");
 	assert.deepEqual(poema.blocks, [bloco]);
 	assert.deepEqual(poema.shapes, [forma]);
+	assert.deepEqual(poema.imageBlocks, [imagemLivre]);
 });
 
 test("JSON de versao 1 migra sem perder o layout", () => {
@@ -97,6 +117,7 @@ test("JSON de versao 1 migra sem perder o layout", () => {
 	assert.equal(poema.body, "texto antigo");
 	assert.deepEqual(poema.blocks, [bloco]);
 	assert.deepEqual(poema.shapes, [forma]);
+	assert.deepEqual(poema.imageBlocks, [imagemLivre]);
 });
 
 test("layout de schema desconhecido cai no template sem perder o texto", () => {
@@ -111,6 +132,7 @@ test("layout de schema desconhecido cai no template sem perder o texto", () => {
 	assert.equal(poema.body, "texto antigo");
 	assert.equal(poema.blocks, undefined);
 	assert.equal(poema.shapes, undefined);
+	assert.equal(poema.imageBlocks, undefined);
 });
 
 test("layout malformado nao derruba o texto", () => {

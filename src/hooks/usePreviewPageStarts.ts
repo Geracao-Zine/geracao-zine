@@ -73,7 +73,8 @@ export function usePreviewPageStarts(
 							images[poem.id] ?? null,
 							poem.blocks,
 							poem.shapes,
-							true
+							true,
+							poem.imageBlocks
 						).length
 				);
 

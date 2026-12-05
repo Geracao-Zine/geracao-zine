@@ -51,6 +51,20 @@ export function canDragElement(element: { locked?: boolean }): boolean {
         return element.locked !== true;
 }
 
+/**
+ * Retangulo que o canvas arrasta e redimensiona.
+ *
+ * Na imagem, `rect` e o desenho (pode passar da moldura) e `clip` e a moldura
+ * que o autor ve. Usar o clip mantem as alcas na area que o PDF recorta.
+ */
+export function elementFrameRect(element: {
+        type?: string;
+        rect: CanvasRect;
+        clip?: CanvasRect;
+}): CanvasRect {
+        return element.type === "image" && element.clip ? element.clip : element.rect;
+}
+
 export const RESIZE_HANDLES: ResizeHandle[] = [
         "nw",
         "n",

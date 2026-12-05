@@ -123,7 +123,10 @@ export async function generateZinePdf(input: ZinePdfInput): Promise<Uint8Array> 
         };
 
         registrarAlt(input.coverImage);
-        input.poems.forEach((poem) => registrarAlt(poem.image));
+        input.poems.forEach((poem) => {
+                registrarAlt(poem.image);
+                (poem.imageBlocks ?? []).forEach((block) => registrarAlt(block));
+        });
 
         const images = await embedImages(
                 pdfDoc,
@@ -209,9 +212,14 @@ async function embedImages(
 
         for (const sheet of sheets) {
                 for (const face of [sheet.front, sheet.back]) {
-                        for (const panel of face?.panels ?? []) {
-                                if (panel?.image) {
-                                        usados.add(panel.image.assetId);
+                        for (const layout of face?.layouts ?? []) {
+                                if (!layout) {
+                                        continue;
+                                }
+                                for (const item of panelDrawables(layout)) {
+                                        if (item.kind === "image") {
+                                                usados.add(item.assetId);
+                                        }
                                 }
                         }
                 }

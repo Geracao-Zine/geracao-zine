@@ -5,6 +5,7 @@ import IssueList from "@/components/IssueList";
 import SeletorDeCor from "@/components/SeletorDeCor";
 import type {
 	DraftIssue,
+	ImageBlockPatch,
 	PageField,
 	PageImage,
 	PoemPage,
@@ -51,6 +52,15 @@ type Props = {
 	onAddShape: (id: string, kind: ShapeKind) => void;
 	onRemoveShape: (id: string, shapeId: string) => void;
 	onShapeChange: (id: string, shapeId: string, patch: ShapeBlockPatch) => void;
+	onAddImageBlock: (id: string) => void;
+	onRemoveImageBlock: (id: string, blockId: string) => void;
+	onImageBlockChange: (id: string, blockId: string, patch: ImageBlockPatch) => void;
+	onImageBlockLayerChange: (
+		id: string,
+		blockId: string,
+		direction: "front" | "back"
+	) => void;
+	onImageBlockLockToggle: (id: string, blockId: string) => void;
 	biblioteca: BibliotecaDeBlocos;
 };
 
@@ -83,6 +93,11 @@ export default function PoemsStep({
 	onAddShape,
 	onRemoveShape,
 	onShapeChange,
+	onAddImageBlock,
+	onRemoveImageBlock,
+	onImageBlockChange,
+	onImageBlockLayerChange,
+	onImageBlockLockToggle,
 	biblioteca,
 }: Props): JSX.Element {
 	const imagensUsadas = Object.keys(images).length;
@@ -143,6 +158,11 @@ export default function PoemsStep({
 				onAddShape={onAddShape}
 				onRemoveShape={onRemoveShape}
 				onShapeChange={onShapeChange}
+				onAddImageBlock={onAddImageBlock}
+				onRemoveImageBlock={onRemoveImageBlock}
+				onImageBlockChange={onImageBlockChange}
+				onImageBlockLayerChange={onImageBlockLayerChange}
+				onImageBlockLockToggle={onImageBlockLockToggle}
 				biblioteca={biblioteca}
 			/>
 		</div>
