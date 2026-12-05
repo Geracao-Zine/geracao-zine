@@ -104,11 +104,33 @@ export type PanelImageElement = {
         z: number;
 };
 
+export type PanelQrContent = {
+        /** Link publico que o QR code abre. */
+        value: string;
+        /** Texto curto abaixo do QR code. */
+        label: string;
+        /** Quadrado do QR code dentro do elemento. */
+        qr: PanelRect;
+};
+
+export type PanelQrElement = {
+        type: "qr";
+        id?: string;
+        /** Caixa inteira do bloco, incluindo o rotulo. */
+        rect: PanelRect;
+        content: PanelQrContent;
+        /** Elemento travado nao pode ser movido pelo canvas. */
+        locked?: boolean;
+        /** Ordem de empilhamento: valores menores sao desenhados primeiro. */
+        z: number;
+};
+
 export type PanelElement =
         | PanelTextElement
         | PanelRuleElement
         | PanelShapeElement
-        | PanelImageElement;
+        | PanelImageElement
+        | PanelQrElement;
 
 export type PanelLayout = {
         width: number;

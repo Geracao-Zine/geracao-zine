@@ -13,6 +13,8 @@ import type {
 	PageField,
 	PageImage,
 	PoemPage,
+	QrBlock,
+	QrBlockPatch,
 	ShapeBlock,
 	ShapeBlockPatch,
 	ShapeKind,
@@ -80,6 +82,16 @@ type Props = {
 	) => void;
 	onImageBlockLockToggle: (id: string, blockId: string) => void;
 	onImageBlocksChange: (id: string, imageBlocks: ImageBlock[]) => void;
+	onAddQrBlock: (id: string) => void;
+	onRemoveQrBlock: (id: string, blockId: string) => void;
+	onQrBlockChange: (id: string, blockId: string, patch: QrBlockPatch) => void;
+	onQrBlockLayerChange: (
+		id: string,
+		blockId: string,
+		direction: "front" | "back"
+	) => void;
+	onQrBlockLockToggle: (id: string, blockId: string) => void;
+	onQrBlocksChange: (id: string, qrBlocks: QrBlock[]) => void;
 	biblioteca: BibliotecaDeBlocos;
 };
 
@@ -124,6 +136,12 @@ export default function ReviewStep({
 	onImageBlockLayerChange,
 	onImageBlockLockToggle,
 	onImageBlocksChange,
+	onAddQrBlock,
+	onRemoveQrBlock,
+	onQrBlockChange,
+	onQrBlockLayerChange,
+	onQrBlockLockToggle,
+	onQrBlocksChange,
 	biblioteca,
 }: Props): JSX.Element {
 	const starts = usePreviewPageStarts(poems, font, format, safetyMargin, images, pageNumbers);
@@ -203,6 +221,11 @@ export default function ReviewStep({
 					onImageBlockChange={onImageBlockChange}
 					onImageBlockLayerChange={onImageBlockLayerChange}
 					onImageBlockLockToggle={onImageBlockLockToggle}
+					onAddQrBlock={onAddQrBlock}
+					onRemoveQrBlock={onRemoveQrBlock}
+					onQrBlockChange={onQrBlockChange}
+					onQrBlockLayerChange={onQrBlockLayerChange}
+					onQrBlockLockToggle={onQrBlockLockToggle}
 					biblioteca={biblioteca}
 				/>
 			</section>
@@ -224,6 +247,7 @@ export default function ReviewStep({
 							blocks={poem.blocks}
 							shapes={poem.shapes}
 							imageBlocks={poem.imageBlocks}
+							qrBlocks={poem.qrBlocks}
 							background={poem.background ?? background}
 							font={cover.titleFont}
 							format={format}
@@ -234,6 +258,7 @@ export default function ReviewStep({
 							onBlocksChange={(next) => onBlocksChange(poem.id, next)}
 							onShapesChange={(next) => onShapesChange(poem.id, next)}
 							onImageBlocksChange={(next) => onImageBlocksChange(poem.id, next)}
+							onQrBlocksChange={(next) => onQrBlocksChange(poem.id, next)}
 							editable
 						/>
 					))}

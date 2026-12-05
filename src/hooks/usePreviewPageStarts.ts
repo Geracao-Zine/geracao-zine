@@ -74,7 +74,8 @@ export function usePreviewPageStarts(
 							poem.blocks,
 							poem.shapes,
 							true,
-							poem.imageBlocks
+							poem.imageBlocks,
+							poem.qrBlocks,
 						).length
 				);
 

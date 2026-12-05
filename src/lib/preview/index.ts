@@ -1,4 +1,5 @@
 import type { ImageBlock } from "../../domain/image-block.ts";
+import type { QrBlock } from "../../domain/qr-block.ts";
 import type { PageImage } from "../../domain/image.ts";
 import type { PageFields } from "../../domain/page.ts";
 import type { ShapeBlock } from "../../domain/shape-block.ts";
@@ -96,10 +97,11 @@ export function layoutPreview(
 	blocks: TextBlock[] = [],
 	shapes: ShapeBlock[] = [],
 	pageNumbers = false,
-	imageBlocks: ImageBlock[] = []
+	imageBlocks: ImageBlock[] = [],
+	qrBlocks: QrBlock[] = []
 ): PanelLayout[] {
 	return layoutPanelElements(
-		{ ...page, blocks, shapes, imageBlocks },
+		{ ...page, blocks, shapes, imageBlocks, qrBlocks },
 		fonts,
 		panel.height,
 		panel.width,

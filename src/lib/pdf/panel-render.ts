@@ -1,5 +1,7 @@
 import type { ShapeKind } from "../../domain/shape-block.ts";
 import type { FontId } from "../fonts.ts";
+import { QR_LABEL_COLOR, QR_LABEL_SIZE, qrMatrix, qrRuns } from "../qr.ts";
+import type { QrRect } from "../qr.ts";
 import type { PanelLayout, PanelRole } from "./panel-elements.ts";
 import { orderedPanelElements } from "./panel-elements.ts";
 
@@ -54,11 +56,29 @@ export type PanelImageDrawable = {
         z: number;
 };
 
+export type PanelQrDrawable = {
+        kind: "qr";
+        /** Quadrado do QR code, sem o rotulo. */
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+        /** Retangulos pretos ja com a zona de silencio. */
+        runs: QrRect[];
+        label: string;
+        labelX: number;
+        labelY: number;
+        labelSize: number;
+        labelColor: number;
+        z: number;
+};
+
 export type PanelDrawable =
         | PanelTextDrawable
         | PanelRuleDrawable
         | PanelShapeDrawable
-        | PanelImageDrawable;
+        | PanelImageDrawable
+        | PanelQrDrawable;
 
 /**
  * Traduz um `PanelLayout` para comandos de desenho independentes do alvo.
@@ -115,6 +135,33 @@ export function panelDrawables(layout: PanelLayout): PanelDrawable[] {
                                         y2: y,
                                         thickness: element.content.thickness,
                                         color: element.content.color,
+                                        z: element.z,
+                                },
+                        ];
+                }
+
+                if (element.type === "qr") {
+                        const matrix = qrMatrix(element.content.value);
+
+                        if (!matrix) {
+                                return [];
+                        }
+
+                        const qr = element.content.qr;
+
+                        return [
+                                {
+                                        kind: "qr",
+                                        x: qr.x,
+                                        y: qr.y,
+                                        width: qr.width,
+                                        height: qr.height,
+                                        runs: qrRuns(matrix, qr),
+                                        label: element.content.label,
+                                        labelX: qr.x + qr.width / 2,
+                                        labelY: qr.y + qr.height + QR_LABEL_SIZE + 4,
+                                        labelSize: QR_LABEL_SIZE,
+                                        labelColor: QR_LABEL_COLOR,
                                         z: element.z,
                                 },
                         ];

@@ -7,6 +7,7 @@ import type {
 	PageField,
 	PageImage,
 	PoemPage,
+	QrBlockPatch,
 	ShapeBlockPatch,
 	ShapeKind,
 	TextBlockKind,
@@ -56,6 +57,15 @@ type Props = {
 		direction: "front" | "back"
 	) => void;
 	onImageBlockLockToggle: (id: string, blockId: string) => void;
+	onAddQrBlock: (id: string) => void;
+	onRemoveQrBlock: (id: string, blockId: string) => void;
+	onQrBlockChange: (id: string, blockId: string, patch: QrBlockPatch) => void;
+	onQrBlockLayerChange: (
+		id: string,
+		blockId: string,
+		direction: "front" | "back"
+	) => void;
+	onQrBlockLockToggle: (id: string, blockId: string) => void;
 	biblioteca: BibliotecaDeBlocos;
 };
 
@@ -91,6 +101,11 @@ export default function PoemGrid({
 	onImageBlockChange,
 	onImageBlockLayerChange,
 	onImageBlockLockToggle,
+	onAddQrBlock,
+	onRemoveQrBlock,
+	onQrBlockChange,
+	onQrBlockLayerChange,
+	onQrBlockLockToggle,
 	biblioteca,
 }: Props): JSX.Element {
 	return (
@@ -152,6 +167,12 @@ export default function PoemGrid({
 						onImageBlockChange={onImageBlockChange}
 						onImageBlockLayerChange={onImageBlockLayerChange}
 						onImageBlockLockToggle={onImageBlockLockToggle}
+						qrBlocks={poem.qrBlocks ?? []}
+						onAddQrBlock={onAddQrBlock}
+						onRemoveQrBlock={onRemoveQrBlock}
+						onQrBlockChange={onQrBlockChange}
+						onQrBlockLayerChange={onQrBlockLayerChange}
+						onQrBlockLockToggle={onQrBlockLockToggle}
 						biblioteca={biblioteca}
 					/>
 				))}

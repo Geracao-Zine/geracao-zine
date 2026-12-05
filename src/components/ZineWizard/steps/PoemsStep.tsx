@@ -9,6 +9,7 @@ import type {
 	PageField,
 	PageImage,
 	PoemPage,
+	QrBlockPatch,
 	ShapeBlockPatch,
 	ShapeKind,
 	TextBlockKind,
@@ -61,6 +62,15 @@ type Props = {
 		direction: "front" | "back"
 	) => void;
 	onImageBlockLockToggle: (id: string, blockId: string) => void;
+	onAddQrBlock: (id: string) => void;
+	onRemoveQrBlock: (id: string, blockId: string) => void;
+	onQrBlockChange: (id: string, blockId: string, patch: QrBlockPatch) => void;
+	onQrBlockLayerChange: (
+		id: string,
+		blockId: string,
+		direction: "front" | "back"
+	) => void;
+	onQrBlockLockToggle: (id: string, blockId: string) => void;
 	biblioteca: BibliotecaDeBlocos;
 };
 
@@ -98,6 +108,11 @@ export default function PoemsStep({
 	onImageBlockChange,
 	onImageBlockLayerChange,
 	onImageBlockLockToggle,
+	onAddQrBlock,
+	onRemoveQrBlock,
+	onQrBlockChange,
+	onQrBlockLayerChange,
+	onQrBlockLockToggle,
 	biblioteca,
 }: Props): JSX.Element {
 	const imagensUsadas = Object.keys(images).length;
@@ -163,6 +178,11 @@ export default function PoemsStep({
 				onImageBlockChange={onImageBlockChange}
 				onImageBlockLayerChange={onImageBlockLayerChange}
 				onImageBlockLockToggle={onImageBlockLockToggle}
+				onAddQrBlock={onAddQrBlock}
+				onRemoveQrBlock={onRemoveQrBlock}
+				onQrBlockChange={onQrBlockChange}
+				onQrBlockLayerChange={onQrBlockLayerChange}
+				onQrBlockLockToggle={onQrBlockLockToggle}
 				biblioteca={biblioteca}
 			/>
 		</div>

@@ -1,5 +1,6 @@
 import { fontById } from "../fonts.ts";
 import { hexToRgb } from "../../domain/page-color.ts";
+import { qrUrlFrom } from "../../domain/qr-block.ts";
 import { embedZineFonts } from "./fonts.ts";
 import { effectivePrintMode, imposeZine } from "./imposition.ts";
 import type { ImposedFace, ImposedSheet } from "./imposition.ts";
@@ -31,6 +32,43 @@ import { drawPanelImage } from "./image-draw.ts";
 import type { ImageOperators } from "./image-draw.ts";
 
 type Rgb = (r: number, g: number, b: number) => ReturnType<typeof import("pdf-lib").rgb>;
+
+/**
+ * Anexa um atalho de link para cada QR code do zine.
+ *
+ * O PDF digital nao carrega o arquivo original, mas o atalho abre o mesmo
+ * destino do QR code no leitor de PDF. O nome e curto e unico para o painel de
+ * anexos nao repetir links iguais.
+ */
+async function attachQrLinks(pdfDoc: PDFDocument, input: ZinePdfInput): Promise<void> {
+        const vistos = new Set<string>();
+        let indice = 0;
+
+        for (const poem of input.poems) {
+                for (const block of poem.qrBlocks ?? []) {
+                        const url = qrUrlFrom(block.url);
+
+                        if (!url || vistos.has(url)) {
+                                continue;
+                        }
+
+                        vistos.add(url);
+                        indice += 1;
+
+                        const rotulo = block.label.trim() || `Link ${indice}`;
+                        const conteudo = `[InternetShortcut]\r\nURL=${url}\r\n`;
+
+                        await pdfDoc.attach(
+                                new TextEncoder().encode(conteudo),
+                                `link-${indice}.url`,
+                                {
+                                        mimeType: "application/internet-shortcut",
+                                        description: rotulo,
+                                }
+                        );
+                }
+        }
+}
 
 /**
  * Gera o PDF do zine.
@@ -85,6 +123,7 @@ export async function generateZinePdf(input: ZinePdfInput): Promise<Uint8Array> 
 
         const pdfDoc = await PDFDocument.create();
         pdfDoc.registerFontkit(fontkit);
+        await attachQrLinks(pdfDoc, input);
 
         const standard = {
                 regular: StandardFonts.Helvetica,
@@ -321,6 +360,45 @@ function drawFace(
                 const pageY = (y: number) => slot.y + slot.height - inset - (y - inset);
                 const place = (x: number, y: number) =>
                         rotated ? { x: 2 * centerX - x, y: 2 * centerY - y } : { x, y };
+                const drawPanelRect = (
+                        rect: { x: number; y: number; width: number; height: number },
+                        color: ReturnType<typeof rgb>
+                ): void => {
+                        if (!rotated) {
+                                page.drawRectangle({
+                                        x: pageX(rect.x),
+                                        y: pageY(rect.y + rect.height),
+                                        width: rect.width,
+                                        height: rect.height,
+                                        color,
+                                });
+
+                                return;
+                        }
+
+                        const center = place(
+                                pageX(rect.x + rect.width / 2),
+                                pageY(rect.y + rect.height / 2)
+                        );
+                        const radians = (angle * Math.PI) / 180;
+                        const x =
+                                center.x -
+                                ((rect.width / 2) * Math.cos(radians) -
+                                        (rect.height / 2) * Math.sin(radians));
+                        const y =
+                                center.y -
+                                ((rect.width / 2) * Math.sin(radians) +
+                                        (rect.height / 2) * Math.cos(radians));
+
+                        page.drawRectangle({
+                                x,
+                                y,
+                                width: rect.width,
+                                height: rect.height,
+                                color,
+                                rotate: degrees(angle),
+                        });
+                };
                 const drawOverlay = (): void => {
                         if (!layout.overlay) {
                                 return;
@@ -364,6 +442,47 @@ function drawFace(
                         if (overlayPending && item.kind !== "image") {
                                 drawOverlay();
                                 overlayPending = false;
+                        }
+
+                        if (item.kind === "qr") {
+                                drawPanelRect(
+                                        { x: item.x, y: item.y, width: item.width, height: item.height },
+                                        rgb(1, 1, 1)
+                                );
+
+                                for (const run of item.runs) {
+                                        drawPanelRect(run, rgb(0, 0, 0));
+                                }
+
+                                if (item.label) {
+                                        const font = fonts.body;
+                                        let size = item.labelSize;
+                                        let textWidth = font.widthOfTextAtSize(item.label, size);
+
+                                        if (textWidth > item.width) {
+                                                size = Math.max(5, (size * item.width) / textWidth);
+                                                textWidth = font.widthOfTextAtSize(item.label, size);
+                                        }
+
+                                        const label = place(
+                                                pageX(item.labelX - textWidth / 2),
+                                                pageY(item.labelY)
+                                        );
+
+                                        page.drawText(item.label, {
+                                                ...label,
+                                                size,
+                                                font,
+                                                color: rgb(
+                                                        item.labelColor,
+                                                        item.labelColor,
+                                                        item.labelColor
+                                                ),
+                                                ...(rotated ? { rotate: degrees(angle) } : {}),
+                                        });
+                                }
+
+                                continue;
                         }
 
                         if (item.kind === "image") {

@@ -1,6 +1,7 @@
 import type { PDFFont } from "pdf-lib";
 import type { ImageBlock } from "../../domain/image-block.ts";
 import type { PageImage } from "../../domain/image.ts";
+import type { QrBlock } from "../../domain/qr-block.ts";
 import type { PageFields } from "../../domain/page.ts";
 import { DEFAULT_TEXT_BLOCK_SIZE } from "../../domain/text-block.ts";
 import {
@@ -15,6 +16,7 @@ import type { BodyMetrics } from "./fit-body.ts";
 import { coverImageRect, imageBoxFor, imageRect } from "./image-layout.ts";
 import type { ImageBox } from "./image-layout.ts";
 import { imageBlockRect } from "./image-block.ts";
+import { qrBlockRect } from "./qr-block.ts";
 import type {
 	PanelElement,
 	PanelImageElement,
@@ -161,6 +163,7 @@ export function layoutPanelElements(
 		blocks?: TextBlock[];
 		shapes?: ShapeBlock[];
 		imageBlocks?: ImageBlock[];
+		qrBlocks?: QrBlock[];
 		background?: string;
 	},
 	fonts: PanelFonts,
@@ -180,6 +183,7 @@ export function layoutPanelElements(
 ): PanelLayout[] {
 	const shapes = page.shapes ?? [];
 	const imageBlocks = page.imageBlocks ?? [];
+	const qrBlocks = page.qrBlocks ?? [];
 	const cor = pageBackgroundOrNull(page.background);
 	const background =
 		cor && cor !== DEFAULT_PAGE_BACKGROUND ? cor : undefined;
@@ -191,6 +195,7 @@ export function layoutPanelElements(
 			page.blocks ?? [],
 			shapes,
 			imageBlocks,
+			qrBlocks,
 			fonts,
 			width,
 			panelHeight,
@@ -326,12 +331,18 @@ export function layoutPanelElements(
 		first = false;
 	} while (remaining.length > 0);
 
-	if (shapes.length > 0) {
+	if (shapes.length > 0 || qrBlocks.length > 0) {
 		const first = layouts[0];
 		const baseZ =
 			first.elements.reduce((max, element) => Math.max(max, element.z), -1) + 1;
 
 		first.elements.push(...shapeElements(shapes, width, panelHeight, baseZ));
+		first.elements.push(
+			...qrBlocks.map((block, index) => ({
+				...qrBlockRect(block, width, panelHeight),
+				z: baseZ + shapes.length + index,
+			}))
+		);
 	}
 
 	return layouts;
@@ -422,6 +433,7 @@ function layoutBlockPage(
 	blocks: TextBlock[],
 	shapes: ShapeBlock[],
 	imageBlocks: ImageBlock[],
+	qrBlocks: QrBlock[],
 	fonts: PanelFonts,
 	width: number,
 	height: number,
@@ -444,6 +456,8 @@ function layoutBlockPage(
 			.map((block) => imageBlockRect(block, width, height))
 			.filter((element): element is PanelImageElement => element !== null)
 	);
+
+	elements.push(...qrBlocks.map((block) => qrBlockRect(block, width, height)));
 
 	if (!elements.some((element) => element.type === "text" && element.content.role === "body")) {
 		elements.push({

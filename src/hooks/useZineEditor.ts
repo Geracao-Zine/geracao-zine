@@ -23,6 +23,7 @@ import {
 	COVER_PAGE_ID,
 	STEPS,
 	addImageBlock,
+	addQrBlock,
 	addShapeBlock,
 	addPage,
 	addTextBlock as appendTextBlock,
@@ -36,10 +37,12 @@ import {
 	isZineStep,
 	moveImageBlockLayer,
 	movePage,
+	moveQrBlockLayer,
 	moveTextBlockLayer,
 	nextTextBlockZ,
 	poemPages,
 	removeImageBlock,
+	removeQrBlock,
 	removeShapeBlock,
 	removePage,
 	pageBackgroundFrom,
@@ -48,11 +51,14 @@ import {
 	setPoemBlocks,
 	setPoemField,
 	setPoemImageBlocks,
+	setPoemQrBlocks,
 	setPoemShapes,
 	updateImageBlock,
+	updateQrBlock,
 	updateShapeBlock,
 	updateTextBlock,
 	toggleImageBlockLock,
+	toggleQrBlockLock,
 	toggleTextBlockLock,
 	safetyMarginFrom,
 	stepIndex,
@@ -76,7 +82,7 @@ import {
 	printPixelsFor,
 } from "@/lib/imagens/limits";
 import { imageBoxFor } from "@/lib/image-adjust";
-import type { ImageBlock, ImageBlockPatch, PageImage } from "@/domain";
+import type { ImageBlock, ImageBlockPatch, PageImage, QrBlock, QrBlockPatch } from "@/domain";
 import { imageAltFrom, pageImageFrom } from "@/domain";
 import type { ZinePdfInput } from "@/lib/pdf";
 import {
@@ -184,6 +190,16 @@ export type ZineEditor = {
 		direction: "front" | "back"
 	) => void;
 	togglePoemImageBlockLock: (id: string, blockId: string) => void;
+	addPoemQrBlock: (id: string) => void;
+	removePoemQrBlock: (id: string, blockId: string) => void;
+	changePoemQrBlock: (id: string, blockId: string, patch: QrBlockPatch) => void;
+	changePoemQrBlocks: (id: string, blocks: QrBlock[]) => void;
+	movePoemQrBlockLayer: (
+		id: string,
+		blockId: string,
+		direction: "front" | "back"
+	) => void;
+	togglePoemQrBlockLock: (id: string, blockId: string) => void;
 	issues: DraftIssue[];
 	issuesOf: (step: ZineStep) => DraftIssue[];
 	statusOf: (step: ZineStep) => StepStatus;
@@ -999,6 +1015,124 @@ export function useZineEditor(
 		});
 	};
 
+	const addPoemQrBlock = (id: string): void => {
+		update((current) => {
+			const poema = poemPages(current.doc).find((page) => page.id === id);
+
+			if (!poema) {
+				return current;
+			}
+
+			const panel = previewPanelFor(current.format);
+			const baseZ =
+				Math.max(
+					-1,
+					...(poema.blocks ?? []).map((block) => block.z),
+					...(poema.shapes ?? []).map((shape) => shape.z),
+					...(poema.imageBlocks ?? []).map((block) => block.z),
+					...(poema.qrBlocks ?? []).map((block) => block.z)
+				) + 1;
+			const qrBlocks = addQrBlock(
+				poema.qrBlocks ?? [],
+				{ ...panel, inset: mmToPt(current.safetyMargin) },
+				baseZ
+			);
+
+			return { ...current, doc: setPoemQrBlocks(current.doc, id, qrBlocks) };
+		});
+	};
+
+	const removePoemQrBlock = (id: string, blockId: string): void => {
+		update((current) => {
+			const poema = poemPages(current.doc).find((page) => page.id === id);
+
+			if (!poema) {
+				return current;
+			}
+
+			return {
+				...current,
+				doc: setPoemQrBlocks(
+					current.doc,
+					id,
+					removeQrBlock(poema.qrBlocks ?? [], blockId)
+				),
+			};
+		});
+	};
+
+	const changePoemQrBlock = (
+		id: string,
+		blockId: string,
+		patch: QrBlockPatch
+	): void => {
+		update((current) => {
+			const poema = poemPages(current.doc).find((page) => page.id === id);
+
+			if (!poema) {
+				return current;
+			}
+
+			return {
+				...current,
+				doc: setPoemQrBlocks(
+					current.doc,
+					id,
+					updateQrBlock(poema.qrBlocks ?? [], blockId, patch)
+				),
+			};
+		});
+	};
+
+	const changePoemQrBlocks = (id: string, blocks: QrBlock[]): void => {
+		update((current) => ({
+			...current,
+			doc: setPoemQrBlocks(current.doc, id, blocks),
+		}));
+	};
+
+	const movePoemQrBlockLayer = (
+		id: string,
+		blockId: string,
+		direction: "front" | "back"
+	): void => {
+		update((current) => {
+			const poema = poemPages(current.doc).find((page) => page.id === id);
+
+			if (!poema) {
+				return current;
+			}
+
+			return {
+				...current,
+				doc: setPoemQrBlocks(
+					current.doc,
+					id,
+					moveQrBlockLayer(poema.qrBlocks ?? [], blockId, direction)
+				),
+			};
+		});
+	};
+
+	const togglePoemQrBlockLock = (id: string, blockId: string): void => {
+		update((current) => {
+			const poema = poemPages(current.doc).find((page) => page.id === id);
+
+			if (!poema) {
+				return current;
+			}
+
+			return {
+				...current,
+				doc: setPoemQrBlocks(
+					current.doc,
+					id,
+					toggleQrBlockLock(poema.qrBlocks ?? [], blockId)
+				),
+			};
+		});
+	};
+
 	const changePoemBlocks = (id: string, blocks: TextBlock[]): void => {
 		update((current) => ({
 			...current,
@@ -1041,6 +1175,7 @@ export function useZineEditor(
 				blocks: poem.blocks,
 				shapes: poem.shapes,
 				imageBlocks: poem.imageBlocks,
+				qrBlocks: poem.qrBlocks,
 				background: poem.background ?? draft.background,
 				image: images[poem.id] ?? null,
 			})),
@@ -1208,6 +1343,12 @@ export function useZineEditor(
 		changePoemImageBlocks,
 		movePoemImageBlockLayer,
 		togglePoemImageBlockLock,
+		addPoemQrBlock,
+		removePoemQrBlock,
+		changePoemQrBlock,
+		changePoemQrBlocks,
+		movePoemQrBlockLayer,
+		togglePoemQrBlockLock,
 		issues,
 		issuesOf,
 		statusOf,

@@ -4,7 +4,7 @@ import type { JSX } from "react";
 import { useEffect, useMemo, useState } from "react";
 import PageCanvas from "@/components/PageCanvas";
 import PaginaDesenhada from "@/components/PaginaDesenhada";
-import type { ImageBlock, PageImage, ShapeBlock, TextBlock, ZineFormat } from "@/domain";
+import type { ImageBlock, PageImage, QrBlock, ShapeBlock, TextBlock, ZineFormat } from "@/domain";
 import { resolveImageUrl, useImageUrl } from "@/hooks/useImageUrl";
 import type { FontId } from "@/lib/fonts";
 import {
@@ -34,6 +34,8 @@ type Props = {
 	shapes?: ShapeBlock[];
 	/** Imagens posicionadas no canvas livre. */
 	imageBlocks?: ImageBlock[];
+	/** Arquivos e links posicionados no canvas livre. */
+	qrBlocks?: QrBlock[];
 	/** Cor de fundo resolvida para esta pagina. */
 	background?: string;
 	/** Persiste a geometria dos blocos ajustada no canvas. */
@@ -42,6 +44,8 @@ type Props = {
 	onShapesChange?: (shapes: ShapeBlock[]) => void;
 	/** Persiste a geometria das imagens ajustada no canvas. */
 	onImageBlocksChange?: (imageBlocks: ImageBlock[]) => void;
+	/** Persiste a geometria dos arquivos ajustada no canvas. */
+	onQrBlocksChange?: (qrBlocks: QrBlock[]) => void;
 	/** Habilita o canvas de selecao, arraste e redimensionamento. */
 	editable?: boolean;
 	/** Numera os paineis, como o PDF faz quando a opcao esta ligada. */
@@ -79,10 +83,12 @@ export default function PoemPreview({
 	blocks,
 	shapes,
 	imageBlocks,
+	qrBlocks,
 	background,
 	onBlocksChange,
 	onShapesChange,
 	onImageBlocksChange,
+	onQrBlocksChange,
 	editable = false,
 	pageNumbers = false,
 	firstPage = 1,
@@ -135,7 +141,8 @@ export default function PoemPreview({
 					blocks,
 					shapes,
 					pageNumbers,
-					imageBlocks
+					imageBlocks,
+					qrBlocks
 				).map((page, index) =>
 					pageNumbers
 						? withPageNumber(page, firstPage + index, fonts.date)
@@ -155,6 +162,7 @@ export default function PoemPreview({
 			blocks,
 			shapes,
 			imageBlocks,
+			qrBlocks,
 			pageNumbers,
 			firstPage,
 		]
@@ -237,6 +245,28 @@ export default function PoemPreview({
 						y: element.clip.y,
 						width: element.clip.width,
 						height: element.clip.height,
+					};
+				})
+			);
+		}
+
+		if (onQrBlocksChange && qrBlocks && qrBlocks.length > 0) {
+			onQrBlocksChange(
+				qrBlocks.map((block) => {
+					const element = next.elements.find(
+						(item) => item.type === "qr" && item.id === block.id
+					);
+
+					if (!element || element.type !== "qr") {
+						return block;
+					}
+
+					return {
+						...block,
+						x: element.rect.x,
+						y: element.rect.y,
+						width: element.rect.width,
+						height: element.rect.height,
 					};
 				})
 			);

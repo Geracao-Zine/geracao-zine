@@ -9,6 +9,7 @@ import { useId, useRef, useState } from "react";
 import { DEFAULT_FONT_ID } from "@/lib/fonts";
 import type { FontId } from "@/lib/fonts";
 import { shapePoints } from "@/lib/shape-geometry";
+import { QR_LABEL_COLOR, QR_LABEL_SIZE, qrMatrix, qrRuns } from "@/lib/qr";
 import type { PanelLayout } from "@/lib/preview";
 import {
         DEFAULT_SNAP_THRESHOLD,
@@ -395,6 +396,72 @@ function CanvasElement({
                 style: { cursor: locked ? "not-allowed" : "move" },
         } as const;
 
+        if (element.type === "qr") {
+                const matrix = qrMatrix(element.content.value);
+                const qr = element.content.qr;
+                const runs = matrix ? qrRuns(matrix, qr) : [];
+                const label = element.content.label;
+
+                return (
+                        <g {...common}>
+                                <rect
+                                        x={element.rect.x}
+                                        y={element.rect.y}
+                                        width={element.rect.width}
+                                        height={element.rect.height}
+                                        fill="none"
+                                        stroke={selected ? SELECTION_COLOR : matrix ? "transparent" : "#a1a1aa"}
+                                        strokeDasharray={selected ? undefined : "4 4"}
+                                        strokeWidth={selected ? 1.5 : 1}
+                                        pointerEvents="none"
+                                />
+                                {runs.length > 0 ? (
+                                        <>
+                                                <rect
+                                                        x={qr.x}
+                                                        y={qr.y}
+                                                        width={qr.width}
+                                                        height={qr.height}
+                                                        fill="#ffffff"
+                                                />
+                                                {runs.map((run, runIndex) => (
+                                                        <rect
+                                                                key={`qr-run-${runIndex}`}
+                                                                x={run.x}
+                                                                y={run.y}
+                                                                width={run.width}
+                                                                height={run.height}
+                                                                fill="#000000"
+                                                        />
+                                                ))}
+                                                {label ? (
+                                                        <text
+                                                                x={qr.x + qr.width / 2}
+                                                                y={qr.y + qr.height + QR_LABEL_SIZE + 4}
+                                                                textAnchor="middle"
+                                                                fontSize={QR_LABEL_SIZE}
+                                                                fill={gray(QR_LABEL_COLOR)}
+                                                        >
+                                                                {label}
+                                                        </text>
+                                                ) : null}
+                                        </>
+                                ) : (
+                                        <text
+                                                x={element.rect.x + element.rect.width / 2}
+                                                y={element.rect.y + element.rect.height / 2}
+                                                textAnchor="middle"
+                                                fontSize={10}
+                                                fill="#71717a"
+                                        >
+                                                QR
+                                        </text>
+                                )}
+                                <LockBadge element={element} rect={element.rect} />
+                        </g>
+                );
+        }
+
         if (element.type === "image") {
                 const frame = elementFrameRect(element);
 
@@ -633,6 +700,12 @@ function ariaLabel(element: PanelElement, index: number): string {
 
         if (element.type === "rule") {
                 return `Divisória ${number}: arraste para mover${sufixo}`;
+        }
+
+        if (element.type === "qr") {
+                const nome = element.content.label || "arquivo";
+
+                return `QR code de ${nome} ${number}: arraste para mover${sufixo}`;
         }
 
         return `Texto ${number}: ${element.content.lines[0]?.text ?? "vazio"}${sufixo}`;

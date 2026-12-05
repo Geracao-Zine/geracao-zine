@@ -30,6 +30,27 @@ export {
         toggleImageBlockLock,
         updateImageBlock,
 } from "./image-block.ts";
+export type { QrBlock, QrBlockArea, QrBlockPatch } from "./qr-block.ts";
+export {
+        DEFAULT_QR_BLOCK_HEIGHT,
+        DEFAULT_QR_BLOCK_WIDTH,
+        QR_LABEL_MAX_LENGTH,
+        QR_URL_MAX_LENGTH,
+        addQrBlock,
+        createQrBlock,
+        moveQrBlockLayer,
+        nextQrBlockId,
+        nextQrBlockZ,
+        placeQrBlock,
+        qrBlockFrom,
+        qrBlocksFrom,
+        qrLabelFrom,
+        qrUrlFrom,
+        qrUrlTextFrom,
+        removeQrBlock,
+        toggleQrBlockLock,
+        updateQrBlock,
+} from "./qr-block.ts";
 export type {
         ShapeArea,
         ShapeBlock,
@@ -103,6 +124,7 @@ export {
 	setPoemBlocks,
 	setPoemField,
 	setPoemImageBlocks,
+	setPoemQrBlocks,
 	setPoemShapes,
 } from "./zine.ts";
 export type { PageBackgroundPreset } from "./page-color.ts";

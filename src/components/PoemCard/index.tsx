@@ -6,6 +6,8 @@ import type {
         ImageBlockPatch,
         PageField,
         PageImage,
+        QrBlock,
+        QrBlockPatch,
         ShapeBlock,
         ShapeBlockPatch,
         ShapeKind,
@@ -17,6 +19,9 @@ import {
 	IMAGE_ALT_MAX_LENGTH,
 	MAX_SHAPE_THICKNESS,
 	MIN_SHAPE_THICKNESS,
+	QR_LABEL_MAX_LENGTH,
+	QR_URL_MAX_LENGTH,
+	qrUrlFrom,
 	shapeLabel,
 } from "@/domain";
 import SeletorDeCor from "@/components/SeletorDeCor";
@@ -59,6 +64,7 @@ type Props = {
 	blocks: TextBlock[];
 	shapes: ShapeBlock[];
 	imageBlocks: ImageBlock[];
+	qrBlocks: QrBlock[];
 	onAddBlock: (id: string, kind: TextBlockKind) => void;
 	onApplyTemplate: (id: string) => Promise<void>;
 	onBlockTextChange: (id: string, blockId: string, text: string) => void;
@@ -81,6 +87,15 @@ type Props = {
 		direction: "front" | "back"
 	) => void;
 	onImageBlockLockToggle: (id: string, blockId: string) => void;
+	onAddQrBlock: (id: string) => void;
+	onRemoveQrBlock: (id: string, blockId: string) => void;
+	onQrBlockChange: (id: string, blockId: string, patch: QrBlockPatch) => void;
+	onQrBlockLayerChange: (
+		id: string,
+		blockId: string,
+		direction: "front" | "back"
+	) => void;
+	onQrBlockLockToggle: (id: string, blockId: string) => void;
 	biblioteca: BibliotecaDeBlocos;
 };
 
@@ -119,6 +134,7 @@ export default function PoemCard({
 	onBlockLockToggle,
 	shapes,
 	imageBlocks,
+	qrBlocks,
 	onAddShape,
 	onRemoveShape,
 	onShapeChange,
@@ -127,6 +143,11 @@ export default function PoemCard({
 	onImageBlockChange,
 	onImageBlockLayerChange,
 	onImageBlockLockToggle,
+	onAddQrBlock,
+	onRemoveQrBlock,
+	onQrBlockChange,
+	onQrBlockLayerChange,
+	onQrBlockLockToggle,
 	biblioteca,
 }: Props): JSX.Element {
 	const confirmar = useConfirmar();
@@ -251,6 +272,7 @@ export default function PoemCard({
 			{blocks.length === 0 &&
 			shapes.length === 0 &&
 			imageBlocks.length === 0 &&
+			qrBlocks.length === 0 &&
 			!title.trim() &&
 			!subtitle.trim() &&
 			!date &&
@@ -450,6 +472,131 @@ export default function PoemCard({
 								/>
 							</div>
 						))}
+					</div>
+				) : null}
+			</details>
+
+			<details className="mt-3 text-xs">
+				<summary className="cursor-pointer font-semibold text-[var(--muted)] hover:text-[var(--accent)]">
+					Arquivos e links ({qrBlocks.length})
+				</summary>
+
+				<div className="mt-2 flex flex-wrap gap-2">
+					<button
+						type="button"
+						onClick={() => onAddQrBlock(id)}
+						className="rounded border border-zinc-300 px-2 py-1 hover:border-purple-600 cursor-pointer dark:border-zinc-600"
+					>
+						+ Arquivo
+					</button>
+				</div>
+
+				<p className="mt-2 leading-relaxed text-[var(--muted)]">
+					No papel, o QR code abre o link. No PDF digital, o mesmo link também
+					vai como anexo. O arquivo original não é embutido.
+				</p>
+
+				{qrBlocks.length > 0 ? (
+					<div className="mt-2 max-h-56 space-y-2 overflow-auto pr-1">
+						{qrBlocks.map((block) => {
+							const link = qrUrlFrom(block.url);
+
+							return (
+								<div
+									key={block.id}
+									className="rounded-lg border border-zinc-200 p-2 dark:border-zinc-600"
+								>
+									<div className="flex flex-wrap items-center justify-between gap-2">
+										<span className="font-semibold text-[var(--muted)]">
+											Arquivo{block.locked ? " · travado" : ""}
+										</span>
+										<div className="flex items-center gap-2">
+											<button
+												type="button"
+												onClick={() =>
+													onQrBlockLayerChange(id, block.id, "back")
+												}
+												aria-label="Enviar arquivo para trás"
+												className="text-[var(--muted)] hover:text-[var(--accent)] cursor-pointer"
+											>
+												Trás
+											</button>
+											<button
+												type="button"
+												onClick={() =>
+													onQrBlockLayerChange(id, block.id, "front")
+												}
+												aria-label="Trazer arquivo para frente"
+												className="text-[var(--muted)] hover:text-[var(--accent)] cursor-pointer"
+											>
+												Frente
+											</button>
+											<button
+												type="button"
+												onClick={() => onQrBlockLockToggle(id, block.id)}
+												aria-pressed={block.locked}
+												className="text-[var(--muted)] hover:text-[var(--accent)] cursor-pointer"
+											>
+												{block.locked ? "Destravar" : "Travar"}
+											</button>
+											<button
+												type="button"
+												onClick={() => onRemoveQrBlock(id, block.id)}
+												aria-label="Remover arquivo do layout"
+												className="text-[var(--muted)] hover:text-red-500 cursor-pointer"
+											>
+												Remover
+											</button>
+										</div>
+									</div>
+
+									<label
+										className="mt-2 block text-[var(--muted)]"
+										htmlFor={`qr-label-${id}-${block.id}`}
+									>
+										Texto abaixo do QR code
+									</label>
+									<input
+										id={`qr-label-${id}-${block.id}`}
+										maxLength={QR_LABEL_MAX_LENGTH}
+										value={block.label}
+										onChange={(e) =>
+											onQrBlockChange(id, block.id, { label: e.target.value })
+										}
+										placeholder="Ex.: Ouça o poema"
+										className={`mt-1 w-full rounded border border-zinc-200 px-2 py-1 text-sm dark:border-zinc-600 ${FIELD_CLASS}`}
+									/>
+
+									<label
+										className="mt-2 block text-[var(--muted)]"
+										htmlFor={`qr-url-${id}-${block.id}`}
+									>
+										Link público
+									</label>
+									<input
+										id={`qr-url-${id}-${block.id}`}
+										type="url"
+										maxLength={QR_URL_MAX_LENGTH}
+										value={block.url}
+										onChange={(e) =>
+											onQrBlockChange(id, block.id, { url: e.target.value })
+										}
+										placeholder="https://..."
+										aria-invalid={!link}
+										aria-describedby={`qr-url-${id}-${block.id}-aviso`}
+										className={`mt-1 w-full rounded border px-2 py-1 text-sm dark:border-zinc-600 ${FIELD_CLASS} ${link ? "border-zinc-200" : "border-red-400"}`}
+									/>
+									<p
+										id={`qr-url-${id}-${block.id}-aviso`}
+										className={link ? "mt-1 text-[var(--muted)]" : "mt-1 text-red-600"}
+									>
+										{link
+											? `O QR code aponta para ${link}.`
+											: "Informe um link http ou https para gerar o QR code."}
+									</p>
+								</div>
+							);
+						})}
 					</div>
 				) : null}
 			</details>

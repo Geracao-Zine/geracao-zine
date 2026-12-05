@@ -26,6 +26,7 @@ import {
 } from "./page-color.ts";
 import type { PoemPage, ZineDoc } from "./zine.ts";
 import { imageBlocksFrom } from "./image-block.ts";
+import { qrBlocksFrom, qrUrlFrom } from "./qr-block.ts";
 import { shapeBlocksFrom } from "./shape-block.ts";
 import type { TextBlock } from "./text-block.ts";
 import { textBlockHasText, textBlocksFrom } from "./text-block.ts";
@@ -393,6 +394,7 @@ function parseDoc(
 		const blocks = keepLayout ? textBlocksFrom(page.blocks) : [];
 		const shapes = keepLayout ? shapeBlocksFrom(page.shapes) : [];
 		const imageBlocks = keepLayout ? imageBlocksFrom(page.imageBlocks) : [];
+		const qrBlocks = keepLayout ? qrBlocksFrom(page.qrBlocks) : [];
 		const background = pageBackgroundOrNull(page.background);
 		const poem: PoemPage = { id, kind: "poem", ...fields };
 
@@ -406,6 +408,10 @@ function parseDoc(
 
 		if (imageBlocks.length > 0) {
 			poem.imageBlocks = imageBlocks;
+		}
+
+		if (qrBlocks.length > 0) {
+			poem.qrBlocks = qrBlocks;
 		}
 
 		if (background) {
@@ -606,9 +612,11 @@ export function draftIssues(
 	poems.forEach((poem, index) => {
 		const blocks = poem.blocks ?? [];
 		const shapes = poem.shapes ?? [];
+		const qrBlocks = poem.qrBlocks ?? [];
 		const fora = [
 			...blocks.filter((block) => outsideSafety(block, panel, inset)),
 			...shapes.filter((shape) => outsideSafety(shape, panel, inset)),
+			...qrBlocks.filter((block) => outsideSafety(block, panel, inset)),
 		].length;
 
 		if (fora > 0) {
@@ -618,6 +626,20 @@ export function draftIssues(
 					fora === 1
 						? `1 elemento fora da margem de segurança na poesia ${index + 1}`
 						: `${fora} elementos fora da margem de segurança na poesia ${index + 1}`,
+				severity: "warning",
+				step: "poems",
+			});
+		}
+
+		const semLink = qrBlocks.filter((block) => !qrUrlFrom(block.url)).length;
+
+		if (semLink > 0) {
+			issues.push({
+				id: `poem-qr-link-${poem.id}`,
+				message:
+					semLink === 1
+						? `1 arquivo sem link válido na poesia ${index + 1}`
+						: `${semLink} arquivos sem link válido na poesia ${index + 1}`,
 				severity: "warning",
 				step: "poems",
 			});

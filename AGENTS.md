@@ -604,3 +604,24 @@ Regras que os testes de `tests/migrar-rascunho.test.mjs` travam:
 - A marca de "houve escrita sem conta" é feita no callback do debounce, não em
   efeito: `setState` síncrono dentro de efeito é erro de lint neste projeto
   (`Calling setState synchronously within an effect`).
+
+## Blocos de arquivo com QR code
+
+O `QrBlock` não guarda bytes de arquivo: guarda um link público e um rótulo
+curto. No papel o leitor aponta a câmera; no PDF digital o mesmo link vira um
+atalho anexado (`link-N.url`), então as duas saídas nunca divergem. Isso evita
+inflar o PDF e contorna o limite de tamanho de anexo dos leitores.
+
+A validação acontece no desenho, não na digitação. `qrUrlFrom` aceita apenas
+`http` e `https`; enquanto o autor edita, o texto cru fica no bloco e o preview
+mostra um espaço reservado. O rascunho avisa com `poem-qr-link-<id>` quando o
+link não é válido.
+
+Preview, canvas e PDF compartilham a geometria de `src/lib/pdf/qr-block.ts`:
+`qrBlockRect` reserva a faixa do rótulo e devolve o quadrado do QR em
+`content.qr`. `src/lib/qr.ts` gera a matriz e junta módulos vizinhos em
+retângulos (`qrRuns`), com a zona de silêncio já embutida. O PDF desenha os
+mesmos retângulos, inclusive em painéis girados.
+
+`tests/qr-block.test.mjs` cobre normalização de URL, rascunho, geometria,
+zona de silêncio, anexos distintos no PDF e o aviso de link inválido.

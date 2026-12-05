@@ -71,6 +71,42 @@ export default function PaginaDesenhada({
 				/>
 			) : null}
 			{panelDrawables(layout).map((item, itemIndex) => {
+				if (item.kind === "qr") {
+					return (
+						<g key={`qr-${itemIndex}`}>
+							<rect
+								x={item.x}
+								y={item.y}
+								width={item.width}
+								height={item.height}
+								fill="#ffffff"
+							/>
+							{item.runs.map((run, runIndex) => (
+								<rect
+									key={`qr-${itemIndex}-${runIndex}`}
+									x={run.x}
+									y={run.y}
+									width={run.width}
+									height={run.height}
+									fill="#000000"
+								/>
+							))}
+							{item.label ? (
+								<text
+									x={item.labelX}
+									y={item.labelY}
+									textAnchor="middle"
+									fontSize={item.labelSize}
+									fill={gray(item.labelColor)}
+									xmlSpace="preserve"
+								>
+									{item.label}
+								</text>
+							) : null}
+						</g>
+					);
+				}
+
 				if (item.kind === "image") {
 					const url =
 						item.assetId === image?.assetId && fallbackUrl
