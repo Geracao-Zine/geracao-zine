@@ -21,6 +21,7 @@ const { templateFor, panelSize } = await import("../src/lib/pdf/templates.ts");
 const { IMAGE_ALT_MAX_LENGTH, imageAltFrom, pageImageFrom } = await import(
         "../src/domain/image.ts"
 );
+const { IMAGE_MAX_PER_ZINE, PDF_MAX_BYTES } = await import("../src/lib/imagens/limits.ts");
 
 const Tabela = new Uint32Array(256);
 
@@ -68,6 +69,44 @@ function png(width, height) {
         for (let y = 0; y < height; y += 1) {
                 const linha = Buffer.alloc(1 + width * 3);
                 linha[0] = 0;
+                linhas.push(linha);
+        }
+
+        return new Uint8Array(
+                Buffer.concat([
+                        Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+                        chunk("IHDR", ihdr),
+                        chunk("IDAT", deflateSync(Buffer.concat(linhas))),
+                        chunk("IEND", Buffer.alloc(0)),
+                ])
+        );
+}
+
+/** PNG RGB com ruido deterministico: comprime mal, como uma foto cheia de detalhe. */
+function pngRuidoso(width, height) {
+        const ihdr = Buffer.alloc(13);
+        ihdr.writeUInt32BE(width, 0);
+        ihdr.writeUInt32BE(height, 4);
+        ihdr[8] = 8;
+        ihdr[9] = 2;
+
+        const linhas = [];
+        let semente = 0x9e3779b9;
+        const proximo = () => {
+                semente = (Math.imul(semente, 1664525) + 1013904223) >>> 0;
+                return semente >>> 24;
+        };
+
+        for (let y = 0; y < height; y += 1) {
+                const linha = Buffer.alloc(1 + width * 3);
+                linha[0] = 0;
+
+                for (let x = 0; x < width; x += 1) {
+                        linha[1 + x * 3] = proximo();
+                        linha[2 + x * 3] = proximo();
+                        linha[3 + x * 3] = proximo();
+                }
+
                 linhas.push(linha);
         }
 
@@ -285,6 +324,35 @@ test("o PDF embute a imagem do poema", async () => {
         // recurso que o PDF ja carrega por conta propria.
         assert.equal(temImagem(await PDFDocument.load(semImagem)), false);
         assert.equal(temImagem(await PDFDocument.load(comImagem)), true);
+});
+
+test("o PDF com o limite de imagens fica abaixo do teto", async () => {
+        resetImageStore();
+        const bytes = pngRuidoso(600, 600);
+        const poems = [];
+        const images = new Map();
+
+        for (let indice = 0; indice < IMAGE_MAX_PER_ZINE; indice += 1) {
+                const assetId = putImage(bytes, "image/png");
+                images.set(assetId, bytes);
+                poems.push({
+                        ...pagina,
+                        id: `page-${indice + 1}`,
+                        title: `Poesia ${indice + 1}`,
+                        image: imagem({ assetId }),
+                });
+        }
+
+        const saida = await generateZinePdf({ ...cenarioBase, poems, images });
+
+        assert.ok(
+                saida.byteLength > 8 * 1024 * 1024,
+                `PDF de ${saida.byteLength} bytes ficou pequeno demais para exercitar o teto`
+        );
+        assert.ok(
+                saida.byteLength < PDF_MAX_BYTES,
+                `PDF de ${saida.byteLength} bytes passou do teto de ${PDF_MAX_BYTES}`
+        );
 });
 
 test("o PDF guarda a descricao da imagem como texto alternativo", async () => {

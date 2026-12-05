@@ -64,6 +64,12 @@ import { downloadBlob } from "@/lib/download";
 import { zineFileName } from "@/lib/zine-file-name";
 import { loadImageBytesFor } from "@/lib/image-store";
 import { enviarImagem } from "@/lib/imagens/client";
+import {
+	mensagemLimiteImagens,
+	podeAdicionarImagem,
+	printPixelsFor,
+} from "@/lib/imagens/limits";
+import { imageBoxFor } from "@/lib/image-adjust";
 import type { PageImage } from "@/domain";
 import { imageAltFrom, pageImageFrom } from "@/domain";
 import type { ZinePdfInput } from "@/lib/pdf";
@@ -451,7 +457,20 @@ export function useZineEditor(
 	 * de upload nao mexe no estado.
 	 */
 	const setPoemImage = async (id: string, file: File): Promise<void> => {
-		const resultado = await enviarImagem(file);
+		if (!podeAdicionarImagem(images, id)) {
+			toast.error(mensagemLimiteImagens());
+			return;
+		}
+
+		const painel = layout.panel ?? previewPanelFor(draft.format);
+		const inset = layout.inset ?? mmToPt(draft.safetyMargin);
+		const caixa =
+			id === COVER_PAGE_ID
+				? painel
+				: imageBoxFor(painel.width, painel.height, inset, draft.pageNumbers);
+		const alvo = printPixelsFor(caixa.width, caixa.height);
+
+		const resultado = await enviarImagem(file, alvo);
 
 		if (!resultado.ok) {
 			toast.error(resultado.motivo);
@@ -554,10 +573,20 @@ export function useZineEditor(
 	};
 
 	const removePoem = (id: string): void => {
-		update((current) => ({
-			...current,
-			doc: removePage(current.doc, id),
-		}));
+		update((current) => {
+			const images = { ...current.images };
+			const imageDescriptions = { ...current.imageDescriptions };
+
+			delete images[id];
+			delete imageDescriptions[id];
+
+			return {
+				...current,
+				doc: removePage(current.doc, id),
+				images,
+				imageDescriptions,
+			};
+		});
 	};
 
 	const movePoem = (id: string, direction: -1 | 1): void => {

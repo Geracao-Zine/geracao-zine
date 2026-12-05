@@ -69,6 +69,14 @@ test("remover poesia pede confirmacao no wizard", () => {
 	);
 });
 
+test("remover poesia limpa a imagem e a descricao da pagina", () => {
+        assert.match(
+                hook,
+                /const removePoem = \(id: string\): void => \{[\s\S]*?delete images\[id\];[\s\S]*?delete imageDescriptions\[id\];/,
+                "imagem de pagina removida nao pode continuar contando no limite do zine"
+        );
+});
+
 test("comecar um novo zine tambem confirma antes de apagar", () => {
 	assert.match(
 		wizard,

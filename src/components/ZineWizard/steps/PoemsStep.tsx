@@ -14,6 +14,7 @@ import type {
 	ZineDoc,
 	ZineFormat,
 } from "@/domain";
+import { IMAGE_MAX_PER_ZINE } from "@/lib/imagens/limits";
 import type { BibliotecaDeBlocos } from "@/lib/blocos/types";
 import PoemGrid from "./PoemGrid";
 
@@ -84,6 +85,8 @@ export default function PoemsStep({
 	onShapeChange,
 	biblioteca,
 }: Props): JSX.Element {
+	const imagensUsadas = Object.keys(images).length;
+
 	return (
 		<div className="space-y-8">
 			<section className="space-y-2" aria-live="polite">
@@ -104,6 +107,13 @@ export default function PoemsStep({
 					value={background}
 					onChange={onBackgroundChange}
 				/>
+			</section>
+
+			<section className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-zinc-200 px-4 py-3 text-sm dark:border-zinc-800">
+				<span className="font-semibold">Imagens do zine</span>
+				<span className="text-[var(--muted)]">
+					{imagensUsadas} de {IMAGE_MAX_PER_ZINE}
+				</span>
 			</section>
 
 			<PoemGrid

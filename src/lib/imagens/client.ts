@@ -3,8 +3,13 @@ import {
         IMAGE_MAX_BYTES,
         IMAGE_MAX_BYTES_LABEL,
         IMAGE_MAX_DIMENSION,
+        IMAGE_MAX_INPUT_BYTES,
+        IMAGE_MAX_INPUT_BYTES_LABEL,
         IMAGE_MAX_PIXELS,
+        printPixelsFor,
 } from "./limits.ts";
+import type { PrintPixels } from "./limits.ts";
+import { recomporParaImpressao } from "./recompose.ts";
 import type {
         ResultadoEnvioImagem,
         ResultadoRemocaoImagem,
@@ -12,6 +17,8 @@ import type {
 } from "./types.ts";
 
 const MENSAGEM_FALHA = "Não foi possível enviar a imagem. Tente novamente.";
+const MENSAGEM_RECOMPOSICAO = `A imagem continua acima de ${IMAGE_MAX_BYTES_LABEL} depois do ajuste para impressão. Use uma foto menor.`;
+const ALVO_PADRAO = printPixelsFor(595.28, 841.89);
 
 const MENSAGENS: Record<string, string> = {
         nao_autenticado: "Entre na sua conta para enviar imagens.",
@@ -71,13 +78,23 @@ function imagemDoCorpo(value: unknown): UploadedImage | null {
  */
 export async function enviarImagem(
         file: File,
+        target: PrintPixels = ALVO_PADRAO,
         fetcher: typeof fetch = fetch
 ): Promise<ResultadoEnvioImagem> {
-        if (file.size > IMAGE_MAX_BYTES) {
-                return { ok: false, motivo: `A imagem pode ter no máximo ${IMAGE_MAX_BYTES_LABEL}.` };
+        if (file.size > IMAGE_MAX_INPUT_BYTES) {
+                return {
+                        ok: false,
+                        motivo: `A imagem pode ter no máximo ${IMAGE_MAX_INPUT_BYTES_LABEL}.`,
+                };
         }
 
-        const bytes = new Uint8Array(await file.arrayBuffer());
+        const preparada = await recomporParaImpressao(file, target.width, target.height);
+
+        if (preparada.size > IMAGE_MAX_BYTES) {
+                return { ok: false, motivo: MENSAGEM_RECOMPOSICAO, codigo: "imagem_grande" };
+        }
+
+        const bytes = new Uint8Array(await preparada.arrayBuffer());
         const tamanho = naturalSize(bytes);
 
         if (!tamanho) {
@@ -93,7 +110,7 @@ export async function enviarImagem(
         }
 
         const corpo = new FormData();
-        corpo.append("arquivo", file);
+        corpo.append("arquivo", preparada);
 
         try {
                 const resposta = await fetcher("/api/imagens", {

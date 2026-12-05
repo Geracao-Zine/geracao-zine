@@ -39,6 +39,7 @@ O projeto está em desenvolvimento ativo. O roadmap completo, com fases, tarefas
 - Ajuste automático de fonte por área limitada, com página de continuação identificada.
 - Imagem no PDF, como capa e nas poesias, com upload persistente no storage S3/R2 (fallback local em desenvolvimento).
 - Ajuste de imagem com alças, proporção travada por padrão, modo livre avisado e recorte por arraste dentro da moldura.
+- Limites de imagem: até 16 por zine e 4 MB por arquivo depois da recomposição para 300 dpi, feita antes de gravar.
 - Aviso de resolução efetiva: imagem pequena ampliada mostra o dpi calculado e avisa abaixo de 300 dpi.
 - Login com Google, sessão em cookie e tabela de usuários no Postgres.
 - Rascunho local com debounce e espelhamento automático na conta para quem está logado.

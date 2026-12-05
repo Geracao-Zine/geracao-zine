@@ -362,6 +362,20 @@ abrir faixa branca na moldura. `panPatch` move so o deslocamento, sem tocar em
 ao centro. Arrastar a moldura no `AjusteDeImagem` aplica `panPatch`; o preview e
 o PDF recortam pelo mesmo `imageClip`.
 
+## Limites de imagem
+
+`src/lib/imagens/limits.ts` concentra os tetos: 4 MB por arquivo depois da
+recomposicao, 20 MB para o original, 16 imagens por zine e 300 dpi para o alvo de
+impressao. `podeAdicionarImagem` permite trocar a imagem da mesma pagina sem
+contar uma nova; `mensagemLimiteImagens` e usada no toast.
+
+`recomporParaImpressao` roda no navegador antes do upload: calcula o alvo com
+`printTargetSize` (nunca amplia), redesenha no canvas e recomprime JPEG em
+qualidade 0.82. O alvo vem do painel da dobra ou da faixa da poesia via
+`printPixelsFor` + `imageBoxFor`. `enviarImagem` recompoe antes de checar os 4 MB;
+o servidor continua validando bytes e dimensoes. O teste de teto do PDF gera 16
+imagens de ruido e exige menos de 32 MB.
+
 ## Hooks que medem com fontes reais
 
 `usePaginasDoZine` mede o zine inteiro (capa + poesias) uma vez e devolve as

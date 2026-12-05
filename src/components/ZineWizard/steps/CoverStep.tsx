@@ -10,6 +10,7 @@ import { IMAGE_ALT_MAX_LENGTH } from "@/domain";
 import { useImageUrl } from "@/hooks/useImageUrl";
 import type { FontId } from "@/lib/fonts";
 import { FONTS } from "@/lib/fonts";
+import { IMAGE_MAX_INPUT_BYTES_LABEL, IMAGE_MAX_PER_ZINE } from "@/lib/imagens/limits";
 import { coverPrintResolution } from "@/lib/print-resolution";
 import { previewPanelFor } from "@/lib/preview";
 
@@ -159,7 +160,9 @@ export default function CoverStep({
 							}}
 						/>
 						<p className="max-w-sm text-xs text-[var(--muted)]">
-							PNG ou JPEG. A imagem é enviada ao armazenamento e fica salva no rascunho.
+							PNG ou JPEG, até {IMAGE_MAX_INPUT_BYTES_LABEL} no original. A imagem é ajustada
+							para impressão e fica salva no rascunho. O zine aceita até {IMAGE_MAX_PER_ZINE}{" "}
+							imagens.
 						</p>
 						{image ? (
 							<button
