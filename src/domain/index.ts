@@ -7,6 +7,7 @@ export {
 	hasDrawableSize,
 	imageAltFrom,
 	pageImageFrom,
+	pageImagesFrom,
 } from "./image.ts";
 export { EMPTY_PAGE_FIELDS, pageFieldsFrom } from "./page.ts";
 export type {

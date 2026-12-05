@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { Cover, PoemPage, ZineFormat } from "@/domain";
+import type { Cover, PageImage, PoemPage, ZineFormat } from "@/domain";
 import { formatIsoDate } from "@/domain";
 import type { FontId } from "@/lib/fonts";
 import { layoutPreview, loadPanelFonts, previewPanelFor, withPageNumber } from "@/lib/preview";
@@ -13,6 +13,8 @@ export type PaginaDoZine = {
 	/** Nome curto para o anuncio do carrossel e para o rotulo dos pontos. */
 	label: string;
 	font: FontId;
+	/** Imagem desta pagina, quando a pagina tem uma. */
+	image: PageImage | null;
 };
 
 type Estado = { chave: string; paginas: PaginaDoZine[] };
@@ -24,6 +26,8 @@ type Entrada = {
 	safetyMargin: number;
 	pageNumbers: boolean;
 	background: string;
+	images: Record<string, PageImage>;
+	coverImage: PageImage | null;
 };
 
 const VAZIO: PaginaDoZine[] = [];
@@ -49,15 +53,26 @@ export function usePaginasDoZine(
 	format: ZineFormat,
 	safetyMargin: number,
 	pageNumbers: boolean,
-	background: string
+	background: string,
+	images: Record<string, PageImage> = {},
+	coverImage: PageImage | null = null
 ): PaginaDoZine[] {
 	const [estado, setEstado] = useState<Estado | null>(null);
-	const chave = JSON.stringify([cover, poems, format, safetyMargin, pageNumbers, background]);
+	const chave = JSON.stringify([
+		cover,
+		poems,
+		format,
+		safetyMargin,
+		pageNumbers,
+		background,
+		images,
+		coverImage,
+	]);
 
 	// Congela as entradas por conteudo: `chave` e a unica dependencia do efeito,
 	// entao ele nao pode enxergar objetos novos recriados pelo pai a cada render.
 	const entrada = useMemo<Entrada>(
-		() => ({ cover, poems, format, safetyMargin, pageNumbers, background }),
+		() => ({ cover, poems, format, safetyMargin, pageNumbers, background, images, coverImage }),
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[chave]
 	);
@@ -71,6 +86,8 @@ export function usePaginasDoZine(
 			safetyMargin: margem,
 			pageNumbers: numerar,
 			background: fundo,
+			images: imagens,
+			coverImage: imagemDaCapa,
 		} = entrada;
 		const painel = previewPanelFor(dobra);
 
@@ -90,11 +107,20 @@ export function usePaginasDoZine(
 					},
 					{ ...fontesDoTitulo, subtitle: fontesDoAutor.subtitle },
 					painel,
-					margem
+					margem,
+					imagemDaCapa
 				)[0];
 
 				const paginas: PaginaDoZine[] = capa
-					? [{ key: "capa", layout: capa, label: "Capa", font: capaDoZine.titleFont }]
+					? [
+							{
+								key: "capa",
+								layout: capa,
+								label: "Capa",
+								font: capaDoZine.titleFont,
+								image: imagemDaCapa,
+							},
+						]
 					: [];
 
 				let numero = 1;
@@ -111,7 +137,7 @@ export function usePaginasDoZine(
 						fontesDoTitulo,
 						painel,
 						margem,
-						null,
+						imagens[poem.id] ?? null,
 						poem.blocks,
 						poem.shapes,
 						numerar
@@ -131,6 +157,7 @@ export function usePaginasDoZine(
 									? `Pagina ${atual} - ${titulo}`
 									: `Continuacao ${posicao} - pagina ${atual}`,
 							font: capaDoZine.titleFont,
+							image: imagens[poem.id] ?? null,
 						});
 					});
 

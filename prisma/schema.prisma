@@ -59,6 +59,7 @@ model User {
   zines       Zine[]
   favorites   Favorite[]
   savedBlocks SavedBlock[]
+  images      ImageAsset[]
   /// Relacoes de seguir: quem este usuario segue e quem o segue.
   following Follow[]   @relation("Following")
   followers Follow[]   @relation("Followers")
@@ -125,6 +126,30 @@ model SavedBlock {
 
   @@index([ownerId])
   @@map("saved_blocks")
+}
+
+/// Imagem enviada por um autor.
+///
+/// Os bytes ficam no bucket S3/R2; esta tabela guarda so o que o app precisa
+/// para autorizar a leitura e montar o layout: dono, chave opaca, tipo real,
+/// dimensoes e tamanho. A chave nao e uma URL publica e nao revela o id do
+/// zine: o mesmo asset pode ser referenciado por mais de uma pagina.
+model ImageAsset {
+  id         String   @id @default(uuid()) @db.Uuid
+  ownerId    String   @db.Uuid
+  storageKey String   @unique
+  /// Tipo detectado pelos bytes (`image/png` ou `image/jpeg`), nunca pelo
+  /// `Content-Type` enviado pelo navegador.
+  mime       String
+  width      Int
+  height     Int
+  byteSize   Int
+  createdAt  DateTime @default(now())
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
+  @@map("image_assets")
 }
 
 /// Zine que alguem marcou para achar depois.

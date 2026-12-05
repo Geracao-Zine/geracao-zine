@@ -13,7 +13,7 @@ import Curtidas from "@/components/Curtidas";
 import PaginaDesenhada from "@/components/PaginaDesenhada";
 import { useSession } from "@/hooks/useSession";
 import { usePaginasDoZine } from "@/hooks/usePaginasDoZine";
-import { poemPages, type ZineDraft } from "@/domain";
+import { COVER_PAGE_ID, poemPages, type ZineDraft } from "@/domain";
 import {
         alternarFavorito,
         draftDoZine,
@@ -177,7 +177,7 @@ export default function LerZinePage(): JSX.Element {
                                         </p>
                                 ) : null}
 
-                                <LeituraDoZine draft={draft} poems={poems} />
+                                <LeituraDoZine draft={draft} poems={poems} zineId={zine.id} />
 
                                 {/* Abaixo do zine, como no pedido: depois da leitura,
                                    junto do fim do conteudo e nao do cabecalho. */}
@@ -205,9 +205,11 @@ export default function LerZinePage(): JSX.Element {
 function LeituraDoZine({
         poems,
         draft,
+        zineId,
 }: {
         poems: ReturnType<typeof poemPages>;
         draft: ZineDraft;
+        zineId: string;
 }): JSX.Element {
         const paginas = usePaginasDoZine(
                 draft.cover,
@@ -215,7 +217,9 @@ function LeituraDoZine({
                 draft.format,
                 draft.safetyMargin,
                 draft.pageNumbers,
-                draft.background
+                draft.background,
+                draft.images,
+                draft.images[COVER_PAGE_ID] ?? null
         );
 
         if (poems.length === 0) {
@@ -238,6 +242,8 @@ function LeituraDoZine({
                                         layout={pagina.layout}
                                         label={pagina.label}
                                         font={pagina.font}
+                                        image={pagina.image}
+                                        zineId={zineId}
                                 />
                         ))}
                 </CarrosselDoZine>

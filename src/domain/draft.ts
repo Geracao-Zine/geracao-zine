@@ -16,7 +16,7 @@ import {
 	safetyMarginFrom,
 } from "./print.ts";
 import type { PageImage } from "./image.ts";
-import { imageAltFrom } from "./image.ts";
+import { imageAltFrom, pageImagesFrom } from "./image.ts";
 import type { PageFields } from "./page.ts";
 import { pageFieldsFrom } from "./page.ts";
 import {
@@ -73,7 +73,7 @@ export const STEPS: StepOption[] = [
 
 export const DEFAULT_STEP: ZineStep = "cover";
 
-export const DRAFT_VERSION = 2;
+export const DRAFT_VERSION = 3;
 
 /** Versao do schema de layout guardado dentro do rascunho. */
 export const LAYOUT_VERSION = 1;
@@ -103,11 +103,18 @@ export type ZineDraft = {
 	/**
 	 * Texto alternativo por pagina (`cover` ou id do poema).
 	 *
-	 * As imagens em si vivem so na memoria da sessao; a descricao fica no
-	 * rascunho para sobreviver a recarregar e para ser reaproveitada quando
-	 * a mesma pagina receber uma imagem de novo.
+	 * Continua no rascunho como fallback de quem ainda nao tem imagem: a
+	 * descricao e reaproveitada quando a pagina recebe uma imagem nova.
 	 */
 	imageDescriptions: Record<string, string>;
+	/**
+	 * Imagens da capa e das poesias, indexadas pelo id da pagina.
+	 *
+	 * Guarda so a referencia do `ImageAsset` e a geometria; os bytes ficam no
+	 * storage de objetos. Por isso a imagem sobrevive a recarregar a pagina e a
+	 * trocar de dispositivo.
+	 */
+	images: Record<string, PageImage>;
 };
 
 export type DraftIssue = {
@@ -197,6 +204,7 @@ export function createDraft(): ZineDraft {
 		pageNumbers: DEFAULT_PAGE_NUMBERS,
 		background: DEFAULT_PAGE_BACKGROUND,
 		imageDescriptions: {},
+		images: {},
 	};
 }
 
@@ -250,7 +258,9 @@ function versionFrom(value: unknown): number {
  *
  * A versao 1 precedeu o layout posicionado; os blocos que ja existirem nela
  * sao legado valido. A versao 2 passa a declarar `layoutVersion` para que um
- * layout de schema futuro possa ser recusado sem perder o texto.
+ * layout de schema futuro possa ser recusado sem perder o texto. A versao 3
+ * passa a guardar as imagens no proprio rascunho; rascunhos anteriores caem no
+ * mapa vazio e continuam abrindo.
  */
 function migrateDraftSource(
 	source: Record<string, unknown>
@@ -304,6 +314,7 @@ export function parseDraft(raw: string | null): ZineDraft | null {
 		pageNumbers: pageNumbersFrom(source.pageNumbers),
 		background: pageBackgroundFrom(source.background),
 		imageDescriptions: imageDescriptionsFrom(source.imageDescriptions),
+		images: pageImagesFrom(source.images),
 		cover: {
 			title: text(coverSource.title),
 			author: text(coverSource.author),
@@ -439,7 +450,11 @@ export function hasPoemContent(draft: ZineDraft): boolean {
  * aparelho. Autoria sozinha nao conta: e um campo que se preenche em segundos.
  */
 export function draftTemConteudo(draft: ZineDraft): boolean {
-        return hasPoemContent(draft) || draft.cover.title.trim().length > 0;
+        return (
+                hasPoemContent(draft) ||
+                draft.cover.title.trim().length > 0 ||
+                Object.keys(draft.images).length > 0
+        );
 }
 
 /**
@@ -467,7 +482,7 @@ export function deveOfertarMigracao(opcoes: {
 
 export function draftIssues(
 	draft: ZineDraft,
-	images: Record<string, PageImage> = {},
+	images: Record<string, PageImage> = draft.images,
 	layout: DraftLayoutContext = {}
 ): DraftIssue[] {
 	const issues: DraftIssue[] = [];
@@ -642,7 +657,7 @@ export function canEnterStep(draft: ZineDraft, step: ZineStep): boolean {
 export function stepStatus(
 	draft: ZineDraft,
 	step: ZineStep,
-	images: Record<string, PageImage> = {},
+	images: Record<string, PageImage> = draft.images,
 	layout: DraftLayoutContext = {}
 ): StepStatus {
 	const issues = draftIssues(draft, images, layout);

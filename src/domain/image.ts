@@ -1,18 +1,17 @@
 /**
  * Imagem colocada num painel do zine.
  *
- * A imagem existe apenas em memoria, para a impressao desta sessao: os bytes
- * ficam num `Map` do navegador (`src/lib/image-store.ts`) e nunca vao para o
- * rascunho nem para o servidor. Recarregar a pagina descarta a imagem, e por
- * isso a colocacao tambem nao e serializada. O texto alternativo e a excecao:
- * ele fica no rascunho para sobreviver ao recarregamento.
+ * Os bytes ficam no armazenamento de objetos (`ImageAsset` no banco + R2) e o
+ * rascunho guarda apenas a referencia e a geometria. Recarregar a pagina mantem
+ * a imagem; o `Map` de `src/lib/image-store.ts` e so um cache local dos bytes
+ * desta sessao.
  *
  * `scale` e um multiplicador unico sobre o tamanho que faz a imagem caber no
  * painel. Nao ha escala horizontal separada da vertical: e o que garante que a
  * imagem nunca apareca esticada.
  */
 export type PageImage = {
-        /** Chave dos bytes no store em memoria. */
+        /** Id do `ImageAsset` no banco e chave do objeto no storage. */
         assetId: string;
         /** Tamanho em pixels do arquivo original. */
         naturalWidth: number;
@@ -78,4 +77,32 @@ export function pageImageFrom(source: unknown): PageImage | null {
 /** Verdadeiro quando o tamanho natural permite desenhar a imagem. */
 export function hasDrawableSize(image: PageImage): boolean {
         return image.naturalWidth > 0 && image.naturalHeight > 0;
+}
+
+/**
+ * Normaliza o mapa de imagens do rascunho.
+ *
+ * A chave e o id da pagina (`cover` ou id do poema). Entrada invalida e
+ * descartada em vez de derrubar o rascunho inteiro, como os demais campos.
+ */
+export function pageImagesFrom(value: unknown): Record<string, PageImage> {
+        if (!value || typeof value !== "object" || Array.isArray(value)) {
+                return {};
+        }
+
+        const images: Record<string, PageImage> = {};
+
+        for (const [id, raw] of Object.entries(value as Record<string, unknown>)) {
+                if (!id.trim()) {
+                        continue;
+                }
+
+                const image = pageImageFrom(raw);
+
+                if (image) {
+                        images[id] = image;
+                }
+        }
+
+        return images;
 }

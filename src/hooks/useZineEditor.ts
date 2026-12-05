@@ -62,8 +62,8 @@ import {
 } from "@/lib/draft-storage";
 import { downloadBlob } from "@/lib/download";
 import { zineFileName } from "@/lib/zine-file-name";
-import { naturalSize } from "@/lib/image-file";
-import { imageBytesFor, putImage } from "@/lib/image-store";
+import { loadImageBytesFor } from "@/lib/image-store";
+import { enviarImagem } from "@/lib/imagens/client";
 import type { PageImage } from "@/domain";
 import { imageAltFrom, pageImageFrom } from "@/domain";
 import type { ZinePdfInput } from "@/lib/pdf";
@@ -132,9 +132,9 @@ export type ZineEditor = {
 	setPoemBackground: (id: string, background: string) => void;
 	clearPoemBackground: (id: string) => void;
 	changeField: (id: string, field: PageField, value: string) => void;
-	/** Imagem de cada poema, so em memoria: nao vai para o rascunho. */
+	/** Imagem de cada poema, persistida no rascunho e no storage. */
 	images: Record<string, PageImage>;
-	/** Imagem de fundo da capa, tambem so em memoria. */
+	/** Imagem de fundo da capa, persistida como as demais. */
 	coverImage: PageImage | null;
 	setPoemImage: (id: string, file: File) => Promise<void>;
 	setPoemImageDescription: (id: string, description: string) => void;
@@ -195,9 +195,9 @@ export function useZineEditor(
 	const [idCarregado, setIdCarregado] = useState<string | null>(null);
 	const ready = zineId === undefined || idCarregado === zineId;
 	const [erroAbertura, setErroAbertura] = useState<string | null>(null);
-	// Imagens vivem fora do rascunho: nao sao serializadas e somem ao
-	// recarregar. O rascunho guarda so o que e texto.
-	const [images, setImages] = useState<Record<string, PageImage>>({});
+	// A referencia e a geometria da imagem vivem no rascunho; os bytes ficam no
+	// storage. O estado derivado mantem os consumidores sem duas fontes de verdade.
+	const images = draft.images;
 	const [layoutFonts, setLayoutFonts] = useState<{
 		id: FontId;
 		fonts: PanelFonts;
@@ -442,69 +442,70 @@ export function useZineEditor(
 	};
 
 	/**
-	 * Le o arquivo para a memoria da sessao e associa a imagem ao poema.
+	 * Envia a imagem e associa a referencia ao poema.
 	 *
-	 * O tamanho natural e lido do proprio arquivo, porque o layout precisa
-	 * dele para encaixar sem esticar. Arquivo invalido nao mexe no estado.
+	 * O upload valida o tipo real e as dimensoes antes de gravar; a resposta
+	 * traz o tamanho natural que o layout usa para encaixar sem esticar. Erro
+	 * de upload nao mexe no estado.
 	 */
 	const setPoemImage = async (id: string, file: File): Promise<void> => {
-		const bytes = new Uint8Array(await file.arrayBuffer());
-		const tamanho = naturalSize(bytes);
+		const resultado = await enviarImagem(file);
 
-		if (!tamanho) {
-			toast.error("Não foi possível ler a imagem. Use PNG ou JPEG.");
+		if (!resultado.ok) {
+			toast.error(resultado.motivo);
 			return;
 		}
-
-		const assetId = putImage(bytes, file.type);
 
 		// Passa pela normalizacao do dominio, o mesmo caminho de um `PageImage`
 		// vindo de JSON: campo faltando cai no padrao em vez de virar undefined.
-		const imagem = pageImageFrom({
-			assetId,
-			naturalWidth: tamanho.width,
-			naturalHeight: tamanho.height,
-			alt: draft.imageDescriptions[id] ?? "",
+		update((current) => {
+			const imagem = pageImageFrom({
+				assetId: resultado.imagem.id,
+				naturalWidth: resultado.imagem.width,
+				naturalHeight: resultado.imagem.height,
+				alt: current.imageDescriptions[id] ?? "",
+			});
+
+			if (!imagem) {
+				return current;
+			}
+
+			return {
+				...current,
+				images: { ...current.images, [id]: imagem },
+				imageDescriptions: {
+					...current.imageDescriptions,
+					[id]: current.imageDescriptions[id] ?? "",
+				},
+			};
 		});
-
-		if (!imagem) {
-			return;
-		}
-
-		setImages((prev) => ({ ...prev, [id]: imagem }));
-		update((current) => ({
-			...current,
-			imageDescriptions: {
-				...current.imageDescriptions,
-				[id]: current.imageDescriptions[id] ?? "",
-			},
-		}));
 	};
 
 	const setPoemImageDescription = (id: string, description: string): void => {
 		const alt = imageAltFrom(description);
 
-		setImages((prev) =>
-			prev[id] ? { ...prev, [id]: { ...prev[id], alt } } : prev
-		);
-		update((current) => ({
-			...current,
-			imageDescriptions: { ...current.imageDescriptions, [id]: alt },
-		}));
+		update((current) => {
+			const atual = current.images[id];
+
+			return {
+				...current,
+				images: atual
+					? { ...current.images, [id]: { ...atual, alt } }
+					: current.images,
+				imageDescriptions: { ...current.imageDescriptions, [id]: alt },
+			};
+		});
 	};
 
 	const clearPoemImage = (id: string): void => {
-		setImages((prev) => {
-			const next = { ...prev };
-			delete next[id];
-
-			return next;
-		});
 		update((current) => {
-			const next = { ...current.imageDescriptions };
-			delete next[id];
+			const imagens = { ...current.images };
+			const descricoes = { ...current.imageDescriptions };
 
-			return { ...current, imageDescriptions: next };
+			delete imagens[id];
+			delete descricoes[id];
+
+			return { ...current, images: imagens, imageDescriptions: descricoes };
 		});
 	};
 
@@ -815,7 +816,7 @@ export function useZineEditor(
 				background: poem.background ?? draft.background,
 				image: images[poem.id] ?? null,
 			})),
-			images: imageBytesFor(images),
+			images: await loadImageBytesFor(images, zineId ?? conta.zineId),
 		};
 
 		const bytes = await generateZinePdf(input);
@@ -912,7 +913,6 @@ export function useZineEditor(
 		limparDecisao(storage.current);
 		setDecisaoMigracao(null);
 		conta.desvincular();
-		setImages({});
 		setDraft(createDraft());
 	};
 

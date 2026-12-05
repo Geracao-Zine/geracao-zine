@@ -98,6 +98,8 @@ npm run dev
 
 A aplicação sobe em [http://localhost:3000](http://localhost:3000). A landing e o editor funcionam sem banco; login, salvamento na conta, biblioteca e perfis precisam do Postgres.
 
+No desenvolvimento, sem as variáveis `S3_*`, as imagens são gravadas em `.data/imagens`. Em produção o upload exige um bucket S3/R2 configurado; veja a seção de deploy com Coolify.
+
 Para subir o banco local e aplicar as migrations:
 
 ```bash
@@ -532,9 +534,18 @@ DATABASE_URL=postgresql://usuario:senha@host-interno:5432/banco?schema=public
 GOOGLE_CLIENT_ID=...
 GOOGLE_CLIENT_SECRET=...
 JWT_SECRET=...
+
+S3_BUCKET=geracao-zine
+S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com
+S3_REGION=auto
+S3_ACCESS_KEY_ID=...
+S3_SECRET_ACCESS_KEY=...
+S3_FORCE_PATH_STYLE=true
 ```
 
 Crie um recurso **PostgreSQL** no Coolify e use a URL interna dele em `DATABASE_URL`. O `docker-entrypoint.sh` aplica as migrations antes de abrir a porta, com novas tentativas caso o banco ainda não aceite conexões.
+
+As imagens de capa e de poema vão para um bucket S3/R2 privado. Crie o bucket na Cloudflare R2, um token de API com permissão de leitura e escrita, e preencha as variáveis `S3_*`. Sem elas, a produção responde `503` no upload em vez de gravar em disco efêmero.
 
 **4. Webhook e token**
 

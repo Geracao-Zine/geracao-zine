@@ -1,14 +1,15 @@
 /**
- * Bytes das imagens desta sessao, em memoria.
+ * Cache local dos bytes de imagem desta sessao.
  *
- * Decisao do projeto: a imagem serve para imprimir agora e nao e salva. Nao ha
- * upload, nao ha disco e nao ha coluna no banco. Recarregar a pagina descarta
- * os bytes; o rascunho guarda apenas o texto alternativo, que volta a valer
- * quando a mesma pagina receber uma imagem nova.
- *
- * Um `Map` de modulo basta porque so o navegador le daqui, e o PDF e gerado no
- * cliente a partir desses mesmos bytes.
+ * A fonte de verdade e o storage de objetos (`ImageAsset` no banco + R2). Este
+ * `Map` evita uma nova busca para imagens que acabaram de chegar, mas nao e
+ * necessario para persistir: a referencia no rascunho basta para recuperar os
+ * bytes pelo endpoint autenticado.
  */
+import { urlDaImagem } from "./imagens/client.ts";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export type ImageBytes = {
         bytes: Uint8Array;
         /** `image/png` ou `image/jpeg`: os dois formatos que o pdf-lib embute. */
@@ -25,7 +26,7 @@ export function isAcceptedImageType(mime: string): boolean {
         return (ACCEPTED_IMAGE_TYPES as readonly string[]).includes(mime);
 }
 
-/** Guarda os bytes e devolve a chave que a pagina usa para referencia-los. */
+/** Guarda os bytes no cache e devolve a chave que a pagina usa para referencia-los. */
 export function putImage(bytes: Uint8Array, mime: string): string {
         sequencia += 1;
         const assetId = `img-${sequencia}`;
@@ -34,7 +35,7 @@ export function putImage(bytes: Uint8Array, mime: string): string {
         return assetId;
 }
 
-/** Bytes da imagem, ou null quando a sessao ja nao os tem (apos recarregar). */
+/** Bytes da imagem, ou null quando o cache local nao os tem. */
 export function getImage(assetId: string): ImageBytes | null {
         return store.get(assetId) ?? null;
 }
@@ -59,6 +60,51 @@ export function imageBytesFor(
 
                 if (stored) {
                         bytes.set(image.assetId, stored.bytes);
+                }
+        }
+
+        return bytes;
+}
+
+/**
+ * Mesmo mapa de `imageBytesFor`, completando o que faltar pelo endpoint.
+ *
+ * O PDF precisa dos bytes de todas as imagens; apos recarregar, so a referencia
+ * no rascunho sobrou. Falha de rede ou de autorizacao deixa a imagem de fora,
+ * como antes, em vez de impedir o download do zine inteiro.
+ */
+export async function loadImageBytesFor(
+        images: Record<string, { assetId: string }>,
+        zineId?: string | null
+): Promise<Map<string, Uint8Array>> {
+        const bytes = imageBytesFor(images);
+
+        for (const image of Object.values(images)) {
+                if (bytes.has(image.assetId) || !UUID.test(image.assetId)) {
+                        continue;
+                }
+
+                try {
+                        const resposta = await fetch(urlDaImagem(image.assetId, zineId), {
+                                credentials: "same-origin",
+                        });
+
+                        if (!resposta.ok) {
+                                continue;
+                        }
+
+                        const mime = resposta.headers.get("content-type")?.split(";")[0]?.trim() ?? "";
+
+                        if (!isAcceptedImageType(mime)) {
+                                continue;
+                        }
+
+                        const carregados = new Uint8Array(await resposta.arrayBuffer());
+
+                        store.set(image.assetId, { bytes: carregados, mime });
+                        bytes.set(image.assetId, carregados);
+                } catch {
+                        continue;
                 }
         }
 

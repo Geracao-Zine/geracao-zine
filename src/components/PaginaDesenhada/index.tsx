@@ -2,6 +2,8 @@
 
 import type { JSX } from "react";
 import { useId } from "react";
+import type { PageImage } from "@/domain";
+import { useImageUrl } from "@/hooks/useImageUrl";
 import type { FontId } from "@/lib/fonts";
 import { gray, panelDrawables } from "@/lib/preview";
 import type { PanelLayout } from "@/lib/preview";
@@ -18,7 +20,11 @@ type Props = {
 	/** Nome acessivel da pagina. */
 	label: string;
 	font: FontId;
-	/** URL da imagem da pagina; sem ela o elemento de imagem nao desenha. */
+	/** Referencia da imagem da pagina, resolvida pelo endpoint ou pelo cache. */
+	image?: PageImage | null;
+	/** Zine em leitura publica: libera a imagem sem sessao no endpoint. */
+	zineId?: string | null;
+	/** URL pronta; tem precedencia sobre `image` para usos que ja a resolveram. */
 	imageUrl?: string | null;
 	/** Texto alternativo da imagem, quando ela tem descricao. */
 	imageAlt?: string | null;
@@ -38,11 +44,16 @@ export default function PaginaDesenhada({
 	layout,
 	label,
 	font,
+	image = null,
+	zineId = null,
 	imageUrl = null,
-	imageAlt = null,
+	imageAlt: imageAltProp = null,
 	className = "w-full",
 }: Props): JSX.Element {
 	const recorteId = useId();
+	const resolvida = useImageUrl(image?.assetId ?? null, zineId);
+	const url = imageUrl ?? resolvida;
+	const imageAlt = imageAltProp ?? image?.alt ?? null;
 
 	return (
 		<svg
@@ -62,7 +73,7 @@ export default function PaginaDesenhada({
 			) : null}
 			{panelDrawables(layout).map((item, itemIndex) => {
 				if (item.kind === "image") {
-					if (!imageUrl) {
+					if (!url) {
 						return null;
 					}
 
@@ -83,7 +94,7 @@ export default function PaginaDesenhada({
 								</clipPath>
 							</defs>
 							<image
-								href={imageUrl}
+								href={url}
 								x={item.x}
 								y={item.y}
 								width={item.width}

@@ -13,6 +13,9 @@
 # testing
 /coverage
 
+# fallback local do storage de imagens
+/.data/
+
 # next.js
 /.next/
 /out/

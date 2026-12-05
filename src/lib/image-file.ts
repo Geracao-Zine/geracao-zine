@@ -11,14 +11,44 @@ export type ImageSize = {
         height: number;
 };
 
-function pngSize(bytes: Uint8Array): ImageSize | null {
-        // Assinatura PNG: 89 50 4E 47 0D 0A 1A 0A. O IHDR comeca logo depois e
-        // traz largura e altura em big-endian, com 4 bytes cada.
-        if (bytes.length < 24) {
-                return null;
+/** Formatos que o `pdf-lib` embute e que o upload aceita. */
+export type ImageMime = "image/png" | "image/jpeg";
+
+function isPng(bytes: Uint8Array): boolean {
+        return (
+                bytes.length >= 8 &&
+                bytes[0] === 0x89 &&
+                bytes[1] === 0x50 &&
+                bytes[2] === 0x4e &&
+                bytes[3] === 0x47 &&
+                bytes[4] === 0x0d &&
+                bytes[5] === 0x0a &&
+                bytes[6] === 0x1a &&
+                bytes[7] === 0x0a
+        );
+}
+
+function isJpeg(bytes: Uint8Array): boolean {
+        return bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xd8;
+}
+
+/** Tipo real da imagem pela assinatura, independente do `type` do arquivo. */
+export function imageMime(bytes: Uint8Array): ImageMime | null {
+        if (isPng(bytes)) {
+                return "image/png";
         }
 
-        if (bytes[0] !== 0x89 || bytes[1] !== 0x50 || bytes[2] !== 0x4e || bytes[3] !== 0x47) {
+        if (isJpeg(bytes)) {
+                return "image/jpeg";
+        }
+
+        return null;
+}
+
+function pngSize(bytes: Uint8Array): ImageSize | null {
+        // O IHDR comeca depois da assinatura e traz largura e altura em
+        // big-endian, com 4 bytes cada.
+        if (!isPng(bytes) || bytes.length < 24) {
                 return null;
         }
 
@@ -30,7 +60,7 @@ function pngSize(bytes: Uint8Array): ImageSize | null {
 }
 
 function jpegSize(bytes: Uint8Array): ImageSize | null {
-        if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) {
+        if (!isJpeg(bytes) || bytes.length < 4) {
                 return null;
         }
 

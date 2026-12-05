@@ -11,4 +11,5 @@ Dockerfile
 .dockerignore
 coverage
 .vercel
+.data
 *.tsbuildinfo
