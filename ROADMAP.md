@@ -45,7 +45,7 @@ Levantamento refeito em 01/12/2026, sobre a `master` em `361e991`, depois das fa
 | P3 | Migrar o rascunho local para a conta no primeiro login — feito | issue #59 |
 | P4 | Reaproveitar zine alheio (bloqueada por decisão de schema) | issue #61 |
 | P5 | Cota, moderação e remoção de conteúdo público (decisão pendente) | issue #63 |
-| P6 | Arquivo no canvas (decisão pendente) | issue #74 |
+| P6 | Arquivo no canvas (feito) | issue #74 |
 | P7 | Upload de avatar, links no perfil, destaque e moderação do perfil | itens 10.2, 10.4, 10.7 e 10.8 |
 | P8 | Qualidade e lançamento: validação física, hifenização, acessibilidade, Lighthouse e revisão jurídica | 6.2.5, 6.3.6, 5.8, 4.6 e pendências jurídicas |
 
@@ -270,13 +270,13 @@ A fundação já foi feita: `PanelLayout` aceita elementos em coordenadas absolu
 | 9.7 Página em branco — feito | [#68](https://github.com/Geracao-Zine/geracao-zine/issues/68) | P | 9.4 | Começar sem nada e adicionar blocos. |
 | 9.8 Componente de imagem no canvas — feito | [#71](https://github.com/Geracao-Zine/geracao-zine/issues/71) | M | 9.4, 7.2 | Imagem posicionada no canvas livre, com escala, recorte, camadas e trava. Preview e PDF usam a mesma geometria. |
 | 9.9 Componente de traço e arco — feito | [#69](https://github.com/Geracao-Zine/geracao-zine/issues/69) | P | 9.3 | Linha, retângulo e arco com espessura e cor. Serve de divisória e de moldura. |
-| 9.10 Componente de arquivo — aberta (decisão pendente) | [#74](https://github.com/Geracao-Zine/geracao-zine/issues/74) | M | 9.3 | Ver "Decisões pendentes": no papel, arquivo anexado não existe. A entrega imprimível é um QR code com link; o anexo real só faz sentido no PDF lido na tela. |
+| 9.10 Componente de arquivo, feito | [#74](https://github.com/Geracao-Zine/geracao-zine/issues/74) | M | 9.3 | O bloco guarda link público e rótulo curto. No papel e no preview o link vira QR code; no PDF digital o mesmo link vai como atalho anexado. Link inválido vira pendência e não gera QR nem anexo. |
 | 9.11 Avisos de área segura e sobreposição — feito | [#72](https://github.com/Geracao-Zine/geracao-zine/issues/72) | M | 9.4 | Elemento fora da margem de segurança ou texto que estoura o bloco viram pendência na revisão, no mesmo `draftIssues` de hoje. |
 | 9.12 Persistir e versionar o layout — feito | [#73](https://github.com/Geracao-Zine/geracao-zine/issues/73) | M | 9.1, 8.1 | O layout personalizado entra no JSON do rascunho e do zine, com versão de schema. |
 | 9.13 Biblioteca de blocos do usuário — feito | [#75](https://github.com/Geracao-Zine/geracao-zine/issues/75) | G | 9.2, 8.3 | Salvar os blocos e as formas de uma página na biblioteca da conta, inserir o conjunto em qualquer zine e excluir da biblioteca. A inserção recria ids e camadas, então o conjunto salvo nunca é alterado. |
 | 9.14 Cor de fundo da página | feito (fora da numeração) | P | 9.12 | Fundo escolhido num disco de cores, com **branco como padrão** por ser o que a impressão entrega sem tinta. A cor vale para todo o zine e cada página pode sobrescrever; o valor entra no JSON do rascunho e do zine. O `PanelLayout` carrega o fundo e o retângulo é desenhado antes dos elementos, tanto no preview quanto no PDF, então o verso espelhado herda a mesma cor sem tratamento especial. |
 
-Ordem restante: 9.10 (decisão). A 9.8 foi entregue; a label `blocked` das dependências dela foi removida na reauditoria de 19/11/2026.
+Fase 9 concluída: 9.10 entregue. A 9.8 também foi entregue; a label `blocked` das dependências dela foi removida na reauditoria de 19/11/2026.
 
 Riscos: 9.1 é a tarefa de maior risco do roadmap inteiro, porque mexe no motor que hoje garante a paridade entre preview e PDF. Ela precisa entrar sozinha, com comportamento idêntico e sem nenhuma funcionalidade nova junto. 9.4 é a maior em esforço e a que mais muda de ideia durante a execução — convém prototipar antes de fechar escopo.
 
@@ -284,10 +284,10 @@ Riscos: 9.1 é a tarefa de maior risco do roadmap inteiro, porque mexe no motor 
 
 ### Decisões pendentes
 
-Três decisões foram mapeadas. A primeira já foi resolvida; as duas seguintes ainda travam itens específicos e não devem ser tomadas por quem implementa sozinho:
+Três decisões foram mapeadas. A primeira e a segunda já foram resolvidas; a terceira ainda trava a 8.9 e não deve ser tomada por quem implementa sozinho:
 
 1. **Onde ficam os bytes das imagens** (7.3) — decidido: storage S3-compatível (R2), com fallback local em desenvolvimento.
-2. **O que "arquivo" significa impresso** (9.10): anexo de PDF não sobrevive ao papel. A saída honesta é QR code com link no impresso e anexo no PDF digital, deixando claro para o autor que são coisas diferentes.
+2. **O que "arquivo" significa impresso** (9.10): resolvido. QR code com link no impresso e atalho anexado no PDF digital, com a diferença explicada ao autor.
 3. **Conteúdo público e responsabilidade** (8.9): abrir a biblioteca pública sem regra de remoção e sem termo de uso cria obrigação jurídica que o projeto ainda não tem.
 
 ### Ordem entre os eixos
@@ -438,20 +438,20 @@ Para pedir uma segunda tentativa em uma issue já processada, remova e reaplique
 | 6 — Fluxo e diagramação | #22 a #29 | #22 a #29 entregues; restam 6.2.5 (hifenização), 6.3.6 e 6.4.7 |
 | 7 — Imagem | #46 a #54 | #46 a #54 entregues |
 | 8 — Conta e biblioteca | #45, #55 a #63 | #45, #55, #56, #57, #58, #59, #60 e #62 entregues; #61 bloqueada por decisão de schema; #63 travada por decisão |
-| 9 — Layout livre | #44, #64 a #75 | #44, #64, #65, #66, #67, #68, #69, #70, #71, #72, #73 e #75 entregues; 9.14 (cor de fundo) entregue fora da numeração; #74 aberta |
+| 9 — Layout livre | #44, #64 a #75 | #44, #64, #65, #66, #67, #68, #69, #70, #71, #72, #73, #74 e #75 entregues; 9.14 (cor de fundo) entregue fora da numeração |
 | 10 — Perfil do autor | 10.1 a 10.8 | 10.1, 10.3, 10.5 e 10.6 entregues; 10.2, 10.4, 10.7 e 10.8 abertas |
 
-Fechadas: #3 (lint), #4 (versão do Node), #5 (dependências e audit), #6 (`jspdf` removido), #7 (Dockerfile multi-stage), #8 (docker-compose e `.env.example`), #9 (deploy em VPS), #10 (navbar), #11 (modelo de dados do editor), #12 (quebra de palavra no PDF), #13 (imports mortos), #14 (data da capa), #15 (fonte do PDF), #16 (navbar e fonte do body), #17 (pdf-lib dinâmica), #18 (memoização — premissa inválida), #19 (regras de lint), #20 (camadas), #21 (constantes de diagramação), #22 (fluxo em etapas), #23 (modelo de página), #24 (auto-ajuste de fonte), #25 (templates T1 a T4), #26 (minizine e grampeado), #27 (trifold, Z, acordeão, gatefold e 16 páginas), #28 (frente e verso espelhado), #29 (marcas e margem de segurança), #44 (representação de página posicionada), #45 (modelo `Zine`), #46 (modelo de imagem), #47 (imagem no PDF), #48 (imagem de capa), #52 (aviso de DPI), #55 (API de zines), #56 (salvar na conta), #57 (meus zines), #58 (público/privado), #60 (biblioteca pública com busca e filtro por dobra), #64 (blocos de texto posicionáveis), #65 (renderizador), #66 (canvas), #67 (ordem e trava), #68 (página em branco), #69 (formas), #54 (texto alternativo), #49 (upload e armazenamento), #50 (redimensionar com proporção travada), #51 (enquadramento e recorte), #53 (limites e recomposição), #59 (migrar o rascunho local para a conta), #70 (templates prontos como layout inicial), #72 (avisos de área segura e sobreposição), #73 (persistir e versionar o layout), #75 (biblioteca de blocos reutilizáveis).
+Fechadas: #3 (lint), #4 (versão do Node), #5 (dependências e audit), #6 (`jspdf` removido), #7 (Dockerfile multi-stage), #8 (docker-compose e `.env.example`), #9 (deploy em VPS), #10 (navbar), #11 (modelo de dados do editor), #12 (quebra de palavra no PDF), #13 (imports mortos), #14 (data da capa), #15 (fonte do PDF), #16 (navbar e fonte do body), #17 (pdf-lib dinâmica), #18 (memoização — premissa inválida), #19 (regras de lint), #20 (camadas), #21 (constantes de diagramação), #22 (fluxo em etapas), #23 (modelo de página), #24 (auto-ajuste de fonte), #25 (templates T1 a T4), #26 (minizine e grampeado), #27 (trifold, Z, acordeão, gatefold e 16 páginas), #28 (frente e verso espelhado), #29 (marcas e margem de segurança), #44 (representação de página posicionada), #45 (modelo `Zine`), #46 (modelo de imagem), #47 (imagem no PDF), #48 (imagem de capa), #52 (aviso de DPI), #55 (API de zines), #56 (salvar na conta), #57 (meus zines), #58 (público/privado), #60 (biblioteca pública com busca e filtro por dobra), #64 (blocos de texto posicionáveis), #65 (renderizador), #66 (canvas), #67 (ordem e trava), #68 (página em branco), #69 (formas), #54 (texto alternativo), #49 (upload e armazenamento), #50 (redimensionar com proporção travada), #51 (enquadramento e recorte), #53 (limites e recomposição), #59 (migrar o rascunho local para a conta), #70 (templates prontos como layout inicial), #72 (avisos de área segura e sobreposição), #73 (persistir e versionar o layout), #74 (componente de arquivo com QR code), #75 (biblioteca de blocos reutilizáveis).
 
 ### Fila de execução
 
-**Sem próxima desbloqueada: #74 (9.10 — arquivo) depende de decisão.** A 9.8 foi entregue; a Fase 7 foi concluída com a #53.
+**Sem próxima desbloqueada: #61 e #63 dependem de decisão.** A 9.10 foi entregue e a Fase 9 está concluída. A Fase 7 foi concluída com a #53.
 
 | Ordem | Issue | Item | Dependência |
 |---|---|---|---|
-| 1 | [#74](https://github.com/Geracao-Zine/geracao-zine/issues/74) | 9.10 Arquivo | 9.3, decisão |
+| 0 | Nenhuma | Sem issue desbloqueada | #61 e #63 aguardam decisão |
 
-Fora da fila por decisão: #63 (moderação), #74 (arquivo impresso) e #61 (reaproveitar — bloqueada por decisão de schema).
+Fora da fila por decisão: #63 (moderação) e #61 (reaproveitar, bloqueada por decisão de schema).
 
 **Histórico da fila anterior.** A fila anterior foi #8 → #6 → #21 → #19 → #9. A #16 veio antes porque só tocava `layout.tsx`, `globals.css` e a navbar. A #14 veio depois da #20 porque mexia em três camadas. A #21 veio depois da #20 para usar o `src/domain` já separado. A #19 ficou por último porque reformataria arquivos que as anteriores escrevem. A #22 veio depois porque era funcionalidade grande e precisava do modelo de data e capa estável; foi entregue pelo PR #36.
 
@@ -483,15 +483,14 @@ ABERTAS (desbloqueadas)
 BLOQUEADAS
   #61 8.8 reaproveitar (decisao de schema: onde mora a atribuicao)
   #63 8.9 moderacao (decisao de conteudo publico)
-  #74 9.10 arquivo (decisao sobre arquivo impresso)
 ```
 
 ### Ordem prática de trabalho
 
-1. **Sem próxima desbloqueada:** #74 (9.10 — arquivo) depende de decisão.
+1. **Sem próxima desbloqueada:** #61 e #63 dependem de decisão.
 2. **Fase 6 encerrada:** #22 a #29 entregues. Restam nela 6.3.6 (validação com impressão física) e 6.4.7 (girar a folha). A 6.4.4 foi feita fora do fluxo: `zineFileName` em `src/lib/zine-file-name.ts`, coberta por `tests/zine-file-name.test.mjs`.
-3. **Fases 8 a 10 abertas:** a Fase 7 está concluída; a Fase 8 tem 2 (#61 e #63), a Fase 9 tem 1 (#74) e a Fase 10 tem 4 itens sem issue. As dependências já entregues estão marcadas como "prontas" acima; as demais esperam decisão ou outra issue.
-4. **Fundação entregue:** 9.1 a 9.9, 9.12, 9.13 e 9.14 já estão no código. Resta no layout o arquivo (9.10).
+3. **Fases 8 a 10 abertas:** a Fase 7 está concluída; a Fase 8 tem 2 (#61 e #63), a Fase 9 está concluída e a Fase 10 tem 4 itens sem issue. As dependências já entregues estão marcadas como "prontas" acima; as demais esperam decisão ou outra issue.
+4. **Fundação entregue:** 9.1 a 9.14 já estão no código. O layout livre está concluído com 9.10.
 
 ### Por que a fundação veio antes, mesmo não sendo o pedido mais visível
 
