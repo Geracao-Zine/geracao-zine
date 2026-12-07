@@ -8,6 +8,10 @@ import {
 	addPage,
 	removePage,
 	setPoemField,
+	setPoemBlocks,
+	setPoemShapes,
+	setPoemImageBlocks,
+	setPoemQrBlocks,
 	poemPages,
 	coverOf,
 } from "../src/domain/zine.ts";
@@ -112,3 +116,89 @@ test("Editor page nao usa mais o modelo de numeros paralelos", () => {
 
 	assert.ok(source.includes("@/domain"), "o Editor deve consumir o modelo");
 });
+
+
+const blocoTexto = {
+        id: "block-1",
+        kind: "text",
+        text: "um verso",
+        x: 0,
+        y: 0,
+        width: 100,
+        height: 40,
+        font: "geistSans",
+        size: 12,
+        color: 0,
+        align: "left",
+        z: 0,
+        locked: false,
+};
+
+const forma = {
+        id: "shape-1",
+        kind: "line",
+        x: 0,
+        y: 0,
+        width: 100,
+        height: 40,
+        thickness: 1,
+        color: 0.2,
+        z: 0,
+        locked: false,
+};
+
+const imagem = {
+        id: "image-1",
+        assetId: "asset-1",
+        naturalWidth: 400,
+        naturalHeight: 200,
+        scale: 1,
+        offsetX: 0,
+        offsetY: 0,
+        alt: "",
+        x: 0,
+        y: 0,
+        width: 100,
+        height: 50,
+        z: 0,
+        locked: false,
+};
+
+const arquivo = {
+        id: "qr-1",
+        url: "https://example.com",
+        label: "Ouvir",
+        x: 0,
+        y: 0,
+        width: 100,
+        height: 120,
+        z: 0,
+        locked: false,
+};
+
+for (const [campo, setter, valor] of [
+        ["blocks", setPoemBlocks, blocoTexto],
+        ["shapes", setPoemShapes, forma],
+        ["imageBlocks", setPoemImageBlocks, imagem],
+        ["qrBlocks", setPoemQrBlocks, arquivo],
+]) {
+        test(`setPoem${campo[0].toUpperCase()}${campo.slice(1)} grava e remove o campo`, () => {
+                const doc = createDoc();
+                const poema = poemPages(doc)[0];
+                const comValor = setter(doc, poema.id, [valor]);
+
+                assert.equal(poemPages(comValor)[0][campo].length, 1);
+
+                const semValor = setter(comValor, poema.id, []);
+
+                assert.equal(campo in poemPages(semValor)[0], false);
+        });
+
+        test(`setPoem${campo[0].toUpperCase()}${campo.slice(1)} ignora capa e id inexistente`, () => {
+                const doc = createDoc();
+                const capa = coverOf(doc);
+
+                assert.deepEqual(setter(doc, capa.id, [valor]), doc);
+                assert.deepEqual(setter(doc, "sumiu", [valor]), doc);
+        });
+}
