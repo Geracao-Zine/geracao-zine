@@ -50,7 +50,7 @@ O projeto está em desenvolvimento ativo. O roadmap completo, com fases, tarefas
 - Avisos, confirmações e dicas no lugar dos diálogos nativos do navegador: o aviso não trava a tela, a confirmação nomeia a ação no botão ("Excluir", "Remover") e a dica explica o botão desabilitado.
 - Termos de Uso, Política de Privacidade e aceite legal obrigatório.
 - Página de Apoio (`/Support`) com Apoia.se e transparência de custos.
-- Mais de 980 testes automatizados no CI com Postgres; build, tipagem e lint verdes.
+- Mais de 1.200 testes automatizados no CI com Postgres, além de testes de navegador com Playwright focados nas dobras.
 - Empacotamento em Docker para VPS, com deploy via GitHub Actions + GHCR + Coolify, TLS e rollback documentados.
 
 **Em desenvolvimento**
@@ -130,8 +130,12 @@ npm start
 | `npm run lint` | Análise estática com ESLint |
 | `npm run typecheck` | Verificação de tipos sem emitir arquivos |
 | `npm test` | Suíte completa em `node:test`; sem `DATABASE_URL`, os blocos de banco são pulados |
+| `npm run test:e2e` | Testes de navegador com Playwright; sobe o build e usa Chromium |
+| `npm run test:e2e:headed` | Os mesmos testes com o navegador visível |
 | `npm run prisma:deploy` | Aplica as migrations no banco configurado |
 | `npm run prisma:migrate` | Cria e aplica uma migration em desenvolvimento |
+
+Na primeira execução dos testes de navegador, instale o Chromium com `npx playwright install chromium`.
 
 ## Estrutura
 

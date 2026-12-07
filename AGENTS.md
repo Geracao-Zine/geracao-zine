@@ -408,8 +408,14 @@ trocar a tipografia. O mesmo `layout` alimenta `draftIssues` e `stepStatus`.
 
 ## Verificacao visual sem o navegador integrado
 
-O navegador do agente fica instavel nesta app (timeouts em `get_state`/click).
-Para conferir layout de verdade, use Playwright direto (`pip install playwright`
+A suite automatizada fica em `e2e/*.spec.ts` e roda com `npm run test:e2e`. O
+`playwright.config.ts` sobe o build standalone na porta 3100 e usa Chromium. Os
+testes de `e2e/dobras.spec.ts` cobrem catalogo, diagramas, modo de impressao,
+persistencia e o PDF gerado pelo navegador. Use essa suite para tudo que depende
+de DOM, localStorage ou download.
+
+Para investigacoes pontuais, o navegador do agente fica instavel nesta app
+(timeouts em `get_state`/click). Use Playwright direto (`pip install playwright`
 + `python3 -m playwright install chromium`), com `page.evaluate` para ler
 `getBoundingClientRect`, `getComputedStyle`, `aria-hidden`/`inert` e o texto dos
 SVGs. Para provar ausencia de cor, conte pixels do screenshot por faixa de

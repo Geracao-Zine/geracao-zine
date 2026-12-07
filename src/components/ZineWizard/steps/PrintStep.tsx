@@ -96,6 +96,7 @@ export default function PrintStep({
 				<label className="flex items-start gap-3 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-4 cursor-pointer">
 					<input
 						type="checkbox"
+						data-testid="marcas-dobra"
 						checked={marks}
 						onChange={(event) => onMarksChange(event.target.checked)}
 						className="mt-1 h-4 w-4 accent-[var(--purple-dark)] cursor-pointer"
@@ -114,6 +115,7 @@ export default function PrintStep({
 				<label className="flex items-start gap-3 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-4 cursor-pointer">
 					<input
 						type="checkbox"
+						data-testid="instrucoes-dobra"
 						checked={foldGuide}
 						onChange={(event) => onFoldGuideChange(event.target.checked)}
 						className="mt-1 h-4 w-4 accent-[var(--purple-dark)] cursor-pointer"
@@ -140,6 +142,7 @@ export default function PrintStep({
 						</span>
 					</span>
 					<select
+						data-testid="margem-seguranca"
 						value={safetyMargin}
 						onChange={(event) => onSafetyMarginChange(Number(event.target.value))}
 						className="rounded-xl border border-zinc-400 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-3 py-2 text-sm cursor-pointer"
@@ -155,6 +158,7 @@ export default function PrintStep({
 				<label className="flex items-start gap-3 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-4 cursor-pointer">
 					<input
 						type="checkbox"
+						data-testid="numerar-paginas"
 						checked={pageNumbers}
 						onChange={(event) => onPageNumbersChange(event.target.checked)}
 						className="mt-1 h-4 w-4 accent-[var(--purple-dark)] cursor-pointer"
@@ -174,6 +178,7 @@ export default function PrintStep({
 			<div className="text-center">
 				<button
 					type="button"
+					data-testid="baixar-pdf"
 					onClick={onDownload}
 					disabled={!diagrammable}
 					className={`px-10 py-3 rounded-full font-semibold transition ${diagrammable

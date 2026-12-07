@@ -72,6 +72,12 @@ jobs:
       - name: Testes
         run: npm test
 
+      - name: Instala o Chromium do Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Testes de navegador
+        run: npm run test:e2e
+
   imagem:
     name: Imagem
     needs: testes

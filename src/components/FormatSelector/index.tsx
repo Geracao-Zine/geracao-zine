@@ -238,7 +238,10 @@ export function FormatSelector({
                                 return (
                                         <button
                                                 key={opt.id}
+                                                type="button"
                                                 disabled={!opt.available}
+                                                aria-pressed={selected}
+                                                data-testid={`formato-${opt.id}`}
                                                 onClick={() => opt.available && onChange(opt.id)}
                                                 className={`
                                                         text-left p-4 rounded-2xl border-2 transition relative
@@ -248,7 +251,10 @@ export function FormatSelector({
                                                                 : "border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700"}
                                                 `}
                                         >
-                                                <div className="text-[var(--muted)] mb-2">
+                                                <div
+                                                        className="text-[var(--muted)] mb-2"
+                                                        data-testid={`diagrama-${opt.id}`}
+                                                >
                                                         <FormatDiagram format={opt.id} />
                                                 </div>
                                                 <div className="flex items-center justify-between mb-1">

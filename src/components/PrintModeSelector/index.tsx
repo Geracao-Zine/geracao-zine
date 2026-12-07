@@ -33,6 +33,7 @@ export default function PrintModeSelector({
                                                 <button
                                                         key={option.id}
                                                         type="button"
+                                                        data-testid={`modo-${option.id}`}
                                                         onClick={() => onChange(option.id)}
                                                         disabled={locked}
                                                         aria-pressed={selected}
