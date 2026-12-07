@@ -1,22 +1,32 @@
 @import "tailwindcss";
 
 :root {
-	--background: #F2EDE9;
-	--foreground: #0D0D0D;
-	--orange: #F2811D;
-	--purple: #8451A6;
-	--purple-dark: #63268C;
-	/* Cores de texto. `--orange` e `--purple` sao cores de marca: servem de
-	   fundo, nao de texto — sobre o fundo claro o laranja da 2.3:1. */
-	--muted: #52525B;
-	--accent: #63268C;
-	--accent-warm: #A34A08;
+	/* Paleta do board de marca (`gsdfgdf.pdf`). O creme e o papel; a tinta e o
+	   preto do letreiramento; rosa e laranja sao os acentos. */
+	--rosa: #F04E98;
+	--laranja: #F46A2E;
+	--creme: #F8F3EE;
+	--tinta: #1E1B1C;
+	--grafite: #352F31;
+
+	--background: #F8F3EE;
+	--foreground: #1E1B1C;
+	--orange: #F46A2E;
+	--purple: #B41A64;
+	--purple-dark: #9C1B57;
+	/* Cores de texto. `--rosa` e `--laranja` sao cores de marca: servem de fundo,
+	   nao de texto — sobre o creme o rosa da 3.05:1 e o laranja 2.74:1. Por isso
+	   os acentos de texto e de fundo de botao usam variantes escurecidas que
+	   mantem o matiz e passam em 4.5:1. */
+	--muted: #5A5356;
+	--accent: #9C1B57;
+	--accent-warm: #A83D0C;
 	--surface: #FFFFFF;
-	/* Fundo dos balões de acento (roxo com texto branco por cima). */
-	--accent-solid: #63268C;
-	/* O laranja e claro demais para texto branco (2.65:1). Sobre ele vai texto
-	   escuro (6.69:1) — o mesmo nos dois temas, porque o fundo nao muda. */
-	--on-orange: #18181B;
+	/* Fundo dos balões de acento (rosa escuro com texto branco por cima). */
+	--accent-solid: #9C1B57;
+	/* O laranja e claro demais para texto branco (3.02:1). Sobre ele vai texto
+	   escuro (5.65:1) — o mesmo nos dois temas, porque o fundo nao muda. */
+	--on-orange: #1E1B1C;
 	/* Altura da barra inferior do celular. A soma com a area de gestos entra em
 	   `--barra-inferior`, que e o espaco a reservar no fim de toda pagina. */
 	--altura-barra-inferior: 3.875rem;
@@ -45,16 +55,20 @@
 
 @media (prefers-color-scheme: dark) {
 	:root {
-		--background: #0D0D0D;
-		--foreground: #F2EDE9;
-		--orange: #F2811D;
-		--purple: #8451A6;
-		--purple-dark: #63268C;
-		--muted: #A1A1AA;
-		--accent: #C084FC;
-		--accent-warm: #C98A4B;
-		--surface: #18181B;
-		--accent-solid: #63268C;
+		--background: #1E1B1C;
+		--foreground: #F8F3EE;
+		--orange: #F46A2E;
+		/* `--purple` e `--purple-dark` sao preenchimento, nao texto: aparecem em
+		   botoes e faixas com texto branco por cima. Por isso nao clareiam junto
+		   com o tema — se virassem rosa claro, o branco cairia para 1.96:1.
+		   Quem clareia no escuro e `--accent`, que e cor de texto. */
+		--purple: #B41A64;
+		--purple-dark: #9C1B57;
+		--muted: #B3ADAA;
+		--accent: #F79FC6;
+		--accent-warm: #F49A6E;
+		--surface: #2A2628;
+		--accent-solid: #B41A64;
 	}
 }
 

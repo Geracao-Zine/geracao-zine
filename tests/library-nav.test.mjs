@@ -92,8 +92,8 @@ test("os rotulos das abas tem contraste suficiente nos dois temas", () => {
                 return (claro + 0.05) / (escuro + 0.05);
         }
 
-        const claro = { fundo: "#F2EDE9", texto: "#63268C" };
-        const escuro = { fundo: "#0D0D0D", texto: "#C084FC" };
+        const claro = { fundo: "#F8F3EE", texto: "#9C1B57" };
+        const escuro = { fundo: "#1E1B1C", texto: "#F79FC6" };
 
         assert.ok(contraste(claro.texto, claro.fundo) >= 4.5, "tema claro abaixo de 4.5:1");
         assert.ok(contraste(escuro.texto, escuro.fundo) >= 4.5, "tema escuro abaixo de 4.5:1");
@@ -101,6 +101,6 @@ test("os rotulos das abas tem contraste suficiente nos dois temas", () => {
         assert.match(menu, /text-\[var\(--accent\)\]/);
 
         const css = ler("src/app/globals.css");
-        assert.match(css, /--accent: #63268C;/);
-        assert.match(css, /--accent: #C084FC;/);
+        assert.match(css, /--accent: #9C1B57;/);
+        assert.match(css, /--accent: #F79FC6;/);
 });

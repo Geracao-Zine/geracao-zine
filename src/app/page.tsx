@@ -49,6 +49,11 @@ export default function HomePage() {
 
 					{/* TEXTO + AÇÕES */}
 					<div className="text-center md:text-left md:flex-1">
+						{/* Slogan do board de marca: linha curta de assinatura, em caixa
+						    alta e letras espacadas. Nao e titulo, entao fica fora do `h1`. */}
+						<p className="mb-2 text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+							Publique antes que passe
+						</p>
 						<h1
 							id="titulo-hero"
 							className="text-3xl sm:text-4xl font-bold leading-tight"

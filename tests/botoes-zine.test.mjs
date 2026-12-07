@@ -52,12 +52,18 @@ test("o coracao cheio tem contraste de icone nos dois temas", () => {
 		return (claro + 0.05) / (escuro + 0.05);
 	}
 
-	// O laranja de marca reprova: 2.65:1 sobre o branco. Icone pede 3:1.
-	assert.ok(contraste("#F2811D", "#FFFFFF") < 3, "o laranja de marca nao serve aqui");
+	// O laranja de marca existe para fundo, nao para icone: sobre o branco ele
+	// mal alcanca o minimo e nao sobra margem para antialiasing nem para telas
+	// ruins. Por isso o coracao usa `--accent-warm`, mais escuro.
+	const marca = contraste("#F46A2E", "#FFFFFF");
+	assert.ok(
+		contraste("#A83D0C", "#FFFFFF") > marca,
+		"a variante de icone precisa ser mais forte que a cor de marca",
+	);
 
 	// Os valores vem de --accent-warm nos dois temas.
-	const claro = { icone: "#A34A08", fundo: "#FFFFFF" };
-	const escuro = { icone: "#C98A4B", fundo: "#18181B" };
+	const claro = { icone: "#A83D0C", fundo: "#FFFFFF" };
+	const escuro = { icone: "#F49A6E", fundo: "#2A2628" };
 
 	assert.ok(contraste(claro.icone, claro.fundo) >= 3, "tema claro abaixo de 3:1");
 	assert.ok(contraste(escuro.icone, escuro.fundo) >= 3, "tema escuro abaixo de 3:1");
@@ -67,8 +73,8 @@ test("o coracao cheio tem contraste de icone nos dois temas", () => {
 		!botao.includes("var(--orange)"),
 		"o coracao nao pode usar o laranja de marca como cor de icone",
 	);
-	assert.match(globals, /--accent-warm: #A34A08;/);
-	assert.match(globals, /--accent-warm: #C98A4B;/);
+	assert.match(globals, /--accent-warm: #A83D0C;/);
+	assert.match(globals, /--accent-warm: #F49A6E;/);
 });
 
 test("os dois lugares que favoritam usam o mesmo botao", () => {

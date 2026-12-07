@@ -19,6 +19,10 @@ profissional de propriedade industrial.
   dobra escolhida.
 - **Identidade visual:** letreiramento de rua/graffiti, com “GERAÇÃO” em branco,
   “ZINE” em laranja, splats pretos, bloco roxo, estrelas e respingos de tinta.
+  O board de marca consolidou a paleta em rosa, laranja, creme, tinta e grafite,
+  e o slogan “publique antes que passe”.
+- **Slogan:** “publique antes que passe”, aplicado na home como linha de
+  assinatura acima do título.
 - **Força do nome:** “Geração” e “Zine” são palavras comuns do português e do
   universo editorial. A combinação é evocativa, mas tem baixa distintividade
   intrínseca. O conjunto visual é o ativo mais distintivo hoje.
@@ -56,7 +60,17 @@ Mensagem central, tirada da home e do README:
 
 Headline da home:
 
-> Publique suas ideias. Crie seu próprio Zine.
+> Crie seu próprio Zine.
+> Salve e compartilhe seu Zine com nossa Biblioteca Virtual.
+
+Slogan de assinatura, definido no board de marca (`gsdfgdf.pdf`) e aplicado na
+home acima do título:
+
+> publique antes que passe
+
+No board ele aparece em minúsculas, entre aspas tipográficas, no itálico da
+Bodoni. Na interface entra em caixa alta com letras espaçadas, como linha de
+assinatura — por isso é um `p`, e não o `h1` da página.
 
 O produto se posiciona entre a cultura DIY dos zines e uma ferramenta digital
 acessível. O valor não está em substituir a estética artesanal, mas em resolver a
@@ -90,7 +104,8 @@ composição gráfica. Elementos identificáveis:
 - fundo off-white na versão principal, simulando papel.
 
 O letreiramento é parte da imagem; não existe uma fonte de marca separada no
-repositório. O logotipo também não tem versão vetorial (SVG, AI, EPS ou PDF)
+repositório. O board de marca (`gsdfgdf.pdf`) declara BLASTIMOSANS e Bodoni Bk BT,
+mas elas ainda não foram aplicadas — ver a nota de licença na seção 3.3. O logotipo também não tem versão vetorial (SVG, AI, EPS ou PDF)
 versionada.
 
 Imagens atuais:
@@ -109,35 +124,80 @@ existe.
 
 ### 3.2 Cores
 
-As cores de marca declaradas no produto estão em
-[`src/app/globals.css`](./src/app/globals.css):
+A paleta vem do board de marca (`gsdfgdf.pdf`) e está em
+[`src/app/globals.css`](./src/app/globals.css). São cinco cores:
+
+| Token | Valor | Papel |
+|---|---|---|
+| `--rosa` | `#F04E98` | Acento principal. |
+| `--laranja` | `#F46A2E` | Acento quente. |
+| `--creme` | `#F8F3EE` | Papel; fundo do tema claro. |
+| `--tinta` | `#1E1B1C` | Preto do letreiramento; texto e fundo do tema escuro. |
+| `--grafite` | `#352F31` | Apoio escuro, para sombras e blocos. |
+
+O rosa e o laranja **não servem para texto pequeno**: sobre o creme dão 3,05:1 e
+2,74:1. Por isso os tokens de texto e de preenchimento usam variantes
+escurecidas que mantêm o matiz e passam em 4,5:1:
 
 | Token | Claro | Escuro | Uso |
 |---|---|---|---|
-| `--background` | `#F2EDE9` | `#0D0D0D` | Fundo tipo papel; fundo escuro no tema noturno. |
-| `--foreground` | `#0D0D0D` | `#F2EDE9` | Texto principal. |
-| `--orange` | `#F2811D` | `#F2811D` | Cor de marca e acento quente. Não serve para texto pequeno sobre fundo claro. |
-| `--purple` | `#8451A6` | `#8451A6` | Cor de marca. Também não passa contraste para texto pequeno. |
-| `--purple-dark` | `#63268C` | `#63268C` | Fundo de botão e acento sólido. Em tema escuro, não serve como texto. |
-| `--accent` | `#63268C` | `#C084FC` | Acento textual; muda no tema escuro para manter contraste. |
-| `--accent-warm` | `#A34A08` | `#C98A4B` | Acento quente com contraste para texto. |
-| `--surface` | `#FFFFFF` | `#18181B` | Cartões e superfícies. |
+| `--background` | `#F8F3EE` | `#1E1B1C` | Papel; fundo escuro no tema noturno. |
+| `--foreground` | `#1E1B1C` | `#F8F3EE` | Texto principal (15,5:1 nos dois temas). |
+| `--orange` | `#F46A2E` | `#F46A2E` | Cor de marca. Não serve para texto pequeno. |
+| `--purple` | `#B41A64` | `#B41A64` | Preenchimento (botão primário com texto branco, 6,42:1). Não clareia no escuro. |
+| `--purple-dark` | `#9C1B57` | `#9C1B57` | Preenchimento mais escuro (7,75:1 com branco). |
+| `--accent` | `#9C1B57` | `#F79FC6` | Acento textual; clareia no escuro para manter contraste. |
+| `--accent-warm` | `#A83D0C` | `#F49A6E` | Acento quente com contraste para texto e ícone. |
+| `--muted` | `#5A5356` | `#B3ADAA` | Texto de apoio. |
+| `--surface` | `#FFFFFF` | `#2A2628` | Cartões e superfícies. |
 
-Cores amostradas no logotipo: roxo profundo próximo de `#632585` e `#7F3084`,
-laranja próximo de `#EE9128`, off-white próximo de `#FEF8F3`, além do preto.
-Há uma divergência pequena, mas real, entre o roxo do logotipo e o token
-`--purple` (`#8451A6`), e entre o off-white do PNG e o `--background`
-(`#F2EDE9`). Antes de produzir material oficial, vale consolidar uma paleta única.
+Regra que vale manter: `--purple` e `--purple-dark` são **preenchimento**, não
+texto. Aparecem em botões e faixas com texto branco por cima, então não
+acompanham o tema escuro. Se clareassem junto, o branco cairia para 1,96:1.
+Quem clareia no tema escuro é `--accent`.
+
+Os testes em [`tests/paleta-marca.test.mjs`](./tests/paleta-marca.test.mjs)
+travam os valores e os contrastes mínimos nos dois temas.
 
 ### 3.3 Tipografia
+
+O que está **aplicado hoje**:
 
 - Interface: Geist Sans, carregada via `next/font/google`.
 - Números e textos técnicos: Geist Mono, quando necessário.
 - PDF: Geist regular/bold e Geist Mono regular/bold, embutidas a partir de
   `public/fonts/`. A licença é SIL Open Font License 1.1, conforme
   [`public/fonts/README.md`](./public/fonts/README.md).
-- O letreiramento do logotipo não é uma fonte instalável. Não existe uma fonte
-  display própria para títulos de campanha.
+- O letreiramento do logotipo não é uma fonte instalável.
+
+O board de marca (`gsdfgdf.pdf`) declara outra dupla tipográfica:
+
+| Papel no board | Fonte declarada | Uso |
+|---|---|---|
+| Display | BLASTIMOSANS | Palavra “BLASTIMOSANS” e títulos. |
+| Serifa itálica | Bodoni Bk BT (`BodoniBT-BookItalic`) | Slogan e sinais de mais e igual. |
+| Rótulos | Bahnschrift | “Logotipo”, “Elementos Gráficos”, “Paleta”, “Fontes”. |
+
+**Essas fontes não foram aplicadas, por licença.** O PDF traz apenas
+subconjuntos incorporados (181, 261 e 896 glifos: só os caracteres usados no
+board), que não servem como arquivo instalável. E os termos de uso impedem
+redistribuição:
+
+- Blastimo Sans (Ari Fadli / Debut Studio) é *free for personal use*; uso
+  comercial exige licença paga.
+- Bodoni BT é da Bitstream, fonte comercial.
+- Bahnschrift é distribuída pela Microsoft, com uso limitado aos produtos
+  Microsoft.
+
+Embutir qualquer uma delas em `public/fonts/` de um repositório público
+redistribuiria o arquivo sem licença. Para aplicar a tipografia do board é
+preciso uma destas saídas: comprar a licença das três, ou escolher substitutas
+livres com o mesmo caráter — por exemplo, uma display condensada e pesada no
+lugar da Blastimo Sans, e uma Didone itálica de peso *book* no lugar da Bodoni
+(como a Playfair Display Italic, sob SIL OFL).
+
+Enquanto isso, a interface continua em Geist, e o slogan usa a mesma fonte do
+resto da página, só com caixa alta e letras espaçadas.
 
 ### 3.4 Interface e iconografia
 
@@ -348,7 +408,11 @@ A escolha afeta a comprovação de uso, a defesa da marca e a sucessão do proje
 - [ ] Documentar autor, data e cessão de direitos da arte.
 - [ ] Criar versão monocromática, versão transparente oficial, favicon
       simplificado, avatar social e imagem Open Graph.
-- [ ] Consolidar a paleta entre logotipo e tokens do produto.
+- [x] Consolidar a paleta entre logotipo e tokens do produto — feita a partir do
+      board de marca; ver seção 3.2.
+- [ ] Licenciar ou substituir as fontes do board (Blastimo Sans, Bodoni BT e
+      Bahnschrift); nenhuma pode ser redistribuída no repositório como está.
+- [ ] Aplicar a tipografia display do board depois da decisão de licença.
 - [ ] Definir domínio próprio e perfis oficiais; verificar disponibilidade.
 - [ ] Resolver a licença do código (arquivo `LICENSE`), hoje ausente.
 - [ ] Atualizar este documento depois do brainstorm de marca.
@@ -372,6 +436,7 @@ A escolha afeta a comprovação de uso, a defesa da marca e a sucessão do proje
 | Data | Mudança |
 |---|---|
 | 01/12/2026 | Engenharia reversa inicial da marca, inventário de ativos, busca preliminar no INPI e registro das decisões pendentes. |
+| 07/12/2026 | Board de marca (`gsdfgdf.pdf`) incorporado: paleta de cinco cores aplicada aos tokens (com variantes acessíveis), slogan “publique antes que passe” na home, e registro do bloqueio de licença das fontes Blastimo Sans, Bodoni BT e Bahnschrift. Logotipo segue fora de escopo. |
 
 ## 12. Fontes consultadas
 
