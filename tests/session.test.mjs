@@ -156,3 +156,28 @@ test("cookie malformado vira anonimo, e nao erro de servidor", () => {
                 assert.equal(readSessionCookie(request), null, `valor ${valor}`);
         }
 });
+
+test("token sem sub ou com sub vazio nao vira sessao", async () => {
+        const { SignJWT } = await import("jose");
+        const key = new TextEncoder().encode(process.env.JWT_SECRET);
+        const semSub = await new SignJWT({ email: "a@b.com" })
+                .setProtectedHeader({ alg: "HS256" })
+                .setExpirationTime("1h")
+                .sign(key);
+        const subVazio = await new SignJWT({ email: "a@b.com" })
+                .setProtectedHeader({ alg: "HS256" })
+                .setSubject("")
+                .setExpirationTime("1h")
+                .sign(key);
+
+        assert.equal(await verifySessionToken(semSub), null);
+        assert.equal(await verifySessionToken(subVazio), null);
+});
+
+test("cookie com parte sem sinal de igual ainda encontra a sessao", () => {
+        const request = new Request("http://x/", {
+                headers: { cookie: `lixo; outro=1; ${SESSION_COOKIE}=meu-token` },
+        });
+
+        assert.equal(readSessionCookie(request), "meu-token");
+});

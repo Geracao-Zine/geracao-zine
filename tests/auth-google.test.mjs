@@ -301,4 +301,45 @@ if (semBanco) {
 
                 assert.equal(segunda.profilePublic, false, "a escolha de privacidade nao e do Google");
         });
+        test("email nao verificado nao cria conta nova", async () => {
+                await assert.rejects(
+                        () =>
+                                upsertGoogleUser(
+                                        db,
+                                        perfil({ sub: "sub-nova", email: "nova@teste-auth.local", emailVerified: false }),
+                                ),
+                        (erro) => erro instanceof AuthError && erro.code === "email_not_verified" && erro.status === 403,
+                );
+
+                assert.equal(await db.user.count({ where: { email: "nova@teste-auth.local" } }), 0);
+        });
+
+        test("conta excluida encontrada pelo email nao volta pelo login", async () => {
+                await db.user.create({
+                        data: { email: "excluida@teste-auth.local", deletedAt: new Date() },
+                });
+
+                await assert.rejects(
+                        () =>
+                                upsertGoogleUser(
+                                        db,
+                                        perfil({ sub: "sub-excluida", email: "excluida@teste-auth.local" }),
+                                ),
+                        (erro) =>
+                                erro instanceof AuthError &&
+                                erro.code === "conta_excluida" &&
+                                erro.status === 403,
+                );
+        });
+
+        test("duas entradas simultaneas nao duplicam a conta", async () => {
+                const [primeira, segunda] = await Promise.all([
+                        upsertGoogleUser(db, perfil({ sub: "sub-corrida", email: "corrida@teste-auth.local" })),
+                        upsertGoogleUser(db, perfil({ sub: "sub-corrida", email: "corrida@teste-auth.local" })),
+                ]);
+
+                assert.equal(primeira.id, segunda.id);
+                assert.equal(await db.user.count({ where: { email: "corrida@teste-auth.local" } }), 1);
+        });
+
 }

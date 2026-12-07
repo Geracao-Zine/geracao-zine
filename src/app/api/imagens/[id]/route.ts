@@ -114,9 +114,10 @@ export async function GET(request: Request, contexto: Contexto): Promise<Respons
                         headers: {
                                 "content-type": asset.mime,
                                 "content-length": String(bytes.byteLength),
-                                "cache-control": publica
-                                        ? "public, max-age=31536000, immutable"
-                                        : "private, max-age=3600",
+                                "cache-control":
+                                        viewerId === asset.ownerId
+                                                ? "private, max-age=3600"
+                                                : "public, max-age=31536000, immutable",
                                 "x-content-type-options": "nosniff",
                         },
                 });
