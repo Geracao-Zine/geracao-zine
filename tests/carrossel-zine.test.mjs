@@ -56,7 +56,7 @@ test("todas as paginas saem no mesmo palco, sem cor propria", () => {
 
 test("a troca de pagina anima o deslocamento, nao o conteudo", () => {
 	assert.match(carrossel, /transition-transform/);
-	assert.match(carrossel, /translateX\(-\$\{indice \* 100\}%\)/);
+	assert.match(carrossel, /translateX\(calc\(-\$\{indice \* 100\}% \+ \$\{arrasto \?\? 0\}px\)\)/);
 	// Quem pediu menos movimento no sistema nao recebe a animacao.
 	assert.match(carrossel, /motion-reduce:transition-none/);
 });

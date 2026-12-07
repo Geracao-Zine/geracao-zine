@@ -1,8 +1,19 @@
 "use client";
 
-import type { JSX, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
-import { useCallback, useState } from "react";
+import type {
+	JSX,
+	KeyboardEvent as ReactKeyboardEvent,
+	PointerEvent as ReactPointerEvent,
+	ReactNode,
+} from "react";
+import { useCallback, useRef, useState } from "react";
 import { HiChevronLeft, HiChevronRight } from "react-icons/hi2";
+import {
+	deslocamentoVisivel,
+	intencaoHorizontal,
+	LIMIAR_DE_INTENCAO,
+	paginaAposArrasto,
+} from "@/lib/zines/gestos";
 
 type Props = {
 	/** Rotulo do carrossel para leitores de tela. */
@@ -24,9 +35,15 @@ type Props = {
  * deslocamento e o que da a sensacao de folhear, e o navegador anima uma
  * propriedade so. `motion-reduce:transition-none` desliga a animacao para quem
  * pediu menos movimento no sistema.
+ *
+ * No celular o deslocamento tambem segue o dedo: arrastar para a esquerda
+ * avanca, para a direita volta. A decisao fica em `lib/zines/gestos.ts`, para
+ * ser testada sem navegador.
  */
 export default function CarrosselDoZine({ label, pages, children }: Props): JSX.Element {
 	const [pedido, setPedido] = useState(0);
+	const [arrasto, setArrasto] = useState<number | null>(null);
+	const inicio = useRef<{ x: number; y: number; horizontal: boolean } | null>(null);
 	const total = children.length;
 
 	// O indice pode passar do fim quando o zine encolhe (pagina apagada no
@@ -56,6 +73,66 @@ export default function CarrosselDoZine({ label, pages, children }: Props): JSX.
 		irPara(teclas[evento.key]);
 	};
 
+	const aoApontar = (evento: ReactPointerEvent<HTMLDivElement>): void => {
+		// O mouse segue com as setas: arrastar com o botao esquerdo selecionaria
+		// texto, e nao e o gesto que o leitor espera no desktop.
+		if (evento.pointerType === "mouse") {
+			return;
+		}
+
+		inicio.current = { x: evento.clientX, y: evento.clientY, horizontal: false };
+	};
+
+	const aoArrastar = (evento: ReactPointerEvent<HTMLDivElement>): void => {
+		const partida = inicio.current;
+
+		if (!partida) {
+			return;
+		}
+
+		const dx = evento.clientX - partida.x;
+		const dy = evento.clientY - partida.y;
+
+		// A direcao e decidida uma vez so: quem comecou rolando nao passa a
+		// folhear no meio do movimento.
+		if (!partida.horizontal) {
+			if (Math.abs(dx) < LIMIAR_DE_INTENCAO && Math.abs(dy) < LIMIAR_DE_INTENCAO) {
+				return;
+			}
+
+			if (!intencaoHorizontal(dx, dy)) {
+				inicio.current = null;
+				return;
+			}
+
+			partida.horizontal = true;
+			// Sem a captura o navegador entrega o resto do gesto a rolagem, e o
+			// `pointerup` chegaria fora do palco.
+			evento.currentTarget.setPointerCapture(evento.pointerId);
+		}
+
+		setArrasto(deslocamentoVisivel(dx, indice, total));
+	};
+
+	const aoSoltar = (evento: ReactPointerEvent<HTMLDivElement>): void => {
+		const partida = inicio.current;
+		inicio.current = null;
+
+		if (!partida?.horizontal) {
+			setArrasto(null);
+			return;
+		}
+
+		const dx = evento.clientX - partida.x;
+		setArrasto(null);
+		irPara(paginaAposArrasto(indice, total, dx));
+	};
+
+	const aoCancelar = (): void => {
+		inicio.current = null;
+		setArrasto(null);
+	};
+
 	if (total === 0) {
 		return <p className="text-center text-[var(--muted)]">Este zine ainda nao tem paginas.</p>;
 	}
@@ -70,15 +147,25 @@ export default function CarrosselDoZine({ label, pages, children }: Props): JSX.
 				aria-label={label}
 				tabIndex={0}
 				onKeyDown={aoTeclar}
-				className="rounded-2xl outline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--purple-dark)]"
+				onPointerDown={aoApontar}
+				onPointerMove={aoArrastar}
+				onPointerUp={aoSoltar}
+				onPointerCancel={aoCancelar}
+				// `touch-pan-y` deixa a rolagem vertical com o navegador e reserva o
+				// gesto horizontal para o carrossel.
+				className="touch-pan-y rounded-2xl outline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--purple-dark)]"
 				data-testid="carrossel-zine"
 			>
 				{/* O palco recorta o que passa da largura; sem `overflow-hidden` as
 				    paginas vizinhas apareceriam ao lado durante a troca. */}
 				<div className="overflow-hidden rounded-2xl">
 					<div
-						className="flex items-start transition-transform duration-300 ease-out motion-reduce:transition-none"
-						style={{ transform: `translateX(-${indice * 100}%)` }}
+						// Durante o arrasto a transicao sai: o papel precisa colar no dedo,
+						// nao perseguir o ponto onde o dedo estava 300 ms atras.
+						className={`flex items-start ease-out motion-reduce:transition-none ${
+							arrasto === null ? "transition-transform duration-300" : "transition-none"
+						}`}
+						style={{ transform: `translateX(calc(-${indice * 100}% + ${arrasto ?? 0}px))` }}
 						data-testid="carrossel-track"
 					>
 						{children.map((pagina, posicao) => (
