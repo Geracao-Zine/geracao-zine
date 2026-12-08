@@ -47,6 +47,18 @@
 	--laranja-800: #7C2F0E;
 	--laranja-900: #4E210E;
 
+	/* Degrade do board: a faixa que fica logo abaixo das cinco amostras, na secao
+	   Paleta. Vai do laranja de marca ao rosa de marca, em linha reta no espaco
+	   RGB (o Illustrator exportou como 108 quadrados sobrepostos, mas o resultado
+	   e a interpolacao linear entre #F46A2E e #F04E98).
+
+	   Sobre ele, so a tinta serve como texto: passa em 5.08:1 no pior ponto da
+	   faixa. Branco (3.02:1), creme (2.74:1) e grafite (3.90:1) falham em algum
+	   trecho. Como a faixa muda de cor ao longo da largura, texto por cima dela e
+	   fragil de qualquer jeito: prefira usa-la como fundo de area, com o texto
+	   fora ou sobre uma tarja solida. */
+	--degrade-marca: linear-gradient(90deg, #F46A2E 0%, #F04E98 100%);
+
 	--background: #F8F3EE;
 	--foreground: #1E1B1C;
 	--orange: #F46A2E;

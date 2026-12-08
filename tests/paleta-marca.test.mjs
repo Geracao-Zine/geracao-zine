@@ -212,6 +212,55 @@ test("a escala nao duplica os acentos ja existentes", () => {
         assert.equal(ESCALAS.laranja[400], "#F49A6E", "laranja-400 deve ser o --accent-warm escuro");
         assert.equal(ESCALAS.laranja[700], "#A83D0C", "laranja-700 deve ser o --accent-warm claro");
 });
+test("o degrade de marca vai do laranja ao rosa, na ordem do board", () => {
+        const decl = css.match(/--degrade-marca:\s*([^;]+);/);
+        assert.ok(decl, "falta o token --degrade-marca");
+
+        const valor = decl[1].trim();
+        const cores = [...valor.matchAll(/#[0-9A-Fa-f]{6}/g)].map((m) => m[0].toUpperCase());
+        assert.deepEqual(
+                cores,
+                ["#F46A2E", "#F04E98"],
+                "o degrade deve ir do laranja para o rosa, nessa ordem",
+        );
+        assert.match(valor, /linear-gradient\(/, "deve ser um linear-gradient");
+});
+
+function mistura(inicio, fim, t) {
+        // Interpolacao linear em RGB, que e o que o board faz.
+        const canais = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+        const [a, b] = [canais(inicio), canais(fim)];
+        const c = a.map((v, i) => Math.round(v + (b[i] - v) * t));
+        return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
+}
+
+test("a tinta serve como texto em toda a extensao do degrade", () => {
+        // A faixa muda de cor ao longo da largura, entao o texto tem que passar no
+        // pior ponto, nao so no centro. A tinta passa em 5.08:1 no pior trecho.
+        for (let i = 0; i <= 20; i++) {
+                const cor = mistura("#F46A2E", "#F04E98", i / 20);
+                assert.ok(
+                        contraste(cor, "#1E1B1C") >= 4.5,
+                        `tinta sobre ${cor} (${(i * 5)}%) ficou abaixo de 4.5:1`,
+                );
+        }
+});
+
+test("branco, creme e grafite nao servem como texto sobre o degrade", () => {
+        // Documentado no CSS e no MARCA.md: se alguem trocar a cor do texto para
+        // branco "porque combina", este teste avisa que o contraste cai.
+        for (const [nome, cor] of [["branco", "#FFFFFF"], ["creme", "#F8F3EE"], ["grafite", "#352F31"]]) {
+                let pior = Infinity;
+                for (let i = 0; i <= 20; i++) {
+                        const fundo = mistura("#F46A2E", "#F04E98", i / 20);
+                        pior = Math.min(pior, contraste(fundo, cor));
+                }
+                assert.ok(
+                        pior < 4.5,
+                        `${nome} passou em 4.5:1 sobre o degrade (${pior.toFixed(2)}:1) e nao deveria`,
+                );
+        }
+});
 
 test("o slogan da marca aparece na home", () => {
 	assert.match(home, /Publique antes que passe/);

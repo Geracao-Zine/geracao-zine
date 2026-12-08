@@ -220,6 +220,39 @@ não haver duas cores quase iguais no sistema: `rosa-300` e `rosa-800` são
 rosa. Foi mantido como está de propósito: encaixá-lo na escala mudaria o botão
 primário, que já passa em 6,42:1 com texto branco.
 
+#### O degradê de marca
+
+O board tem uma faixa de degradê logo abaixo das cinco amostras, na seção
+Paleta. Ela vai do laranja de marca ao rosa de marca:
+
+```css
+--degrade-marca: linear-gradient(90deg, #F46A2E 0%, #F04E98 100%);
+```
+
+O Illustrator exportou a faixa como 108 quadrados de 123×123 sobrepostos, com
+deslocamento de 1,31 px entre um e outro. Não é imagem nem textura: conferi as
+cores uma a uma e o resultado é interpolação linear em RGB entre as duas pontas,
+com desvio zero. Por isso o token é um `linear-gradient` comum, sem paradas
+intermediárias — qualquer navegador reproduz o mesmo resultado.
+
+**Contraste sobre o degradê.** Como a faixa muda de cor ao longo da largura, o
+texto precisa passar no pior ponto, não no centro. Medi a faixa inteira em
+passos de 5%:
+
+| Cor de texto | Pior contraste | Veredito |
+|---|---|---|
+| `--tinta` (`#1E1B1C`) | 5,08:1 | Passa em toda a faixa. |
+| `--grafite` (`#352F31`) | 3,90:1 | Falha no trecho rosa. |
+| Branco (`#FFFFFF`) | 3,02:1 | Falha em toda a faixa. |
+| `--creme` (`#F8F3EE`) | 2,74:1 | Falha em toda a faixa. |
+
+Só a `--tinta` serve. Ainda assim, prefira usar o degradê como fundo de área e
+manter o texto fora dele ou sobre uma tarja sólida: texto por cima de uma faixa
+que muda de cor é frágil mesmo quando o número passa.
+
+O degradê não está aplicado em nenhuma tela hoje. O token existe para que, se
+alguém for usá-lo, parta do valor do board em vez de recriar a mistura à mão.
+
 ### 3.3 Tipografia
 
 O que está **aplicado hoje**:
@@ -497,6 +530,7 @@ A escolha afeta a comprovação de uso, a defesa da marca e a sucessão do proje
 | Data | Mudança |
 |---|---|
 | 01/12/2026 | Engenharia reversa inicial da marca, inventário de ativos, busca preliminar no INPI e registro das decisões pendentes. |
+| 08/12/2026 | Degradê de marca (`#F46A2E` → `#F04E98`) registrado como token `--degrade-marca`. Conferido que é interpolação linear em RGB; só a `--tinta` serve como texto sobre ele. |
 | 08/12/2026 | Escalas de variação do rosa e do laranja (dez degraus cada, `50`–`900`), mantendo o matiz da cor de marca. Documentada a zona morta do degrau `600`, que não passa em 4,5:1 em tema nenhum. Testes travam monotonicidade, matiz e contraste por degrau. |
 | 07/12/2026 | Board de marca (`gsdfgdf.pdf`) incorporado: paleta de cinco cores aplicada aos tokens (com variantes acessíveis), slogan “publique antes que passe” na home, e registro do bloqueio de licença das fontes Blastimo Sans, Bodoni BT e Bahnschrift. Logotipo segue fora de escopo. |
 
