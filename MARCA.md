@@ -18,7 +18,7 @@ profissional de propriedade industrial.
   poesias e textos autorais em zines imprimíveis, com PDF diagramado conforme a
   dobra escolhida.
 - **Identidade visual:** letreiramento de rua/graffiti, com “GERAÇÃO” em branco,
-  “ZINE” em laranja, splats pretos, bloco roxo, estrelas e respingos de tinta.
+  “ZINE” em rosa, splats pretos, bloco rosa, estrelas e respingos de tinta.
   O board de marca consolidou a paleta em rosa, laranja, creme, tinta e grafite,
   e o slogan “publique antes que passe”.
 - **Slogan:** “publique antes que passe”, aplicado na home como linha de
@@ -95,10 +95,10 @@ parte chata: diagramação, imposição de páginas e PDF pronto para imprimir.
 O logotipo é uma marca mista: o nome escrito à mão aparece dentro de uma
 composição gráfica. Elementos identificáveis:
 
-- bloco roxo com textura de tinta spray;
+- bloco rosa (`#F04E98`) com textura de tinta spray;
 - splat preto central, com respingos e escorridos;
 - “GERAÇÃO” em branco, com letras de pincel e pequenas falhas de tinta;
-- “ZINE” em laranja, também com letras de pincel;
+- “ZINE” em rosa (`#F04E98`), também com letras de pincel;
 - raio/traço branco sob “ZINE”, funcionando como sublinhado;
 - estrelas brancas e laranja;
 - fundo off-white na versão principal, simulando papel.
@@ -144,17 +144,23 @@ escurecidas que mantêm o matiz e passam em 4,5:1:
 | `--background` | `#F8F3EE` | `#1E1B1C` | Papel; fundo escuro no tema noturno. |
 | `--foreground` | `#1E1B1C` | `#F8F3EE` | Texto principal (15,5:1 nos dois temas). |
 | `--orange` | `#F46A2E` | `#F46A2E` | Cor de marca. Não serve para texto pequeno. |
-| `--purple` | `#B41A64` | `#B41A64` | Preenchimento (botão primário com texto branco, 6,42:1). Não clareia no escuro. |
-| `--purple-dark` | `#9C1B57` | `#9C1B57` | Preenchimento mais escuro (7,75:1 com branco). |
-| `--accent` | `#9C1B57` | `#F79FC6` | Acento textual; clareia no escuro para manter contraste. |
-| `--accent-warm` | `#A83D0C` | `#F49A6E` | Acento quente com contraste para texto e ícone. |
+| `--purple` | `#A83D0C` | `#A83D0C` | Preenchimento (botão primário com texto branco, 6,29:1). Nome histórico: vale laranja. |
+| `--purple-dark` | `#7C2F0E` | `#7C2F0E` | Preenchimento mais escuro (9,25:1 com branco). |
+| `--accent` | `#A83D0C` | `#F49A6E` | Acento textual; clareia no escuro para manter contraste. |
+| `--accent-warm` | `#A83D0C` | `#F49A6E` | Igual a `--accent`: o laranja acessível é um só. |
+| `--accent-solid` | `#A83D0C` | `#A83D0C` | Fundo de balão de acento, com texto branco. |
 | `--muted` | `#5A5356` | `#B3ADAA` | Texto de apoio. |
 | `--surface` | `#FFFFFF` | `#2A2628` | Cartões e superfícies. |
 
 Regra que vale manter: `--purple` e `--purple-dark` são **preenchimento**, não
 texto. Aparecem em botões e faixas com texto branco por cima, então não
-acompanham o tema escuro. Se clareassem junto, o branco cairia para 1,96:1.
+acompanham o tema escuro. Se clareassem junto, o branco cairia para 2,17:1.
 Quem clareia no tema escuro é `--accent`.
+
+**Por que `--purple` se chama `purple`.** O token nasceu roxo, quando o rosa
+era a cor de destaque. Hoje vale laranja. O nome ficou para não mexer em 30
+componentes de uma vez; se um dia forem renomeados, o destino natural é
+`--primario`. O mesmo vale para `--purple-dark`.
 
 Os testes em [`tests/paleta-marca.test.mjs`](./tests/paleta-marca.test.mjs)
 travam os valores e os contrastes mínimos nos dois temas.
@@ -178,12 +184,12 @@ rosa escuro puxa para malva e o laranja escuro para marrom.
 | `--rosa-50` | `#FBF1F6` | 1,00:1 | 15,47:1 | Fundo suave; texto no tema escuro. |
 | `--rosa-100` | `#F8DDE9` | 1,15:1 | 13,44:1 | Fundo suave; texto no tema escuro. |
 | `--rosa-200` | `#F6C1D9` | 1,41:1 | 11,03:1 | Fundo suave; texto no tema escuro. |
-| `--rosa-300` | `#F79FC6` | 1,78:1 | 8,73:1 | Igual a `--accent` no tema escuro. |
+| `--rosa-300` | `#F79FC6` | 1,78:1 | 8,73:1 | Acento sobre fundo escuro (cor secundária). |
 | `--rosa-400` | `#F476B0` | 2,36:1 | 6,56:1 | Acento sobre fundo escuro. |
 | `--rosa-500` | `#F04E98` | 3,05:1 | 5,09:1 | Cor de marca. Fundo, nunca texto pequeno. |
 | `--rosa-600` | `#E4257C` | 3,92:1 | 3,95:1 | **Zona morta** — ver nota abaixo. |
 | `--rosa-700` | `#C31D69` | 5,15:1 | 3,01:1 | Texto no tema claro. |
-| `--rosa-800` | `#9C1B57` | 7,03:1 | 2,20:1 | Igual a `--accent` no tema claro. |
+| `--rosa-800` | `#9C1B57` | 7,03:1 | 2,20:1 | Texto no tema claro (cor secundária). |
 | `--rosa-900` | `#65153A` | 11,06:1 | 1,40:1 | Texto no tema claro; ênfase forte. |
 
 **Laranja**
@@ -194,11 +200,11 @@ rosa escuro puxa para malva e o laranja escuro para marrom.
 | `--laranja-100` | `#F8E5DD` | 1,10:1 | 14,03:1 | Fundo suave; texto no tema escuro. |
 | `--laranja-200` | `#F6D1C1` | 1,29:1 | 12,05:1 | Fundo suave; texto no tema escuro. |
 | `--laranja-300` | `#F5B89E` | 1,56:1 | 9,96:1 | Acento sobre fundo escuro. |
-| `--laranja-400` | `#F49A6E` | 1,96:1 | 7,89:1 | Igual a `--accent-warm` no tema escuro. |
+| `--laranja-400` | `#F49A6E` | 1,96:1 | 7,89:1 | Igual a `--accent` no tema escuro. |
 | `--laranja-500` | `#F46A2E` | 2,74:1 | 5,65:1 | Cor de marca. Fundo, nunca texto pequeno. |
 | `--laranja-600` | `#E14E0E` | 3,60:1 | 4,31:1 | **Zona morta** — ver nota abaixo. |
-| `--laranja-700` | `#A83D0C` | 5,71:1 | 2,72:1 | Igual a `--accent-warm` no tema claro. |
-| `--laranja-800` | `#7C2F0E` | 8,39:1 | 1,85:1 | Texto no tema claro. |
+| `--laranja-700` | `#A83D0C` | 5,71:1 | 2,72:1 | Igual a `--accent` no tema claro. |
+| `--laranja-800` | `#7C2F0E` | 8,39:1 | 1,85:1 | Texto no tema claro; é o `--purple-dark`. |
 | `--laranja-900` | `#4E210E` | 12,31:1 | 1,26:1 | Texto no tema claro; ênfase forte. |
 
 **A zona morta do degrau 600.** O `600` das duas escalas não atinge 4,5:1 nem
@@ -211,14 +217,17 @@ que ninguém o "conserte" pensando que é um bug.
 
 **Como escolher o degrau.** A regra é uma só: texto sobre o creme usa do `700`
 ao `900`; texto sobre a tinta usa do `50` ao `400`; o `500` é cor de marca e vai
-em fundo. Quatro degraus coincidem de propósito com acentos que já existiam, para
-não haver duas cores quase iguais no sistema: `rosa-300` e `rosa-800` são
-`--accent` nos temas escuro e claro, e `laranja-400` e `laranja-700` são
-`--accent-warm` nos mesmos temas.
+em fundo. Os acentos do site saem da escala do laranja: `laranja-700`
+(`#A83D0C`) é o `--accent` no tema claro, `laranja-400` (`#F49A6E`) no escuro e
+`laranja-800` (`#7C2F0E`) é o `--purple-dark`. A escala do rosa fica registrada
+como cor secundária da paleta, disponível para quem precisar, mas não pinta
+mais o tema.
 
-`--purple` (`#B41A64`, o fundo do botão primário) fica entre o `700` e o `800` do
-rosa. Foi mantido como está de propósito: encaixá-lo na escala mudaria o botão
-primário, que já passa em 6,42:1 com texto branco.
+**Qual cor é a principal.** O board tem rosa e laranja, e o site usa o
+**laranja** como cor de destaque: link, ícone, botão, faixa e foco. O rosa
+continua na paleta (escalas e degradê) como cor secundária, sem uso no tema
+hoje. Um teste por matiz garante que nenhum token de acento volte ao rosa por
+descuido.
 
 #### O degradê de marca
 
@@ -297,8 +306,9 @@ resto da página, só com caixa alta e letras espaçadas.
 
 - Fundo claro com aparência de papel, cartões brancos, bordas discretas e cantos
   arredondados.
-- Botão primário em roxo escuro com texto branco; laranja aparece como acento,
-  não como cor de texto pequeno.
+- Botão primário em laranja escuro (`--purple`, `#A83D0C`) com texto branco. O
+  laranja é a cor de destaque do site; o rosa fica como cor secundária. Nenhum
+  dos dois serve como cor de texto pequeno no tom puro de marca.
 - Ícones vêm de `react-icons` (por exemplo, `HiOutlineHome` e `GrMenu`). Não há
   conjunto proprietário de ícones.
 - A home usa o logotipo em 300 px; a navbar desktop em 44 px; o menu mobile em
@@ -530,6 +540,8 @@ A escolha afeta a comprovação de uso, a defesa da marca e a sucessão do proje
 | Data | Mudança |
 |---|---|
 | 01/12/2026 | Engenharia reversa inicial da marca, inventário de ativos, busca preliminar no INPI e registro das decisões pendentes. |
+| 08/12/2026 | **Cor principal passa de rosa para laranja.** `--accent`, `--accent-warm`, `--accent-solid`, `--purple` e `--purple-dark` agora valem laranja (`#A83D0C`, `#F49A6E` no escuro, `#7C2F0E`). O rosa fica como cor secundária. Contrastes reverificados: 5,71:1 no claro, 7,89:1 no escuro, botão primário 6,29:1 com branco. |
+| 08/12/2026 | Corrigida a descrição do logotipo: o bloco e o “ZINE” são **rosa** (`#F04E98`), não roxo nem laranja. A varredura da página inteira do PDF não encontrou nenhum pixel roxo. |
 | 08/12/2026 | Degradê de marca (`#F46A2E` → `#F04E98`) registrado como token `--degrade-marca`. Conferido que é interpolação linear em RGB; só a `--tinta` serve como texto sobre ele. |
 | 08/12/2026 | Escalas de variação do rosa e do laranja (dez degraus cada, `50`–`900`), mantendo o matiz da cor de marca. Documentada a zona morta do degrau `600`, que não passa em 4,5:1 em tema nenhum. Testes travam monotonicidade, matiz e contraste por degrau. |
 | 07/12/2026 | Board de marca (`gsdfgdf.pdf`) incorporado: paleta de cinco cores aplicada aos tokens (com variantes acessíveis), slogan “publique antes que passe” na home, e registro do bloqueio de licença das fontes Blastimo Sans, Bodoni BT e Bahnschrift. Logotipo segue fora de escopo. |

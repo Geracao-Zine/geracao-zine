@@ -59,34 +59,34 @@ test("as cores de marca nao viram texto pequeno", () => {
 });
 
 test("os acentos de texto usam variantes que passam em 4.5:1", () => {
-	// Tema claro: texto de acento sobre o papel creme.
-	assert.ok(contraste("#9C1B57", "#F8F3EE") >= 4.5, "acento claro abaixo de 4.5:1");
-	assert.ok(contraste("#A83D0C", "#F8F3EE") >= 4.5, "acento quente claro abaixo de 4.5:1");
+	// Tema claro: texto de acento sobre o papel creme. O acento principal e o
+	// laranja; `--accent` e `--accent-warm` valem o mesmo neste tema.
+	assert.ok(contraste("#A83D0C", "#F8F3EE") >= 4.5, "acento claro abaixo de 4.5:1");
 	// Tema escuro: texto de acento sobre a tinta.
-	assert.ok(contraste("#F79FC6", "#1E1B1C") >= 4.5, "acento escuro abaixo de 4.5:1");
-	assert.ok(contraste("#F49A6E", "#1E1B1C") >= 4.5, "acento quente escuro abaixo de 4.5:1");
+	assert.ok(contraste("#F49A6E", "#1E1B1C") >= 4.5, "acento escuro abaixo de 4.5:1");
 	// Texto de apoio nos dois temas.
 	assert.ok(contraste("#5A5356", "#F8F3EE") >= 4.5, "texto de apoio claro abaixo de 4.5:1");
 	assert.ok(contraste("#B3ADAA", "#1E1B1C") >= 4.5, "texto de apoio escuro abaixo de 4.5:1");
 });
 
 test("o botao primario leva texto branco sobre um fundo que sustenta o contraste", () => {
-	// `--purple` pinta o fundo do botao primario, que tem texto branco.
-	assert.ok(contraste("#FFFFFF", "#B41A64") >= 4.5, "botao primario abaixo de 4.5:1");
-	assert.match(css, /--purple: #B41A64;/);
+	// `--purple` pinta o fundo do botao primario, que tem texto branco. O nome
+	// do token e historico: hoje ele vale laranja.
+	assert.ok(contraste("#FFFFFF", "#A83D0C") >= 4.5, "botao primario abaixo de 4.5:1");
+	assert.match(css, /--purple: #A83D0C;/);
 });
 
 test("os tokens de preenchimento nao clareiam no tema escuro", () => {
 	// `--purple` e `--purple-dark` aparecem em botoes e faixas com texto branco
-	// por cima. Se acompanhassem o tema e virassem rosa claro, o branco cairia
-	// para 1.96:1. Quem clareia no escuro e `--accent`, que e cor de texto.
+	// por cima. Se acompanhassem o tema e virassem laranja claro, o branco cairia
+	// para 2.17:1. Quem clareia no escuro e `--accent`, que e cor de texto.
 	const escuro = css.slice(css.indexOf("prefers-color-scheme: dark"));
 	assert.ok(!/--purple: #F/.test(escuro), "--purple nao pode virar cor clara no escuro");
 	assert.ok(!/--purple-dark: #F/.test(escuro), "--purple-dark nao pode virar cor clara no escuro");
-	assert.ok(contraste("#FFFFFF", "#B41A64") >= 4.5, "branco sobre --purple no escuro");
-	assert.ok(contraste("#FFFFFF", "#9C1B57") >= 4.5, "branco sobre --purple-dark no escuro");
+	assert.ok(contraste("#FFFFFF", "#A83D0C") >= 4.5, "branco sobre --purple no escuro");
+	assert.ok(contraste("#FFFFFF", "#7C2F0E") >= 4.5, "branco sobre --purple-dark no escuro");
 	// `--accent` e cor de texto: precisa clarear para continuar legivel na tinta.
-	assert.ok(contraste("#F79FC6", "#1E1B1C") >= 4.5, "acento de texto no tema escuro");
+	assert.ok(contraste("#F49A6E", "#1E1B1C") >= 4.5, "acento de texto no tema escuro");
 });
 
 const ESCALAS = {
@@ -205,12 +205,13 @@ test("os degraus claros da escala servem para texto no tema escuro", () => {
 });
 
 test("a escala nao duplica os acentos ja existentes", () => {
-        // rosa-300 e rosa-800 sao `--accent` nos temas escuro e claro;
-        // laranja-400 e laranja-700 sao `--accent-warm` nos mesmos temas.
-        assert.equal(ESCALAS.rosa[300], "#F79FC6", "rosa-300 deve ser o --accent escuro");
-        assert.equal(ESCALAS.rosa[800], "#9C1B57", "rosa-800 deve ser o --accent claro");
-        assert.equal(ESCALAS.laranja[400], "#F49A6E", "laranja-400 deve ser o --accent-warm escuro");
-        assert.equal(ESCALAS.laranja[700], "#A83D0C", "laranja-700 deve ser o --accent-warm claro");
+        // Os acentos do site saem da escala do laranja: laranja-700 e o texto no
+        // tema claro, laranja-400 no escuro, laranja-800 o fundo escuro de botao.
+        assert.equal(ESCALAS.laranja[400], "#F49A6E", "laranja-400 deve ser o --accent escuro");
+        assert.equal(ESCALAS.laranja[700], "#A83D0C", "laranja-700 deve ser o --accent claro");
+        assert.equal(ESCALAS.laranja[800], "#7C2F0E", "laranja-800 deve ser o --purple-dark");
+        // O rosa continua na paleta, mas nao pinta mais o tema.
+        assert.equal(ESCALAS.rosa[800], "#9C1B57", "rosa-800 segue registrado na paleta");
 });
 test("o degrade de marca vai do laranja ao rosa, na ordem do board", () => {
         const decl = css.match(/--degrade-marca:\s*([^;]+);/);
@@ -260,6 +261,45 @@ test("branco, creme e grafite nao servem como texto sobre o degrade", () => {
                         `${nome} passou em 4.5:1 sobre o degrade (${pior.toFixed(2)}:1) e nao deveria`,
                 );
         }
+});
+
+test("o acento do tema e o laranja, nao o rosa", () => {
+        // O board tem rosa e laranja; o site usa o laranja como cor de destaque.
+        // Se alguem voltar um acento para o rosa, o tema inteiro muda de cor sem
+        // ninguem pedir. Comparar contra uma lista de rosas conhecidos deixaria
+        // passar degraus que eu nao listasse, entao a checagem e pelo matiz: o
+        // laranja fica perto de 18 graus e o rosa perto de 332.
+        function matiz(hex) {
+                const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+                const max = Math.max(r, g, b);
+                const min = Math.min(r, g, b);
+                const d = max - min;
+                if (d === 0) return 0;
+                let h;
+                if (max === r) h = ((g - b) / d) % 6;
+                else if (max === g) h = (b - r) / d + 2;
+                else h = (r - g) / d + 4;
+                return ((h * 60) % 360 + 360) % 360;
+        }
+
+        for (const token of ["--accent", "--accent-warm", "--accent-solid", "--purple", "--purple-dark"]) {
+                const achado = css.match(new RegExp(token + ":\\s*(#[0-9A-Fa-f]{6})", "g"));
+                assert.ok(achado, "falta o token " + token);
+                for (const declaracao of achado) {
+                        const cor = declaracao.match(/#[0-9A-Fa-f]{6}/)[0].toUpperCase();
+                        const h = matiz(cor);
+                        assert.ok(
+                                h < 45,
+                                token + " em " + cor + " tem matiz " + h.toFixed(1) + " graus, que nao e laranja",
+                        );
+                }
+        }
+        // E os valores esperados, para o teste falhar por motivo claro.
+        assert.match(css, /--accent: #A83D0C;/);
+        assert.match(css, /--accent: #F49A6E;/);
+        assert.match(css, /--accent-solid: #A83D0C;/);
+        assert.match(css, /--purple: #A83D0C;/);
+        assert.match(css, /--purple: #7C2F0E;|--purple-dark: #7C2F0E;/);
 });
 
 test("o slogan da marca aparece na home", () => {

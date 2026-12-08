@@ -2,7 +2,9 @@
 
 :root {
 	/* Paleta do board de marca (`gsdfgdf.pdf`). O creme e o papel; a tinta e o
-	   preto do letreiramento; rosa e laranja sao os acentos. */
+	   preto do letreiramento; o laranja e o acento principal do site. O rosa segue
+	   na paleta como cor secundaria (escalas e degrade), mas nao e mais a cor de
+	   destaque: quem pinta link, icone, botao e faixa agora e o laranja. */
 	--rosa: #F04E98;
 	--laranja: #F46A2E;
 	--creme: #F8F3EE;
@@ -12,11 +14,11 @@
 	/* Escalas de variacao do rosa e do laranja. Cada familia tem dez degraus, do
 	   mais claro (50) ao mais escuro (900), todos no mesmo matiz da cor de marca
 	   (332.6 graus no rosa, 18.2 no laranja). Os degraus 500 sao as cores do
-	   board. Quatro degraus coincidem de proposito com acentos que ja existiam,
-	   para nao haver duas cores quase iguais no sistema: rosa-300 e rosa-800 sao
-	   `--accent` nos temas escuro e claro, e laranja-400 e laranja-700 sao
-	   `--accent-warm` nos mesmos temas. `--purple` (#B41A64) fica entre o 700 e
-	   o 800 do rosa e foi mantido como esta: mexer nele mudaria o botao primario.
+	   board. Do laranja saem os acentos do site: laranja-700 (#A83D0C) e o texto
+	   de acento no tema claro e laranja-400 (#F49A6E) no escuro; laranja-800
+	   (#7C2F0E) e o fundo escuro de botao. As escalas do rosa ficam registradas
+	   como cor secundaria da paleta, disponiveis para quem precisar, mas sem uso
+	   no tema hoje.
 
 	   O degrau 600 e a zona morta: nao passa em 4.5:1 em tema nenhum. Sobre o
 	   creme da 3.92:1 (rosa) e 3.60:1 (laranja); sobre a tinta, 3.95:1 e 4.31:1.
@@ -52,6 +54,9 @@
 	   RGB (o Illustrator exportou como 108 quadrados sobrepostos, mas o resultado
 	   e a interpolacao linear entre #F46A2E e #F04E98).
 
+	   O degrade continua laranja -> rosa porque e assim que ele existe no board;
+	   nao e a cor de destaque do site, e sim um ativo da marca.
+
 	   Sobre ele, so a tinta serve como texto: passa em 5.08:1 no pior ponto da
 	   faixa. Branco (3.02:1), creme (2.74:1) e grafite (3.90:1) falham em algum
 	   trecho. Como a faixa muda de cor ao longo da largura, texto por cima dela e
@@ -62,18 +67,23 @@
 	--background: #F8F3EE;
 	--foreground: #1E1B1C;
 	--orange: #F46A2E;
-	--purple: #B41A64;
-	--purple-dark: #9C1B57;
+	/* Nomes historicos: `--purple` e `--purple-dark` pintam botoes e faixas e hoje
+	   valem laranja. O nome ficou para nao mexer em 30 componentes de uma vez;
+	   se um dia forem renomeados, o destino natural e `--primario`. */
+	--purple: #A83D0C;
+	--purple-dark: #7C2F0E;
 	/* Cores de texto. `--rosa` e `--laranja` sao cores de marca: servem de fundo,
 	   nao de texto — sobre o creme o rosa da 3.05:1 e o laranja 2.74:1. Por isso
 	   os acentos de texto e de fundo de botao usam variantes escurecidas que
 	   mantem o matiz e passam em 4.5:1. */
 	--muted: #5A5356;
-	--accent: #9C1B57;
+	--accent: #A83D0C;
+	/* Igual a `--accent` no tema claro: o laranja acessivel e um so. Continua como
+	   token separado porque no tema escuro os dois voltam a divergir. */
 	--accent-warm: #A83D0C;
 	--surface: #FFFFFF;
-	/* Fundo dos balões de acento (rosa escuro com texto branco por cima). */
-	--accent-solid: #9C1B57;
+	/* Fundo dos balões de acento (laranja escuro com texto branco por cima). */
+	--accent-solid: #A83D0C;
 	/* O laranja e claro demais para texto branco (3.02:1). Sobre ele vai texto
 	   escuro (5.65:1) — o mesmo nos dois temas, porque o fundo nao muda. */
 	--on-orange: #1E1B1C;
@@ -110,15 +120,15 @@
 		--orange: #F46A2E;
 		/* `--purple` e `--purple-dark` sao preenchimento, nao texto: aparecem em
 		   botoes e faixas com texto branco por cima. Por isso nao clareiam junto
-		   com o tema — se virassem rosa claro, o branco cairia para 1.96:1.
+		   com o tema — se virassem laranja claro, o branco cairia para 2.17:1.
 		   Quem clareia no escuro e `--accent`, que e cor de texto. */
-		--purple: #B41A64;
-		--purple-dark: #9C1B57;
+		--purple: #A83D0C;
+		--purple-dark: #7C2F0E;
 		--muted: #B3ADAA;
-		--accent: #F79FC6;
+		--accent: #F49A6E;
 		--accent-warm: #F49A6E;
 		--surface: #2A2628;
-		--accent-solid: #B41A64;
+		--accent-solid: #A83D0C;
 	}
 }
 
