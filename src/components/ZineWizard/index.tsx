@@ -323,18 +323,14 @@ export default function ZineWizard({
 					</div>
 				)}
 
-				<footer className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-					<button
-						type="button"
-						onClick={askReset}
-						className="text-sm text-[var(--muted)] underline hover:text-red-600 transition cursor-pointer"
+				<footer className="space-y-4">
+					<div
+						className="flex items-center justify-between gap-4"
+						data-testid="navegacao-editor"
 					>
-						Começar um novo zine
-					</button>
-
-					<div className="flex items-center gap-3 md:justify-end">
 						<button
 							type="button"
+							data-testid="botao-voltar-editor"
 							onClick={editor.previousStep}
 							disabled={first}
 							className={`px-6 py-2 rounded-full font-semibold transition ${first
@@ -346,6 +342,7 @@ export default function ZineWizard({
 
 						<button
 							type="button"
+							data-testid="botao-continuar-editor"
 							onClick={editor.nextStep}
 							disabled={last || !editor.canOpen(STEPS[stepIndex(editor.step) + 1]?.id ?? "print")}
 							className={`px-8 py-2 rounded-full font-semibold transition ${last ||
@@ -354,6 +351,16 @@ export default function ZineWizard({
 								: "bg-[var(--purple-dark)] text-white hover:opacity-90 cursor-pointer"}`}
 						>
 							Continuar
+						</button>
+					</div>
+
+					<div className="text-center">
+						<button
+							type="button"
+							onClick={askReset}
+							className="text-sm text-[var(--muted)] underline hover:text-red-600 transition cursor-pointer"
+						>
+							Começar um novo zine
 						</button>
 					</div>
 				</footer>

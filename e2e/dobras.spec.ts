@@ -3,66 +3,16 @@ import type { Page, TestInfo } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import zlib from "node:zlib";
 import { PDFArray, PDFDocument } from "pdf-lib";
-
-const DRAFT_KEY = "geracao-zine:draft";
-
-type RascunhoOverrides = Record<string, unknown>;
-
-function rascunho(overrides: RascunhoOverrides = {}): string {
-        return JSON.stringify({
-                version: 3,
-                layoutVersion: 1,
-                step: "print",
-                cover: {
-                        title: "Zine de dobra",
-                        author: "Steve",
-                        titleFont: "geistSans",
-                        authorFont: "geistMono",
-                        date: "",
-                },
-                doc: {
-                        pages: [
-                                { id: "cover", kind: "cover" },
-                                {
-                                        id: "page-1",
-                                        kind: "poem",
-                                        title: "",
-                                        subtitle: "",
-                                        date: "",
-                                        body: "Um verso curto para conferir a dobra.",
-                                },
-                        ],
-                        sequence: 1,
-                },
-                format: "banner-a4",
-                printMode: "simplex",
-                marks: true,
-                safetyMargin: 5,
-                foldGuide: true,
-                pageNumbers: false,
-                background: "#ffffff",
-                imageDescriptions: {},
-                images: {},
-                ...overrides,
-        });
-}
+import { abrirEditor, DRAFT_KEY } from "./support/draft";
+import type { RascunhoOverrides } from "./support/draft";
 
 async function abrirImpressao(
-        page: Page,
-        overrides: RascunhoOverrides = {}
+	page: Page,
+	overrides: RascunhoOverrides = {}
 ): Promise<void> {
-        await page.addInitScript(
-                ([chave, valor]) => {
-                        if (!sessionStorage.getItem("__dobras_seed")) {
-                                localStorage.setItem(chave, valor);
-                                sessionStorage.setItem("__dobras_seed", "1");
-                        }
-                },
-                [DRAFT_KEY, rascunho(overrides)]
-        );
-        await page.goto("/Editor?etapa=print");
-        await expect(page.getByRole("heading", { name: "Escolha a dobra" })).toBeVisible();
-        await expect(page.getByTestId("baixar-pdf")).toBeEnabled();
+	await abrirEditor(page, { step: "print", overrides });
+	await expect(page.getByRole("heading", { name: "Escolha a dobra" })).toBeVisible();
+	await expect(page.getByTestId("baixar-pdf")).toBeEnabled();
 }
 
 async function baixarPdf(
