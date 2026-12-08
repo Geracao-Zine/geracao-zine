@@ -301,6 +301,29 @@ test("a tela do perfil mostra contagens clicaveis e a acao de seguir", () => {
         assert.match(pagina, /Entrar para seguir/);
 });
 
+test("todo botao de editar perfil leva o lapis", () => {
+        // Quatro telas oferecem a mesma acao. Sem o icone, o botao da pagina de
+        // perfil destoava dos demais: so texto, enquanto os outros ja tinham
+        // lapis. O icone e decorativo, o nome acessivel vem do texto do link.
+        const telas = [
+                "src/app/Perfil/[id]/page.tsx",
+                "src/components/MenuDoPerfil/index.tsx",
+                "src/components/MenuDoSiteDesktop/index.tsx",
+                "src/components/Configuracoes/index.tsx",
+        ];
+
+        for (const tela of telas) {
+                const fonte = ler(tela);
+                assert.match(fonte, /HiOutlinePencil/, `${tela} sem lapis`);
+                assert.match(
+                        fonte,
+                        /<HiOutlinePencil[^>]*aria-hidden/,
+                        `${tela}: o lapis precisa ser decorativo`,
+                );
+                assert.match(fonte, /Editar perfil/, `${tela} sem o rotulo`);
+        }
+});
+
 test("o modal lista foto, nome e quantidade de artes", () => {
         const modal = ler("src/components/ListaDeConexoes/index.tsx");
         const botao = ler("src/components/BotaoSeguir/index.tsx");

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import type { JSX } from "react";
 import { useEffect, useState } from "react";
+import { HiOutlinePencil } from "react-icons/hi2";
 import AvisoLogin from "@/components/AvisoLogin";
 import BotaoSeguir from "@/components/BotaoSeguir";
 import BotaoVoltar from "@/components/BotaoVoltar";
@@ -201,9 +202,10 @@ export default function PerfilPage(): JSX.Element {
 						// edicao nem aceita id, entao esconder o botao e conveniencia.
 						<Link
 							href="/Perfil/editar"
-							className="ml-auto shrink-0 rounded-full border border-zinc-400 px-4 py-1.5 text-sm font-semibold text-[var(--foreground)] transition hover:border-[var(--purple-dark)] hover:text-[var(--purple-dark)] dark:border-zinc-600"
+							className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full border border-zinc-400 px-4 py-1.5 text-sm font-semibold text-[var(--foreground)] transition hover:border-[var(--purple-dark)] hover:text-[var(--purple-dark)] dark:border-zinc-600"
 							data-testid="botao-editar-perfil"
 						>
+							<HiOutlinePencil aria-hidden className="h-4 w-4 shrink-0" />
 							Editar perfil
 						</Link>
 					) : (
