@@ -9,6 +9,44 @@
 	--tinta: #1E1B1C;
 	--grafite: #352F31;
 
+	/* Escalas de variacao do rosa e do laranja. Cada familia tem dez degraus, do
+	   mais claro (50) ao mais escuro (900), todos no mesmo matiz da cor de marca
+	   (332.6 graus no rosa, 18.2 no laranja). Os degraus 500 sao as cores do
+	   board. Quatro degraus coincidem de proposito com acentos que ja existiam,
+	   para nao haver duas cores quase iguais no sistema: rosa-300 e rosa-800 sao
+	   `--accent` nos temas escuro e claro, e laranja-400 e laranja-700 sao
+	   `--accent-warm` nos mesmos temas. `--purple` (#B41A64) fica entre o 700 e
+	   o 800 do rosa e foi mantido como esta: mexer nele mudaria o botao primario.
+
+	   O degrau 600 e a zona morta: nao passa em 4.5:1 em tema nenhum. Sobre o
+	   creme da 3.92:1 (rosa) e 3.60:1 (laranja); sobre a tinta, 3.95:1 e 4.31:1.
+	   Use como preenchimento, borda ou hover, nunca como cor de texto.
+
+	   Regra de leitura: do 50 ao 200 sao fundos claros; 300 e 400 sao acentos
+	   sobre fundo escuro; 500 e cor de marca (fundo, nunca texto pequeno); do 700
+	   ao 900 sao texto sobre o creme. */
+	--rosa-50: #FBF1F6;
+	--rosa-100: #F8DDE9;
+	--rosa-200: #F6C1D9;
+	--rosa-300: #F79FC6;
+	--rosa-400: #F476B0;
+	--rosa-500: #F04E98;
+	--rosa-600: #E4257C;
+	--rosa-700: #C31D69;
+	--rosa-800: #9C1B57;
+	--rosa-900: #65153A;
+
+	--laranja-50: #FBF4F1;
+	--laranja-100: #F8E5DD;
+	--laranja-200: #F6D1C1;
+	--laranja-300: #F5B89E;
+	--laranja-400: #F49A6E;
+	--laranja-500: #F46A2E;
+	--laranja-600: #E14E0E;
+	--laranja-700: #A83D0C;
+	--laranja-800: #7C2F0E;
+	--laranja-900: #4E210E;
+
 	--background: #F8F3EE;
 	--foreground: #1E1B1C;
 	--orange: #F46A2E;

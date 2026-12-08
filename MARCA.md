@@ -159,6 +159,67 @@ Quem clareia no tema escuro é `--accent`.
 Os testes em [`tests/paleta-marca.test.mjs`](./tests/paleta-marca.test.mjs)
 travam os valores e os contrastes mínimos nos dois temas.
 
+#### Escalas de variação (rosa e laranja)
+
+As duas cores de acento ganharam uma escala de dez degraus, de `50` (mais
+claro) a `900` (mais escuro), declarada em
+[`src/app/globals.css`](./src/app/globals.css). Servem para estados de
+interface — `hover`, `active`, fundos suaves, bordas — sem que cada tela invente
+sua própria mistura de `opacity` ou `color-mix`.
+
+Todos os degraus mantêm o matiz da cor de marca: 332,6° no rosa e 18,2° no
+laranja. O desvio máximo aceito é de 3°, travado por teste — sem essa regra, o
+rosa escuro puxa para malva e o laranja escuro para marrom.
+
+**Rosa**
+
+| Degrau | Valor | Contraste com o creme | Contraste com a tinta | Uso |
+|---|---|---|---|---|
+| `--rosa-50` | `#FBF1F6` | 1,00:1 | 15,47:1 | Fundo suave; texto no tema escuro. |
+| `--rosa-100` | `#F8DDE9` | 1,15:1 | 13,44:1 | Fundo suave; texto no tema escuro. |
+| `--rosa-200` | `#F6C1D9` | 1,41:1 | 11,03:1 | Fundo suave; texto no tema escuro. |
+| `--rosa-300` | `#F79FC6` | 1,78:1 | 8,73:1 | Igual a `--accent` no tema escuro. |
+| `--rosa-400` | `#F476B0` | 2,36:1 | 6,56:1 | Acento sobre fundo escuro. |
+| `--rosa-500` | `#F04E98` | 3,05:1 | 5,09:1 | Cor de marca. Fundo, nunca texto pequeno. |
+| `--rosa-600` | `#E4257C` | 3,92:1 | 3,95:1 | **Zona morta** — ver nota abaixo. |
+| `--rosa-700` | `#C31D69` | 5,15:1 | 3,01:1 | Texto no tema claro. |
+| `--rosa-800` | `#9C1B57` | 7,03:1 | 2,20:1 | Igual a `--accent` no tema claro. |
+| `--rosa-900` | `#65153A` | 11,06:1 | 1,40:1 | Texto no tema claro; ênfase forte. |
+
+**Laranja**
+
+| Degrau | Valor | Contraste com o creme | Contraste com a tinta | Uso |
+|---|---|---|---|---|
+| `--laranja-50` | `#FBF4F1` | 1,01:1 | 15,72:1 | Fundo suave; texto no tema escuro. |
+| `--laranja-100` | `#F8E5DD` | 1,10:1 | 14,03:1 | Fundo suave; texto no tema escuro. |
+| `--laranja-200` | `#F6D1C1` | 1,29:1 | 12,05:1 | Fundo suave; texto no tema escuro. |
+| `--laranja-300` | `#F5B89E` | 1,56:1 | 9,96:1 | Acento sobre fundo escuro. |
+| `--laranja-400` | `#F49A6E` | 1,96:1 | 7,89:1 | Igual a `--accent-warm` no tema escuro. |
+| `--laranja-500` | `#F46A2E` | 2,74:1 | 5,65:1 | Cor de marca. Fundo, nunca texto pequeno. |
+| `--laranja-600` | `#E14E0E` | 3,60:1 | 4,31:1 | **Zona morta** — ver nota abaixo. |
+| `--laranja-700` | `#A83D0C` | 5,71:1 | 2,72:1 | Igual a `--accent-warm` no tema claro. |
+| `--laranja-800` | `#7C2F0E` | 8,39:1 | 1,85:1 | Texto no tema claro. |
+| `--laranja-900` | `#4E210E` | 12,31:1 | 1,26:1 | Texto no tema claro; ênfase forte. |
+
+**A zona morta do degrau 600.** O `600` das duas escalas não atinge 4,5:1 nem
+sobre o creme (3,92:1 no rosa, 3,60:1 no laranja) nem sobre a tinta (3,95:1 e
+4,31:1). Não há tema em que ele sirva como cor de texto. Fica na escala porque é
+o passo intermediário natural entre o `500` de marca e o `700` de texto, e é
+útil como preenchimento, borda ou estado de `hover` — mas nunca como cor de
+texto. Um teste garante que ele continua abaixo do mínimo nos dois temas, para
+que ninguém o "conserte" pensando que é um bug.
+
+**Como escolher o degrau.** A regra é uma só: texto sobre o creme usa do `700`
+ao `900`; texto sobre a tinta usa do `50` ao `400`; o `500` é cor de marca e vai
+em fundo. Quatro degraus coincidem de propósito com acentos que já existiam, para
+não haver duas cores quase iguais no sistema: `rosa-300` e `rosa-800` são
+`--accent` nos temas escuro e claro, e `laranja-400` e `laranja-700` são
+`--accent-warm` nos mesmos temas.
+
+`--purple` (`#B41A64`, o fundo do botão primário) fica entre o `700` e o `800` do
+rosa. Foi mantido como está de propósito: encaixá-lo na escala mudaria o botão
+primário, que já passa em 6,42:1 com texto branco.
+
 ### 3.3 Tipografia
 
 O que está **aplicado hoje**:
@@ -436,6 +497,7 @@ A escolha afeta a comprovação de uso, a defesa da marca e a sucessão do proje
 | Data | Mudança |
 |---|---|
 | 01/12/2026 | Engenharia reversa inicial da marca, inventário de ativos, busca preliminar no INPI e registro das decisões pendentes. |
+| 08/12/2026 | Escalas de variação do rosa e do laranja (dez degraus cada, `50`–`900`), mantendo o matiz da cor de marca. Documentada a zona morta do degrau `600`, que não passa em 4,5:1 em tema nenhum. Testes travam monotonicidade, matiz e contraste por degrau. |
 | 07/12/2026 | Board de marca (`gsdfgdf.pdf`) incorporado: paleta de cinco cores aplicada aos tokens (com variantes acessíveis), slogan “publique antes que passe” na home, e registro do bloqueio de licença das fontes Blastimo Sans, Bodoni BT e Bahnschrift. Logotipo segue fora de escopo. |
 
 ## 12. Fontes consultadas
