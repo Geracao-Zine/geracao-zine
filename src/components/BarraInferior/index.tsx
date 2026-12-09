@@ -10,7 +10,7 @@ import {
 	HiOutlineCog6Tooth,
 	HiOutlineHome,
 } from "react-icons/hi2";
-import logo from "@/assets/GeraçãoZine.png";
+import logo from "@/assets/logo-gz.png";
 import BotaoEntrar from "@/components/BotaoEntrar";
 import ModalSair from "@/components/BotaoEntrar/ModalSair";
 import MenuDoPerfil from "@/components/MenuDoPerfil";
@@ -113,7 +113,7 @@ export default function BarraInferior(): JSX.Element {
 					    sempre que o menu abre. */}
 					<div className="flex shrink-0 items-center gap-3 px-4 py-3">
 						<Link href="/" onClick={() => setAberto(false)} className="shrink-0">
-							<Image width={72} height={72} alt="logotipo geracao zine" src={logo} />
+							<Image width={72} height={50} alt="logotipo geracao zine" src={logo} />
 						</Link>
 
 						{sessao.status === "autenticado" ? (

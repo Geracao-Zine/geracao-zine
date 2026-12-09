@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import logo from "@/assets/GeraçãoZine.png";
+import logo from "@/assets/logo-geracao-zine.png";
 import BibliotecaDaHome from "@/components/BibliotecaDaHome";
 
 const PASSOS = [
@@ -41,9 +41,9 @@ export default function HomePage() {
 					<Image
 						src={logo}
 						alt="Geração Zine"
-						width={220}
-						height={220}
-						className="drop-shadow-md h-auto shrink-0 w-[96px] sm:w-[110px] md:w-[130px]"
+						width={1024}
+						height={1536}
+						className="drop-shadow-md h-auto shrink-0 w-[120px] sm:w-[145px] md:w-[170px]"
 						priority
 					/>
 

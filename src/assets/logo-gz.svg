@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 683 477" role="img" aria-label="Geração Zine">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#111111" stroke-width="112">
+    <path d="M 460 100 A 180 180 0 1 0 460 280" />
+    <path d="M 300 280 L 470 280" />
+  </g>
+  <g stroke="#F4510B" stroke-width="96">
+    <path d="M 460 100 A 180 180 0 1 0 460 280" />
+    <path d="M 300 280 L 470 280" />
+  </g>
+  <g transform="rotate(7 400 340)">
+    <path d="M 300 260 L 500 260 L 310 420 L 520 420" stroke="#ffffff" stroke-width="124" />
+    <path d="M 300 260 L 500 260 L 310 420 L 520 420" stroke="#111111" stroke-width="110" />
+    <path d="M 300 260 L 500 260 L 310 420 L 520 420" stroke="#F4510B" stroke-width="94" />
+  </g>
+</g>
+</svg>
