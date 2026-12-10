@@ -72,12 +72,13 @@ institucionais ou imagens de compartilhamento.
 - **Cores de marca:** os tokens vivem em `src/app/globals.css` (`--orange`,
   `--purple`, `--purple-dark`, `--background`, `--foreground`). Nao invente hex
   novo sem atualizar o token e `MARCA.md`.
-- **Logotipo:** a marca tem duas versoes em `src/assets/`. `logo-gz.png`
-  (monograma GZ) e usada na navbar, no menu mobile e no favicon;
-  `logo-geracao-zine.png` (versao completa) e usada na home. As duas tem SVG
-  correspondente. `GeraçãoZine.png` e `logo_transparente.png` sao ativos
-  legados; `logo_transparente.png` continua como fixture em
-  `tests/cover-image.test.mjs`.
+- **Logotipo:** `logo_transparente.png` (marca GZ, 1160x864, com alfa) e usada
+  na navbar, no menu mobile e no favicon. `logo-geracao-zine-laranja.svg`
+  (versao completa vetorial, 678x876) e usada na home. `logo-geracao-zine.png`
+  (fundo branco) e `logo-geracao-zine.svg` (caminhos pretos) sao as fontes da
+  arte. `logo-gz.png` e a mesma marca com fundo branco. O antigo
+  `GeraçãoZine.png` foi removido; `logo_transparente.png` continua como fixture
+  em `tests/cover-image.test.mjs`.
 - **Marca em revisao:** existe um brainstorm pendente no `ROADMAP.md` que pode
   mudar nome, logotipo e paleta. Nao trate "Geração Zine" como marca registrada
   nem prometa exclusividade.

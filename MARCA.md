@@ -99,27 +99,27 @@ O logotipo atual tem duas versões:
 - **versão completa:** o monograma acima e o nome “Geração zine” em letras
   arredondadas laranja. É usada na home.
 
-As duas versões são vetoriais. O texto da versão completa foi convertido em
-caminhos, então o SVG não depende de fonte instalada. O board de marca
-(`gsdfgdf.pdf`) declara BLASTIMOSANS e Bodoni Bk BT, mas elas ainda não foram
-aplicadas — ver a nota de licença na seção 3.3.
+A versão completa tem um SVG vetorial com os caminhos em preto. Para a
+interface, o SVG foi recolorido em `#E84301` e mantém o fundo transparente. A
+marca reduzida está em PNG, com uma versão de fundo branco e outra transparente.
+O board de marca (`gsdfgdf.pdf`) declara BLASTIMOSANS e Bodoni Bk BT, mas elas
+ainda não foram aplicadas — ver a nota de licença na seção 3.3.
 
 Imagens atuais:
 
-- [`src/assets/logo-gz.svg`](./src/assets/logo-gz.svg) e
-  [`src/assets/logo-gz.png`](./src/assets/logo-gz.png): marca reduzida,
-  683 × 477 no SVG e 1024 × 716 no PNG, fundo transparente. Usada na navbar e no
-  menu mobile.
-- [`src/assets/logo-geracao-zine.svg`](./src/assets/logo-geracao-zine.svg) e
-  [`src/assets/logo-geracao-zine.png`](./src/assets/logo-geracao-zine.png):
-  versão completa, 683 × 1024 no SVG e 1024 × 1536 no PNG, fundo transparente.
-  Usada na home.
+- [`src/assets/logo-gz.png`](./src/assets/logo-gz.png): marca reduzida,
+  1160 × 864, fundo branco.
+- [`src/assets/logo_transparente.png`](./src/assets/logo_transparente.png):
+  marca reduzida, 1160 × 864, fundo transparente. Usada na navbar e no menu
+  mobile.
+- [`src/assets/logo-geracao-zine.png`](./src/assets/logo-geracao-zine.png):
+  versão completa, 678 × 876, fundo branco. Referência da arte.
+- [`src/assets/logo-geracao-zine.svg`](./src/assets/logo-geracao-zine.svg):
+  versão completa vetorial, 678 × 876, caminhos em preto.
+- [`src/assets/logo-geracao-zine-laranja.svg`](./src/assets/logo-geracao-zine-laranja.svg):
+  versão completa vetorial, 678 × 876, caminhos em `#E84301`. Usada na home.
 - [`src/app/favicon.ico`](./src/app/favicon.ico): miniaturas de 16, 32, 48, 64
-  e 256 px derivadas da marca reduzida.
-- [`src/assets/GeraçãoZine.png`](./src/assets/GeraçãoZine.png) e
-  [`src/assets/logo_transparente.png`](./src/assets/logo_transparente.png):
-  ativos legados da identidade anterior. O segundo continua como fixture no
-  teste de imagem de capa.
+  e 256 px derivadas da marca transparente.
 
 O favicon usa a marca reduzida, que continua legível em 16 px.
 
@@ -312,20 +312,19 @@ resto da página, só com caixa alta e letras espaçadas.
   dos dois serve como cor de texto pequeno no tom puro de marca.
 - Ícones vêm de `react-icons` (por exemplo, `HiOutlineHome` e `GrMenu`). Não há
   conjunto proprietário de ícones.
-- A home usa a versão completa com 170 px de largura; a navbar desktop usa a
-  marca reduzida com 44 px de altura; o menu mobile usa a marca reduzida com
-  72 px de largura.
-- A navbar e o menu mobile usam PNG transparente, então a marca funciona nos
-  temas claro e escuro.
+- A home usa a versão completa em SVG transparente com 170 px de largura; a
+  navbar desktop usa a marca reduzida com 44 px de altura; o menu mobile usa a
+  marca reduzida com 72 px de largura.
+- A navbar e o menu mobile usam `logo_transparente.png`, então a marca funciona
+  nos temas claro e escuro.
 
 ## 4. Inventário de ativos
 
 | Ativo | Caminho | Estado | Lacuna |
 |---|---|---|---|
-| Logotipo reduzido | `src/assets/logo-gz.png` e `.svg` | 1024 × 716, PNG com alfa e SVG | Sem versão monocromática. |
-| Logotipo completo | `src/assets/logo-geracao-zine.png` e `.svg` | 1024 × 1536, PNG com alfa e SVG | Sem versão monocromática. |
-| Logotipo legado | `src/assets/GeraçãoZine.png` e `logo_transparente.png` | 1024 × 1024, PNG opaco e com alfa | Substituído pela marca GZ; o transparente é fixture de teste. |
-| Favicon | `src/app/favicon.ico` | 16, 32, 48, 64 e 256 px | Sem versão monocromática. |
+| Logotipo reduzido | `src/assets/logo-gz.png` e `logo_transparente.png` | 1160 × 864, PNG opaco e com alfa | Sem versão monocromática e sem SVG da marca reduzida. |
+| Logotipo completo | `src/assets/logo-geracao-zine.png`, `.svg` e `-laranja.svg` | 678 × 876, PNG opaco, SVG preto e SVG laranja transparente | PNG sem alfa; o SVG preto serve de base monocromática. |
+| Favicon | `src/app/favicon.ico` | 16, 32, 48, 64 e 256 px derivados da marca transparente | Sem versão monocromática. |
 | Open Graph | — | Inexistente | Sem imagem de compartilhamento. |
 | Manifest / PWA | — | Inexistente | Sem ícones 192/512, sem `theme_color`. |
 | Apple Touch Icon | — | Inexistente | iOS usa o favicon ou um recorte. |
@@ -541,6 +540,7 @@ A escolha afeta a comprovação de uso, a defesa da marca e a sucessão do proje
 
 | Data | Mudança |
 |---|---|
+| 10/12/2026 | Logotipos corretos substituem a recriação vetorial: marca GZ transparente na navegação, versão completa em SVG laranja na home e favicon regerado. O teste valida orientação e alfa, sem fixar pixels. |
 | 09/12/2026 | Nova marca GZ: monograma reduzido na navbar, no menu mobile e no favicon; versão completa na home. Adicionados SVGs e PNGs transparentes. |
 | 01/12/2026 | Engenharia reversa inicial da marca, inventário de ativos, busca preliminar no INPI e registro das decisões pendentes. |
 | 08/12/2026 | **Cor principal passa de rosa para laranja.** `--accent`, `--accent-warm`, `--accent-solid`, `--purple` e `--purple-dark` agora valem laranja (`#A83D0C`, `#F49A6E` no escuro, `#7C2F0E`). O rosa fica como cor secundária. Contrastes reverificados: 5,71:1 no claro, 7,89:1 no escuro, botão primário 6,29:1 com branco. |
@@ -555,10 +555,9 @@ A escolha afeta a comprovação de uso, a defesa da marca e a sucessão do proje
 - `README.md`, `ROADMAP.md`, `TERMOS_DE_USO.md`, `POLITICA_DE_PRIVACIDADE.md`.
 - `src/app/globals.css`, `src/app/layout.tsx`, `src/app/page.tsx`,
   `src/components/Navbar/index.tsx`, `src/components/BarraInferior/index.tsx`.
-- `src/assets/logo-gz.svg`, `src/assets/logo-gz.png`,
-  `src/assets/logo-geracao-zine.svg`, `src/assets/logo-geracao-zine.png`,
-  `src/assets/GeraçãoZine.png`, `src/assets/logo_transparente.png`,
-  `src/app/favicon.ico`.
+- `src/assets/logo-gz.png`, `src/assets/logo_transparente.png`,
+  `src/assets/logo-geracao-zine.svg`, `src/assets/logo-geracao-zine-laranja.svg`,
+  `src/assets/logo-geracao-zine.png`, `src/app/favicon.ico`.
 - Base pública de marcas do INPI: <https://servicos.busca.inpi.gov.br/marcas>.
 - Guia de registro de marcas do INPI:
   <https://www.gov.br/inpi/pt-br/servicos/marcas/guia-basico>.

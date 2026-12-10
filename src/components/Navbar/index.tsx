@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import logo from "@/assets/logo-gz.png";
+import logo from "@/assets/logo_transparente.png";
 import { useEffect, useRef } from "react";
 import MenuDoSiteDesktop from "@/components/MenuDoSiteDesktop";
 import NavLinks from "@/components/NavLinks";
@@ -44,7 +44,7 @@ const Navbar: React.FC = () => {
 			<div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
 				<Link href="/">
 					<Image
-						width={64}
+						width={59}
 						height={44}
 						alt="logotipo geracao zine"
 						src={logo}
