@@ -26,7 +26,10 @@ test("o cabecalho do hamburguer tem marca, conta e o X, nesta ordem", () => {
 });
 
 test("o hamburguer mobile mostra o perfil com foto", () => {
-        assert.match(barra, /<NavLinks variante="menu" onClick=\{\(\) => setAberto\(false\)\} \/>/);
+        assert.match(
+                barra,
+                /<NavLinks\n\s*autenticado=\{autenticado\}\n\s*variante="menu"\n\s*onClick=\{\(\) => setAberto\(false\)\}\n\s*\/>/,
+        );
         assert.match(barra, /<MenuDoPerfil onNavegar=\{\(\) => setAberto\(false\)\} \/>/);
         assert.match(navLinks, /variante\?: "topo" \| "barra" \| "menu"/);
 });

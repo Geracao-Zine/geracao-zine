@@ -32,6 +32,7 @@ export default function BarraInferior(): JSX.Element {
 	const [confirmandoSaida, setConfirmandoSaida] = useState(false);
 	const [saindo, setSaindo] = useState(false);
 	const inicio = caminho === "/";
+	const autenticado = sessao.status === "autenticado";
 
 	const confirmarSaida = useCallback(async (): Promise<void> => {
 		setSaindo(true);
@@ -85,7 +86,7 @@ export default function BarraInferior(): JSX.Element {
 				</Link>
 
 				<div className="flex min-w-0 flex-1 items-center justify-center">
-					<NavLinks variante="barra" />
+					<NavLinks variante="barra" autenticado={autenticado} />
 				</div>
 
 				<button
@@ -140,7 +141,11 @@ export default function BarraInferior(): JSX.Element {
 							>
 								Navegação
 							</p>
-							<NavLinks variante="menu" onClick={() => setAberto(false)} />
+							<NavLinks
+								autenticado={autenticado}
+								variante="menu"
+								onClick={() => setAberto(false)}
+						/>
 						</section>
 
 						{sessao.status !== "autenticado" ? (

@@ -20,7 +20,28 @@ test("a barra inferior tem home, menu principal e hamburguer", () => {
         assert.match(barra, /aria-label="Navegacao principal"/);
         assert.match(barra, /HiOutlineHome/, "home substitui o logo no celular");
         assert.match(barra, /GrMenu/, "o menu de hamburguer vive na barra de baixo");
-        assert.match(barra, /<NavLinks variante="barra" \/>/);
+        assert.match(barra, /<NavLinks variante="barra" autenticado=\{autenticado\} \/>/);
+});
+
+test("o menu mobile troca Apoie por Favoritos para quem esta logado", () => {
+        assert.match(barra, /const autenticado = sessao\.status === "autenticado"/);
+        assert.match(barra, /<NavLinks variante="barra" autenticado=\{autenticado\} \/>/);
+        assert.match(
+                barra,
+                /<NavLinks\n\s*autenticado=\{autenticado\}\n\s*variante="menu"\n\s*onClick=\{\(\) => setAberto\(false\)\}\n\s*\/>/,
+        );
+        assert.match(navLinks, /autenticado\?: boolean/);
+        assert.match(navLinks, /const destinos = autenticado \? DESTINOS_COM_CONTA : DESTINOS/);
+        assert.match(navLinks, /href: "\/Library\?aba=favoritos"/);
+        assert.match(navLinks, /curto: "Favoritos"/);
+});
+
+test("Apoie usa um icone proprio, separado do coracao de Favoritos", () => {
+        assert.match(navLinks, /href: "\/Support"[^\n]*icone: HiOutlineGift/);
+        assert.match(
+                navLinks,
+                /href: "\/Library\?aba=favoritos",\n\s*rotulo: "Favoritos",\n\s*curto: "Favoritos",\n\s*icone: HiOutlineHeart/,
+        );
 });
 
 test("o menu da barra e o mesmo em todas as telas", () => {
