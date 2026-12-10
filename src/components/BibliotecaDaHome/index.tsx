@@ -252,7 +252,9 @@ function BibliotecaConteudo(): JSX.Element {
                                 <h2 className="mb-4 text-3xl font-bold md:text-4xl">
                                         Biblioteca de <span className="text-[var(--accent)]">Zines</span>
                                 </h2>
-                                <p className="text-[var(--muted)]">Descubra criações independentes da comunidade.</p>
+                                <p className="text-[var(--muted)]">
+					Leia e compartilhe os zines publicados pela comunidade.
+				</p>
                         </div>
 
                         <div className="mb-8">
