@@ -46,10 +46,31 @@ test("o papel e o texto do tema claro saem da paleta", () => {
 	assert.ok(contraste("#1E1B1C", "#F8F3EE") >= 4.5, "texto do tema claro abaixo de 4.5:1");
 });
 
-test("o tema escuro inverte papel e texto", () => {
-	assert.match(css, /--background: #1E1B1C;/);
-	assert.match(css, /--foreground: #F8F3EE;/);
-	assert.ok(contraste("#F8F3EE", "#1E1B1C") >= 4.5, "texto do tema escuro abaixo de 4.5:1");
+test("a paleta de profundidade esta declarada e vira o tema escuro", () => {
+	for (const [token, valor] of Object.entries({
+		"--fundo-escuro": "#191817",
+		"--card-escuro": "#272523",
+		"--destaque-escuro": "#F4511E",
+		"--texto-escuro": "#F2EDE4",
+		"--secundario-escuro": "#A39E98",
+	})) {
+		assert.match(css, new RegExp(`${token}: ${valor};`), `falta ${token}`);
+	}
+
+	assert.match(css, /--background: var\(--fundo-escuro\);/);
+	assert.match(css, /--foreground: var\(--texto-escuro\);/);
+	assert.match(css, /--surface: var\(--card-escuro\);/);
+	assert.match(css, /--orange: var\(--destaque-escuro\);/);
+	assert.match(css, /--muted: var\(--secundario-escuro\);/);
+	assert.ok(contraste("#F2EDE4", "#191817") >= 4.5, "texto do tema escuro abaixo de 4.5:1");
+});
+
+test("a paleta de profundidade sustenta texto, apoio e destaque", () => {
+	assert.ok(contraste("#F2EDE4", "#272523") >= 4.5, "texto sobre cartao abaixo de 4.5:1");
+	assert.ok(contraste("#A39E98", "#191817") >= 4.5, "texto de apoio sobre o fundo abaixo de 4.5:1");
+	assert.ok(contraste("#A39E98", "#272523") >= 4.5, "texto de apoio sobre cartao abaixo de 4.5:1");
+	assert.ok(contraste("#F4511E", "#191817") >= 4.5, "destaque sobre o fundo abaixo de 4.5:1");
+	assert.ok(contraste("#191817", "#F4511E") >= 4.5, "texto escuro sobre o destaque abaixo de 4.5:1");
 });
 
 test("as cores de marca nao viram texto pequeno", () => {
@@ -63,10 +84,10 @@ test("os acentos de texto usam variantes que passam em 4.5:1", () => {
 	// laranja; `--accent` e `--accent-warm` valem o mesmo neste tema.
 	assert.ok(contraste("#A83D0C", "#F8F3EE") >= 4.5, "acento claro abaixo de 4.5:1");
 	// Tema escuro: texto de acento sobre a tinta.
-	assert.ok(contraste("#F49A6E", "#1E1B1C") >= 4.5, "acento escuro abaixo de 4.5:1");
+	assert.ok(contraste("#F49A6E", "#191817") >= 4.5, "acento escuro abaixo de 4.5:1");
 	// Texto de apoio nos dois temas.
 	assert.ok(contraste("#5A5356", "#F8F3EE") >= 4.5, "texto de apoio claro abaixo de 4.5:1");
-	assert.ok(contraste("#B3ADAA", "#1E1B1C") >= 4.5, "texto de apoio escuro abaixo de 4.5:1");
+	assert.ok(contraste("#A39E98", "#191817") >= 4.5, "texto de apoio escuro abaixo de 4.5:1");
 });
 
 test("o botao primario leva texto branco sobre um fundo que sustenta o contraste", () => {
@@ -86,7 +107,7 @@ test("os tokens de preenchimento nao clareiam no tema escuro", () => {
 	assert.ok(contraste("#FFFFFF", "#A83D0C") >= 4.5, "branco sobre --purple no escuro");
 	assert.ok(contraste("#FFFFFF", "#7C2F0E") >= 4.5, "branco sobre --purple-dark no escuro");
 	// `--accent` e cor de texto: precisa clarear para continuar legivel na tinta.
-	assert.ok(contraste("#F49A6E", "#1E1B1C") >= 4.5, "acento de texto no tema escuro");
+	assert.ok(contraste("#F49A6E", "#191817") >= 4.5, "acento de texto no tema escuro");
 });
 
 const ESCALAS = {
@@ -176,7 +197,7 @@ test("o degrau 600 nao serve para texto em tema nenhum", () => {
                         `${familia}-600 passou no creme e nao deveria`,
                 );
                 assert.ok(
-                        contraste(cor, "#1E1B1C") < 4.5,
+                        contraste(cor, "#191817") < 4.5,
                         `${familia}-600 passou na tinta e nao deveria`,
                 );
         }
@@ -197,7 +218,7 @@ test("os degraus claros da escala servem para texto no tema escuro", () => {
         for (const familia of ["rosa", "laranja"]) {
                 for (const passo of [50, 100, 200, 300, 400]) {
                         assert.ok(
-                                contraste(ESCALAS[familia][passo], "#1E1B1C") >= 4.5,
+                                contraste(ESCALAS[familia][passo], "#191817") >= 4.5,
                                 `${familia}-${passo} abaixo de 4.5:1 na tinta`,
                         );
                 }
@@ -308,4 +329,9 @@ test("o slogan da marca aparece na home", () => {
 	const trecho = home.slice(home.indexOf("Publique antes que passe") - 400, home.indexOf("Publique antes que passe"));
 	assert.match(trecho, /text-\[var\(--accent\)\]/);
 	assert.ok(!trecho.includes("<h1"), "o slogan nao pode virar o titulo da pagina");
+});
+
+test("a faixa final usa o destaque da paleta no tema escuro", () => {
+        assert.match(home, /dark:bg-\[var\(--orange\)\]/);
+        assert.match(home, /dark:text-\[var\(--on-orange\)\]/);
 });

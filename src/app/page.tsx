@@ -178,7 +178,7 @@ export default function HomePage() {
 			{/* CTA FINAL */}
 			<section
 				aria-labelledby="titulo-cta"
-				className="bg-[var(--purple-dark)] py-14 md:py-16 text-white text-center"
+				className="bg-[var(--purple-dark)] py-14 md:py-16 text-white text-center dark:bg-[var(--orange)] dark:text-[var(--on-orange)]"
 			>
 				<div className="max-w-4xl mx-auto px-6">
 
@@ -189,13 +189,13 @@ export default function HomePage() {
 						Sua voz merece ser publicada.
 					</h2>
 
-					<p className="text-lg mb-8 text-purple-100">
+					<p className="text-lg mb-8 text-purple-100 dark:text-[var(--on-orange)]/80">
 						Comece agora e transforme sua ideia em uma edição independente.
 					</p>
 
 					<Link
 						href="/Create"
-						className="inline-flex items-center justify-center rounded-full bg-white px-10 py-4 font-semibold text-[var(--purple-dark)] transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+						className="inline-flex items-center justify-center rounded-full bg-white px-10 py-4 font-semibold text-[var(--purple-dark)] transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white dark:bg-[var(--background)] dark:text-[var(--foreground)] dark:focus-visible:outline-[var(--on-orange)]"
 					>
 						Criar meu primeiro Zine
 					</Link>

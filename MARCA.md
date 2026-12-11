@@ -142,21 +142,26 @@ escurecidas que mantêm o matiz e passam em 4,5:1:
 
 | Token | Claro | Escuro | Uso |
 |---|---|---|---|
-| `--background` | `#F8F3EE` | `#1E1B1C` | Papel; fundo escuro no tema noturno. |
-| `--foreground` | `#1E1B1C` | `#F8F3EE` | Texto principal (15,5:1 nos dois temas). |
-| `--orange` | `#F46A2E` | `#F46A2E` | Cor de marca. Não serve para texto pequeno. |
+| `--background` | `#F8F3EE` | `#191817` | Papel; fundo profundo no tema noturno. |
+| `--foreground` | `#1E1B1C` | `#F2EDE4` | Texto principal (15,5:1 no claro e 15,2:1 no escuro). |
+| `--orange` | `#F46A2E` | `#F4511E` | Cor de marca. Não serve para texto pequeno. |
 | `--purple` | `#A83D0C` | `#A83D0C` | Preenchimento (botão primário com texto branco, 6,29:1). Nome histórico: vale laranja. |
 | `--purple-dark` | `#7C2F0E` | `#7C2F0E` | Preenchimento mais escuro (9,25:1 com branco). |
 | `--accent` | `#A83D0C` | `#F49A6E` | Acento textual; clareia no escuro para manter contraste. |
 | `--accent-warm` | `#A83D0C` | `#F49A6E` | Igual a `--accent`: o laranja acessível é um só. |
 | `--accent-solid` | `#A83D0C` | `#A83D0C` | Fundo de balão de acento, com texto branco. |
-| `--muted` | `#5A5356` | `#B3ADAA` | Texto de apoio. |
-| `--surface` | `#FFFFFF` | `#2A2628` | Cartões e superfícies. |
+| `--muted` | `#5A5356` | `#A39E98` | Texto de apoio. |
+| `--surface` | `#FFFFFF` | `#272523` | Cartões e superfícies. |
 
 Regra que vale manter: `--purple` e `--purple-dark` são **preenchimento**, não
 texto. Aparecem em botões e faixas com texto branco por cima, então não
 acompanham o tema escuro. Se clareassem junto, o branco cairia para 2,17:1.
 Quem clareia no tema escuro é `--accent`.
+
+O tema escuro usa a paleta de profundidade (`--fundo-escuro`, `--card-escuro`,
+`--destaque-escuro`, `--texto-escuro`, `--secundario-escuro`) no fundo, nos
+cartões, no texto e no laranja de destaque. Os acentos textuais e os
+preenchimentos continuam nos tokens acessíveis acima.
 
 **Por que `--purple` se chama `purple`.** O token nasceu roxo, quando o rosa
 era a cor de destaque. Hoje vale laranja. O nome ficou para não mexer em 30
@@ -165,6 +170,24 @@ componentes de uma vez; se um dia forem renomeados, o destino natural é
 
 Os testes em [`tests/paleta-marca.test.mjs`](./tests/paleta-marca.test.mjs)
 travam os valores e os contrastes mínimos nos dois temas.
+
+#### Paleta de profundidade (tema escuro)
+
+A proposta mantém o laranja e aprofunda o fundo para separar papel e cartões.
+Os cinco valores ficam declarados como tokens próprios e viram os tokens
+semânticos no tema escuro:
+
+| Token | Valor | Papel |
+|---|---|---|
+| `--fundo-escuro` | `#191817` | Fundo do tema escuro. |
+| `--card-escuro` | `#272523` | Cartões e superfícies. |
+| `--destaque-escuro` | `#F4511E` | Laranja de destaque. |
+| `--texto-escuro` | `#F2EDE4` | Texto principal. |
+| `--secundario-escuro` | `#A39E98` | Texto de apoio. |
+
+O destaque passa em 5,10:1 sobre o fundo e em 4,39:1 sobre os cartões. Por
+isso ele pinta ícones, bordas e fundos; para texto pequeno sobre cartão, o tema
+continua usando `--accent` (`#F49A6E`), que passa em 7,05:1.
 
 #### Escalas de variação (rosa e laranja)
 

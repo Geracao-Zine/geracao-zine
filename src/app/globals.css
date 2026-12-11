@@ -84,9 +84,18 @@
 	--surface: #FFFFFF;
 	/* Fundo dos balões de acento (laranja escuro com texto branco por cima). */
 	--accent-solid: #A83D0C;
-	/* O laranja e claro demais para texto branco (3.02:1). Sobre ele vai texto
-	   escuro (5.65:1) — o mesmo nos dois temas, porque o fundo nao muda. */
+	/* O laranja e claro demais para texto branco. Sobre ele vai texto escuro:
+	   #1E1B1C no claro (5.65:1) e #191817 no escuro (5.10:1). */
 	--on-orange: #1E1B1C;
+	/* Paleta de profundidade do tema escuro. A proposta mantem o laranja,
+	   mas aprofunda o fundo e separa os cartoes do papel para dar volume.
+	   Os valores entram nos tokens semanticos no tema escuro; os acentos
+	   textuais continuam nos degraus acessiveis da escala do laranja. */
+	--fundo-escuro: #191817;
+	--card-escuro: #272523;
+	--destaque-escuro: #F4511E;
+	--texto-escuro: #F2EDE4;
+	--secundario-escuro: #A39E98;
 	/* Altura da barra inferior do celular. A soma com a area de gestos entra em
 	   `--barra-inferior`, que e o espaco a reservar no fim de toda pagina. */
 	--altura-barra-inferior: 3.875rem;
@@ -115,20 +124,21 @@
 
 @media (prefers-color-scheme: dark) {
 	:root {
-		--background: #1E1B1C;
-		--foreground: #F8F3EE;
-		--orange: #F46A2E;
+		--background: var(--fundo-escuro);
+		--foreground: var(--texto-escuro);
+		--orange: var(--destaque-escuro);
 		/* `--purple` e `--purple-dark` sao preenchimento, nao texto: aparecem em
 		   botoes e faixas com texto branco por cima. Por isso nao clareiam junto
 		   com o tema — se virassem laranja claro, o branco cairia para 2.17:1.
 		   Quem clareia no escuro e `--accent`, que e cor de texto. */
 		--purple: #A83D0C;
 		--purple-dark: #7C2F0E;
-		--muted: #B3ADAA;
+		--muted: var(--secundario-escuro);
 		--accent: #F49A6E;
 		--accent-warm: #F49A6E;
-		--surface: #2A2628;
+		--surface: var(--card-escuro);
 		--accent-solid: #A83D0C;
+		--on-orange: var(--fundo-escuro);
 	}
 }
 

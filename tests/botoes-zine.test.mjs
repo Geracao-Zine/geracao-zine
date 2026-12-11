@@ -63,7 +63,7 @@ test("o coracao cheio tem contraste de icone nos dois temas", () => {
 
 	// Os valores vem de --accent-warm nos dois temas.
 	const claro = { icone: "#A83D0C", fundo: "#FFFFFF" };
-	const escuro = { icone: "#F49A6E", fundo: "#2A2628" };
+	const escuro = { icone: "#F49A6E", fundo: "#272523" };
 
 	assert.ok(contraste(claro.icone, claro.fundo) >= 3, "tema claro abaixo de 3:1");
 	assert.ok(contraste(escuro.icone, escuro.fundo) >= 3, "tema escuro abaixo de 3:1");

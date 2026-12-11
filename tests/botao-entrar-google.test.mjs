@@ -59,8 +59,10 @@ test("o texto do botao usa a cor de primeiro plano do tema", () => {
 // cor do texto precisa seguir o tema em vez de ser fixa.
 assert.match(botao, /text-\[var\(--foreground\)\]/);
 assert.match(globals, /--foreground: #1E1B1C;/);
-assert.match(globals, /--foreground: #F8F3EE;/);
-assert.ok(contraste("#1E1B1C", "#F8F3EE") >= 4.5, "os dois temas precisam de texto legivel");
+assert.match(globals, /--foreground: var\(--texto-escuro\);/);
+assert.match(globals, /--texto-escuro: #F2EDE4;/);
+assert.ok(contraste("#1E1B1C", "#F8F3EE") >= 4.5, "tema claro precisa de texto legivel");
+assert.ok(contraste("#F2EDE4", "#191817") >= 4.5, "tema escuro precisa de texto legivel");
 });
 
 test("o feedback de cor chega devagar, nao num piscar", () => {

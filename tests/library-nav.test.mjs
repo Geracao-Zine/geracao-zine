@@ -93,7 +93,7 @@ test("os rotulos das abas tem contraste suficiente nos dois temas", () => {
         }
 
         const claro = { fundo: "#F8F3EE", texto: "#A83D0C" };
-        const escuro = { fundo: "#1E1B1C", texto: "#F49A6E" };
+        const escuro = { fundo: "#191817", texto: "#F49A6E" };
 
         assert.ok(contraste(claro.texto, claro.fundo) >= 4.5, "tema claro abaixo de 4.5:1");
         assert.ok(contraste(escuro.texto, escuro.fundo) >= 4.5, "tema escuro abaixo de 4.5:1");
