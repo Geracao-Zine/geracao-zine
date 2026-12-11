@@ -158,27 +158,37 @@ export default function ZineCard({
 				) : null}
 			</div>
 
-			{enderecoDoPerfil ? (
-				// Link irmao da camada do card, nao filho: um <a> dentro do outro
-				// nao e HTML valido. `relative z-10` o poe acima da camada, senao
-				// clicar na tag abriria o zine em vez do perfil.
-				<Link
-					href={enderecoDoPerfil}
-					className="relative z-10 mb-2 inline-flex w-fit max-w-full items-center truncate rounded-full border border-zinc-300 bg-zinc-100/70 px-2.5 py-0.5 text-xs font-medium text-[var(--foreground)] transition hover:border-[var(--purple-dark)] hover:text-[var(--purple-dark)] dark:border-zinc-700 dark:bg-zinc-800/60"
-					data-testid="tag-autor"
-				>
-					{handle || nomeDoAutor ? `@${autor}` : autor}
-				</Link>
-			) : (
-				// Sem id do autor (API antiga) a tag continua sendo texto: link
-				// para lugar nenhum e pior do que nenhum link.
-				<span
-					className="mb-2 inline-flex w-fit max-w-full items-center truncate rounded-full border border-zinc-300 bg-zinc-100/70 px-2.5 py-0.5 text-xs font-medium text-[var(--foreground)] dark:border-zinc-700 dark:bg-zinc-800/60"
-					data-testid="tag-autor"
-				>
-					{handle || nomeDoAutor ? `@${autor}` : autor}
-				</span>
-			)}
+			<div className="mb-2 flex flex-wrap items-center gap-2">
+				{enderecoDoPerfil ? (
+					// Link irmao da camada do card, nao filho: um <a> dentro do outro
+					// nao e HTML valido. `relative z-10` o poe acima da camada, senao
+					// clicar na tag abriria o zine em vez do perfil.
+					<Link
+						href={enderecoDoPerfil}
+						className="relative z-10 inline-flex w-fit max-w-full items-center truncate rounded-full border border-zinc-300 bg-zinc-100/70 px-2.5 py-0.5 text-xs font-medium text-[var(--foreground)] transition hover:border-[var(--purple-dark)] hover:text-[var(--purple-dark)] dark:border-zinc-700 dark:bg-zinc-800/60"
+						data-testid="tag-autor"
+					>
+						{handle || nomeDoAutor ? `@${autor}` : autor}
+					</Link>
+				) : (
+					// Sem id do autor (API antiga) a tag continua sendo texto: link
+					// para lugar nenhum e pior do que nenhum link.
+					<span
+						className="inline-flex w-fit max-w-full items-center truncate rounded-full border border-zinc-300 bg-zinc-100/70 px-2.5 py-0.5 text-xs font-medium text-[var(--foreground)] dark:border-zinc-700 dark:bg-zinc-800/60"
+						data-testid="tag-autor"
+					>
+						{handle || nomeDoAutor ? `@${autor}` : autor}
+					</span>
+				)}
+				{zine.category ? (
+					<span
+						className="inline-flex w-fit max-w-full items-center truncate rounded-full border border-[var(--accent)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent)]"
+						data-testid="tag-categoria"
+					>
+						{zine.category.name}
+					</span>
+				) : null}
+			</div>
 			{zine.mine ? (
 				<p className="mb-2 text-xs text-[var(--muted)]" data-testid="detalhes-zine">
 					{detalhes}

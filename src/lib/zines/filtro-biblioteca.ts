@@ -3,6 +3,8 @@ import { draftDoZine, type ZineDaConta } from "./client.ts";
 
 export const TODAS_AS_DOBRAS = "todas" as const;
 
+export const TODAS_AS_CATEGORIAS = "todas" as const;
+
 export type FiltroDeDobra = ZineFormat | typeof TODAS_AS_DOBRAS;
 
 export const OPCOES_DE_DOBRA = FORMAT_OPTIONS.map(({ id, label }) => ({ id, label }));

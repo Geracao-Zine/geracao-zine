@@ -24,6 +24,8 @@ export type NewZine = {
         content: InputJsonValue;
         contentVersion: number;
         visibility: Visibility;
+        /** Categoria escolhida; nulo deixa o zine em "Sem categoria". */
+        categoryId: string | null;
 };
 
 /** Campos aceitos na atualizacao. Ausente significa "nao mexer". */
@@ -32,6 +34,7 @@ export type ZinePatch = {
         content?: InputJsonValue;
         contentVersion?: number;
         visibility?: Visibility;
+        categoryId?: string | null;
 };
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -92,6 +95,20 @@ function visibilityFrom(value: unknown): Visibility {
         return value;
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function categoryIdFrom(value: unknown): string | null {
+        if (value === null) {
+                return null;
+        }
+
+        if (typeof value !== "string" || !UUID.test(value.trim())) {
+                throw new ZineError("categoria_invalida", 400);
+        }
+
+        return value.trim();
+}
+
 function contentFrom(value: unknown): InputJsonValue {
         // `content` vai direto para uma coluna `jsonb`: so aceita JSON puro.
         // Sem esta checagem, um valor como `undefined` ou uma funcao chegariam
@@ -121,6 +138,7 @@ export function newZineFrom(body: unknown): NewZine {
                 // Privado e o padrao: publicar e acao explicita e confirmada, porque
                 // divulgar sem pedir nao tem desfazer. O schema tem o mesmo default.
                 visibility: record.visibility === undefined ? "private" : visibilityFrom(record.visibility),
+                categoryId: record.categoryId === undefined ? null : categoryIdFrom(record.categoryId),
         };
 }
 
@@ -147,6 +165,10 @@ export function zinePatchFrom(body: unknown): ZinePatch {
 
         if (record.visibility !== undefined) {
                 patch.visibility = visibilityFrom(record.visibility);
+        }
+
+        if (record.categoryId !== undefined) {
+                patch.categoryId = categoryIdFrom(record.categoryId);
         }
 
         return patch;

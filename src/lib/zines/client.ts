@@ -9,6 +9,18 @@ import {
 
 type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
 
+export type ZineCategory = {
+        id: string;
+        slug: string;
+        name: string;
+};
+
+export type Categoria = ZineCategory & {
+        description: string | null;
+        position: number;
+        zinesCount: number;
+};
+
 export type ZineAuthor = {
 	/**
 	 * Id da conta do autor: e o endereco de `/Perfil/[id]` quando nao ha handle.
@@ -31,6 +43,8 @@ export type ZineDaConta = {
 	slug: string | null;
 	updatedAt: string;
 	author: ZineAuthor;
+	/** Categoria de descoberta; nulo enquanto o autor nao escolheu. */
+	category: ZineCategory | null;
 	/** Verdadeiro quando o zine e de quem esta vendo. */
 	mine: boolean;
 	favorited: boolean;
@@ -51,6 +65,7 @@ const MENSAGENS: Record<string, string> = {
 	titulo_longo: "O título é longo demais para salvar.",
 	conteudo_invalido: "O conteúdo do zine nao pode ser salvo.",
 	versao_invalida: "O rascunho esta numa versao que o servidor nao aceita.",
+	categoria_invalida: "Escolha uma categoria valida.",
 	zine_nao_encontrado: "Este zine nao esta mais na sua conta.",
 	origem_invalida: "A requisicao veio de uma origem inesperada.",
 };
@@ -79,6 +94,7 @@ function zineDe(corpo: unknown): ZineDaConta | null {
 	}
 
 	const autor = (candidato.author ?? {}) as Partial<ZineAuthor>;
+	const categoria = (candidato.category ?? null) as Partial<ZineCategory> | null;
 
 	return {
 		id: candidato.id,
@@ -97,6 +113,13 @@ function zineDe(corpo: unknown): ZineDaConta | null {
 			avatarUrl: typeof autor.avatarUrl === "string" ? autor.avatarUrl : null,
 			username: typeof autor.username === "string" ? autor.username : null,
 		},
+		category:
+			categoria &&
+			typeof categoria.id === "string" &&
+			typeof categoria.slug === "string" &&
+			typeof categoria.name === "string"
+				? { id: categoria.id, slug: categoria.slug, name: categoria.name }
+				: null,
 		mine: candidato.mine === true,
 		favorited: candidato.favorited === true,
 		likesCount:
@@ -170,7 +193,8 @@ function zineSumiu(resultado: ResultadoSalvar): boolean {
 /** Cria um zine novo na conta do usuario da sessao. */
 export async function criarZineNaConta(
 	draft: ZineDraft,
-	fetcher: Fetcher = fetch
+	fetcher: Fetcher = fetch,
+	categoryId: string | null = null
 ): Promise<ResultadoSalvar> {
 	try {
 		const resposta = await fetcher("/api/zines", {
@@ -181,6 +205,7 @@ export async function criarZineNaConta(
 				title: tituloDe(draft),
 				content: conteudoDe(draft),
 				contentVersion: DRAFT_VERSION,
+				categoryId,
 			}),
 		});
 
@@ -200,7 +225,8 @@ export async function criarZineNaConta(
 export async function atualizarZineNaConta(
 	id: string,
 	draft: ZineDraft,
-	fetcher: Fetcher = fetch
+	fetcher: Fetcher = fetch,
+	categoryId?: string | null
 ): Promise<ResultadoSalvar> {
 	try {
 		const resposta = await fetcher(`/api/zines/${id}`, {
@@ -211,12 +237,15 @@ export async function atualizarZineNaConta(
 				title: tituloDe(draft),
 				content: conteudoDe(draft),
 				contentVersion: DRAFT_VERSION,
+				...(categoryId !== undefined ? { categoryId } : {}),
 			}),
 		});
 
 		const resultado = await corpoDe(resposta);
 
-		return zineSumiu(resultado) ? await criarZineNaConta(draft, fetcher) : resultado;
+		return zineSumiu(resultado)
+			? await criarZineNaConta(draft, fetcher, categoryId ?? null)
+			: resultado;
 	} catch {
 		return { ok: false, motivo: MENSAGEM_FALHA_GENERICA };
 	}
@@ -278,9 +307,77 @@ async function listaDe(fetcher: Fetcher, url: string): Promise<ZineDaConta[]> {
 	}
 }
 
-/** Biblioteca: zines publicos de outros autores (os proprios ficam em "Meus"). */
-export function listarBiblioteca(fetcher: Fetcher = fetch): Promise<ZineDaConta[]> {
-	return listaDe(fetcher, "/api/zines?scope=public");
+/**
+ * Biblioteca: zines publicos de outros autores (os proprios ficam em "Meus").
+ *
+ * A categoria vai para a API porque a lista publica e global e o filtro precisa
+ * valer antes da paginacao que existir no futuro. `null` traz todas.
+ */
+export function listarBiblioteca(
+	categoria: string | null = null,
+	fetcher: Fetcher = fetch
+): Promise<ZineDaConta[]> {
+	const query = categoria ? `?scope=public&category=${encodeURIComponent(categoria)}` : "?scope=public";
+
+	return listaDe(fetcher, `/api/zines${query}`);
+}
+
+/** Categorias publicas com a contagem de zines de cada uma. */
+export async function listarCategorias(fetcher: Fetcher = fetch): Promise<Categoria[]> {
+	try {
+		const resposta = await fetcher("/api/categorias", {
+			method: "GET",
+			credentials: "same-origin",
+			headers: { accept: "application/json" },
+		});
+
+		if (!resposta.ok) {
+			return [];
+		}
+
+		const corpo: unknown = await resposta.json();
+		const lista =
+			typeof corpo === "object" && corpo !== null
+				? (corpo as { categorias?: unknown }).categorias
+				: null;
+
+		if (!Array.isArray(lista)) {
+			return [];
+		}
+
+		return lista
+			.map((item): Categoria | null => {
+				if (typeof item !== "object" || item === null) {
+					return null;
+				}
+
+				const candidato = item as Partial<Categoria>;
+
+				if (
+					typeof candidato.id !== "string" ||
+					typeof candidato.slug !== "string" ||
+					typeof candidato.name !== "string"
+				) {
+					return null;
+				}
+
+				return {
+					id: candidato.id,
+					slug: candidato.slug,
+					name: candidato.name,
+					description:
+						typeof candidato.description === "string" ? candidato.description : null,
+					position: typeof candidato.position === "number" ? candidato.position : 0,
+					zinesCount:
+						typeof candidato.zinesCount === "number"
+							? Math.max(0, Math.floor(candidato.zinesCount))
+							: 0,
+				};
+			})
+			.filter((categoria): categoria is Categoria => categoria !== null);
+	} catch {
+		return [];
+	}
 }
 
 /** Zines que quem esta logado favoritou. */
@@ -434,6 +531,32 @@ export async function definirVisibilidade(
 			credentials: "same-origin",
 			headers: { "content-type": "application/json", accept: "application/json" },
 			body: JSON.stringify({ visibility }),
+		});
+
+		if (!resposta.ok) {
+			return { ok: false, motivo: mensagemDeErro(await codigoDeErro(resposta)) };
+		}
+
+		const zine = zineDe(await resposta.json());
+
+		return zine ? { ok: true, zine } : { ok: false, motivo: MENSAGEM_FALHA_GENERICA };
+	} catch {
+		return { ok: false, motivo: MENSAGEM_FALHA_GENERICA };
+	}
+}
+
+/** Troca a categoria de um zine ja gravado. So o dono consegue. */
+export async function definirCategoria(
+	id: string,
+	categoryId: string | null,
+	fetcher: Fetcher = fetch
+): Promise<ResultadoZine> {
+	try {
+		const resposta = await fetcher(`/api/zines/${id}`, {
+			method: "PATCH",
+			credentials: "same-origin",
+			headers: { "content-type": "application/json", accept: "application/json" },
+			body: JSON.stringify({ categoryId }),
 		});
 
 		if (!resposta.ok) {

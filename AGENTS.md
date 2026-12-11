@@ -528,6 +528,26 @@ link — e e assim que um perfil desligado chega ao card. Por isso o teste de "t
 aparece uma vez so" conta **duas** ocorrencias de `data-testid="tag-autor"` no
 codigo: o ternario escolhe uma em tempo de execucao.
 
+## Categorias da biblioteca
+
+`categories` e o catalogo editorial. O model `Category` (id uuid, slug unico,
+name, description, position, timestamps) e criado pela migration
+`20261206120000_add_categories`, que tambem insere as categorias iniciais com
+`ON CONFLICT DO NOTHING`. Rodar `prisma migrate deploy` ja deixa o catalogo
+pronto; nao ha seed separado.
+
+`GET /api/categorias` devolve `{ categorias: [{ id, slug, name, description,
+position, zinesCount }] }`, contando so zines publicos de donos ativos.
+`GET /api/zines?scope=public&category=<slug>` filtra a biblioteca; o slug
+especial `sem-categoria` traz os zines sem `categoryId`. Categoria
+desconhecida responde lista vazia, nao erro.
+
+No editor, o seletor fica no painel `SalvarNaConta` e grava via PATCH
+`{ categoryId }`; antes do primeiro salvamento a escolha e local e vai junto no
+create. Na biblioteca, o filtro de categoria mora na URL
+(`?categoria=<slug>`) como a aba, entao link e tela nao divergem; o card mostra
+o nome da categoria ao lado do `@autor`.
+
 ## Perfil do autor
 
 `/Perfil/[id]` e vitrine e, para o dono, tambem a porta de edicao: avatar (ou a

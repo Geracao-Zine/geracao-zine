@@ -1249,7 +1249,12 @@ export function useZineEditor(
 			}
 
 			setDraft(aberto);
-			conta.adotar(resultado.zine.id, aberto, resultado.zine.visibility);
+			conta.adotar(
+				resultado.zine.id,
+				aberto,
+				resultado.zine.visibility,
+				resultado.zine.category?.id ?? null
+			);
 			setIdCarregado(zineId);
 		});
 

@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import type { JSX } from "react";
 import type { IconType } from "react-icons";
 import { HiArrowPath, HiCheckCircle, HiClock, HiExclamationCircle } from "react-icons/hi2";
 import type { SalvarNaConta } from "@/hooks/useSalvarNaConta";
+import { listarCategorias, type Categoria } from "@/lib/zines/client";
 import { useConfirmar } from "@/components/Confirmar";
 import Dica from "@/components/Dica";
 
@@ -45,6 +47,25 @@ type Props = {
  */
 export default function SalvarNaContaBotao({ conta, autenticado }: Props): JSX.Element {
 	const confirmar = useConfirmar();
+	const [categorias, setCategorias] = useState<Categoria[]>([]);
+
+	useEffect(() => {
+		if (!autenticado) {
+			return;
+		}
+
+		let vivo = true;
+
+		void listarCategorias().then((lista) => {
+			if (vivo) {
+				setCategorias(lista);
+			}
+		});
+
+		return () => {
+			vivo = false;
+		};
+	}, [autenticado]);
 
 	if (!autenticado) {
 		return (
@@ -86,23 +107,47 @@ export default function SalvarNaContaBotao({ conta, autenticado }: Props): JSX.E
 	return (
 		<div className="space-y-2" data-testid="conta-barra">
 			<div className="flex flex-wrap items-center justify-between gap-3">
-				{/* Antes do primeiro salvamento nao existe zine para divulgar, entao o
-				    interruptor so aparece depois que a conta tem o texto. */}
-				{conta.visibility === null ? null : (
-					<label className="flex items-center gap-2 text-sm text-[var(--foreground)]">
-						<input
-							type="checkbox"
-							checked={publico}
-							onChange={() => {
-								void alternarVisibilidade();
-							}}
-							disabled={salvando}
-							className="h-4 w-4 accent-[var(--purple-dark)]"
-							data-testid="interruptor-visibilidade"
-						/>
-						{publico ? "Divulgado" : "Privado"}
-					</label>
-				)}
+				<div className="flex flex-wrap items-center gap-3">
+					{categorias.length > 0 ? (
+						<label className="flex items-center gap-2 text-sm text-[var(--foreground)]">
+							<span className="text-[var(--muted)]">Categoria</span>
+							<select
+								value={conta.categoriaId ?? ""}
+								onChange={(evento) => {
+									void conta.definirCategoria(evento.target.value || null);
+								}}
+								disabled={salvando}
+								className="rounded-md border border-zinc-400 bg-[var(--surface)] px-2 py-1.5 text-sm text-[var(--foreground)] disabled:opacity-50 dark:border-zinc-600"
+								data-testid="seletor-categoria"
+							>
+								<option value="">Sem categoria</option>
+								{categorias.map((categoria) => (
+									<option key={categoria.id} value={categoria.id}>
+										{categoria.name}
+									</option>
+								))}
+							</select>
+						</label>
+					) : null}
+
+					{/* Antes do primeiro salvamento nao existe zine para divulgar, entao o
+					    interruptor so aparece depois que a conta tem o texto. */}
+					{conta.visibility === null ? null : (
+						<label className="flex items-center gap-2 text-sm text-[var(--foreground)]">
+							<input
+								type="checkbox"
+								checked={publico}
+								onChange={() => {
+									void alternarVisibilidade();
+								}}
+								disabled={salvando}
+								className="h-4 w-4 accent-[var(--purple-dark)]"
+								data-testid="interruptor-visibilidade"
+							/>
+							{publico ? "Divulgado" : "Privado"}
+						</label>
+					)}
+				</div>
 
 				{/* Botao desabilitado nao recebe ponteiro: a dica fica no span. */}
 				<Dica rotulo={dicaDoBotao}>

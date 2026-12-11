@@ -35,6 +35,7 @@ function falha(error: unknown): Response {
 export async function GET(request: Request): Promise<Response> {
         const url = new URL(request.url);
         const escopo = url.searchParams.get("scope");
+        const categoria = url.searchParams.get("category")?.trim() || null;
 
         try {
                 // Sessao opcional: um visitante ve a biblioteca, so nao ve favoritos.
@@ -49,7 +50,7 @@ export async function GET(request: Request): Promise<Response> {
                 });
 
                 if (escopo === "public") {
-                        return json({ zines: await listPublicZines(prisma, viewerId) }, 200);
+                        return json({ zines: await listPublicZines(prisma, viewerId, categoria) }, 200);
                 }
 
                 if (escopo === "favorites") {

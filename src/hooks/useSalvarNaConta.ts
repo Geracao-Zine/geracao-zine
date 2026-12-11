@@ -5,6 +5,7 @@ import type { ZineDraft } from "@/domain";
 import {
 	atualizarZineNaConta,
 	criarZineNaConta,
+	definirCategoria as alterarCategoria,
 	definirVisibilidade as alterarVisibilidade,
 	podeSalvar,
 } from "@/lib/zines/client";
@@ -44,7 +45,12 @@ export type SalvarNaConta = {
 	 * Sem isso, abrir um zine pela biblioteca faria o primeiro salvamento criar
 	 * outro zine em vez de atualizar o que foi aberto.
 	 */
-	adotar: (zineId: string, draft: ZineDraft, visibility: "private" | "public") => void;
+	adotar: (
+		zineId: string,
+		draft: ZineDraft,
+		visibility: "private" | "public",
+		categoryId: string | null
+	) => void;
 	/**
 	 * Visibilidade do zine na conta; `null` enquanto nada foi salvo.
 	 *
@@ -54,6 +60,10 @@ export type SalvarNaConta = {
 	visibility: "private" | "public" | null;
 	/** Divulga ou priva o zine ja gravado, sem tocar no conteudo. */
 	definirVisibilidade: (visibility: "private" | "public") => Promise<boolean>;
+	/** Categoria do zine; `null` deixa em "Sem categoria". */
+	categoriaId: string | null;
+	/** Troca a categoria sem tocar no conteudo. */
+	definirCategoria: (categoryId: string | null) => Promise<boolean>;
 };
 
 /**
@@ -72,14 +82,20 @@ export function useSalvarNaConta(
 	const [erro, setErro] = useState<string | null>(null);
 	const [zineId, setZineId] = useState<string | null>(null);
 	const [visibility, setVisibility] = useState<"private" | "public" | null>(null);
+	const [categoriaId, setCategoriaId] = useState<string | null>(null);
 
 	const idRef = useRef<string | null>(null);
+	const categoriaRef = useRef<string | null>(null);
 	const emVoo = useRef(false);
 	const ultimoSalvo = useRef<string | null>(null);
 
 	useEffect(() => {
 		idRef.current = zineId;
 	}, [zineId]);
+
+	useEffect(() => {
+		categoriaRef.current = categoriaId;
+	}, [categoriaId]);
 
 	const gravar = useCallback(async (alvo: ZineDraft): Promise<void> => {
 		if (!podeSalvar(alvo)) {
@@ -98,8 +114,8 @@ export function useSalvarNaConta(
 
 		const serializado = JSON.stringify({ ...alvo, step: "cover" });
 		const resultado = idRef.current
-			? await atualizarZineNaConta(idRef.current, alvo)
-			: await criarZineNaConta(alvo);
+			? await atualizarZineNaConta(idRef.current, alvo, fetch, categoriaRef.current)
+			: await criarZineNaConta(alvo, fetch, categoriaRef.current);
 
 		emVoo.current = false;
 
@@ -114,6 +130,9 @@ export function useSalvarNaConta(
 			}
 
 			setVisibility(resultado.zine.visibility);
+			const categoria = resultado.zine.category?.id ?? null;
+			categoriaRef.current = categoria;
+			setCategoriaId(categoria);
 			setEstado("salvo");
 			return;
 		}
@@ -171,12 +190,19 @@ export function useSalvarNaConta(
 		ultimoSalvo.current = null;
 		setZineId(null);
 		setVisibility(null);
+		categoriaRef.current = null;
+		setCategoriaId(null);
 		setErro(null);
 		setEstado("inativo");
 	}, []);
 
 	const adotar = useCallback(
-		(id: string, alvo: ZineDraft, visibilidade: "private" | "public"): void => {
+		(
+			id: string,
+			alvo: ZineDraft,
+			visibilidade: "private" | "public",
+			categoria: string | null
+		): void => {
 			agendado.current?.cancelar();
 			idRef.current = id;
 			// O conteudo recem-aberto ja e o que esta na conta: sem esta marca, o
@@ -184,6 +210,8 @@ export function useSalvarNaConta(
 			ultimoSalvo.current = JSON.stringify({ ...alvo, step: "cover" });
 			setZineId(id);
 			setVisibility(visibilidade);
+			categoriaRef.current = categoria;
+			setCategoriaId(categoria);
 			setErro(null);
 			setEstado("salvo");
 		},
@@ -217,6 +245,36 @@ export function useSalvarNaConta(
 		[]
 	);
 
+	const definirCategoria = useCallback(
+		async (alvo: string | null): Promise<boolean> => {
+			const id = idRef.current;
+
+			// Antes do primeiro salvamento a escolha fica local; o create
+			// seguinte leva o id junto.
+			if (!id) {
+				categoriaRef.current = alvo;
+				setCategoriaId(alvo);
+				return true;
+			}
+
+			setErro(null);
+
+			const resultado = await alterarCategoria(id, alvo);
+
+			if (!resultado.ok) {
+				setErro(resultado.motivo);
+				return false;
+			}
+
+			const categoria = resultado.zine.category?.id ?? null;
+			categoriaRef.current = categoria;
+			setCategoriaId(categoria);
+
+			return true;
+		},
+		[]
+	);
+
 	// Sair da pagina com alteracao pendente: grava antes de fechar.
 	useEffect(() => {
 		const aoSair = (): void => {
@@ -241,5 +299,7 @@ export function useSalvarNaConta(
 		adotar,
 		visibility,
 		definirVisibilidade,
+		categoriaId,
+		definirCategoria,
 	};
 }

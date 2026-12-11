@@ -117,3 +117,40 @@ test("zinePatchFrom ignora ownerId e campos desconhecidos", () => {
 
         assert.deepEqual(patch, { title: "T" });
 });
+
+const CATEGORIA_ID = "00000000-0000-4000-8000-000000000001";
+
+test("newZineFrom nasce sem categoria quando o corpo nao escolhe", () => {
+        const zine = newZineFrom({ title: "Zine", content: CONTEUDO, contentVersion: 1 });
+
+        assert.equal(zine.categoryId, null);
+});
+
+test("newZineFrom aceita uma categoria em uuid", () => {
+        const zine = newZineFrom({
+                title: "Zine",
+                content: CONTEUDO,
+                contentVersion: 1,
+                categoryId: CATEGORIA_ID,
+        });
+
+        assert.equal(zine.categoryId, CATEGORIA_ID);
+});
+
+test("newZineFrom recusa categoria fora do formato de uuid", () => {
+        for (const categoryId of ["", "poesia", "123", 42, {}]) {
+                const erro = erroDe(() =>
+                        newZineFrom({ title: "Zine", content: CONTEUDO, contentVersion: 1, categoryId })
+                );
+
+                assert.equal(erro.code, "categoria_invalida");
+                assert.equal(erro.status, 400);
+        }
+});
+
+test("zinePatchFrom distingue categoria ausente de categoria nula", () => {
+        assert.equal("categoryId" in zinePatchFrom({}), false);
+        assert.equal(zinePatchFrom({ categoryId: null }).categoryId, null);
+        assert.equal(zinePatchFrom({ categoryId: CATEGORIA_ID }).categoryId, CATEGORIA_ID);
+        assert.equal(erroDe(() => zinePatchFrom({ categoryId: "x" })).code, "categoria_invalida");
+});

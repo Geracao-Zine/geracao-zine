@@ -190,3 +190,46 @@ test("a migration de exclusao logica adiciona as duas colunas", async () => {
   assert.match(sql, /ALTER TABLE "users" ADD COLUMN\s+"deletedAt" TIMESTAMP\(3\)/);
   assert.match(sql, /ALTER TABLE "zines" ADD COLUMN\s+"deletedAt" TIMESTAMP\(3\)/);
 });
+
+// --- Categorias e descoberta por categoria ---------------------------------
+
+const blocoCategoria = schema.slice(
+        schema.indexOf("model Category"),
+        schema.indexOf('@@map("categories")')
+);
+
+test("o model Category cobre nome, slug e ordem editorial", () => {
+        for (const campo of ["id", "slug", "name", "description", "position", "createdAt", "updatedAt"]) {
+                assert.match(blocoCategoria, new RegExp(`^\\s*${campo}\\s+`, "m"), `falta o campo ${campo}`);
+        }
+
+        assert.match(blocoCategoria, /id\s+String\s+@id\s+@default\(uuid\(\)\)\s+@db\.Uuid/);
+        assert.match(blocoCategoria, /slug\s+String\s+@unique/);
+        assert.match(blocoCategoria, /position\s+Int\s+@default\(0\)/);
+        assert.match(blocoCategoria, /@@index\(\[position\]\)/);
+        assert.match(blocoCategoria, /zines\s+Zine\[\]/);
+});
+
+test("o Zine aponta para uma categoria opcional e nao morre com ela", () => {
+        assert.match(blocoZine, /categoryId\s+String\?\s+@db\.Uuid/);
+        assert.match(blocoZine, /category\s+Category\?\s+@relation\(fields:\s*\[categoryId\],\s*references:\s*\[id\],\s*onDelete:\s*SetNull\)/);
+        assert.match(blocoZine, /@@index\(\[categoryId\]\)/);
+        assert.match(blocoZine, /@@index\(\[visibility,\s*categoryId,\s*updatedAt\]\)/);
+});
+
+test("a migration de categorias cria a tabela, o vinculo e a carga inicial", async () => {
+        const sql = await ler("prisma/migrations/20261206120000_add_categories/migration.sql");
+
+        assert.match(sql, /CREATE TABLE "categories"/);
+        assert.match(sql, /"slug" TEXT NOT NULL/);
+        assert.match(sql, /CREATE UNIQUE INDEX "categories_slug_key"/);
+        assert.match(sql, /ALTER TABLE "zines" ADD COLUMN\s+"categoryId" UUID/);
+        assert.match(sql, /ON DELETE SET NULL/);
+        assert.match(sql, /CREATE INDEX "zines_visibility_categoryId_updatedAt_idx"/);
+        assert.match(sql, /CREATE INDEX "zines_categoryId_idx"/);
+        assert.match(sql, /INSERT INTO "categories"/);
+        assert.match(sql, /'poesia'/);
+        assert.match(sql, /'ficcao'/);
+        assert.match(sql, /'outros'/);
+        assert.match(sql, /ON CONFLICT DO NOTHING/);
+});

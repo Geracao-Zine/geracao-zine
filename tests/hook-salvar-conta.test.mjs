@@ -146,8 +146,18 @@ test("divulgar exige que o conteudo ja esteja na conta", () => {
         assert.match(hook, /if \(!id\) \{\s*setErro\("Salve o zine na conta antes de divulgar\."\)/);
 });
 
+test("o seletor de categoria aparece no painel da conta", () => {
+        assert.match(botao, /data-testid="seletor-categoria"/);
+        assert.match(botao, /conta\.definirCategoria/);
+        assert.match(hook, /definirCategoria as alterarCategoria/);
+        assert.match(hook, /categoriaRef/);
+});
+
 test("abrir um zine da conta assume a visibilidade que ele ja tinha", () => {
-        assert.match(editor, /conta\.adotar\(resultado\.zine\.id, aberto, resultado\.zine\.visibility\)/);
+        assert.match(
+                editor,
+                /conta\.adotar\(\s*resultado\.zine\.id,\s*aberto,\s*resultado\.zine\.visibility,\s*resultado\.zine\.category\?\.id \?\? null\s*\)/s
+        );
 });
 
 test("o id do zine criado vai para a URL, para recarregar reabrir em vez de criar outro", () => {

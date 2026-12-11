@@ -5,6 +5,13 @@ import type { Visibility, ZinePatch } from "./input.ts";
 import { ZineError } from "./errors.ts";
 import { slugWithSuffix, slugify } from "./slug.ts";
 import { isFollowing } from "../perfil/follows.ts";
+import { SEM_CATEGORIA } from "../categorias/constantes.ts";
+
+export type ZineCategory = {
+        id: string;
+        slug: string;
+        name: string;
+};
 
 export type ZineAuthor = {
         /**
@@ -35,6 +42,8 @@ export type PublicZine = {
         updatedAt: string;
         /** Quem escreveu: a biblioteca publica precisa creditar o autor. */
         author: ZineAuthor;
+        /** Categoria de descoberta; nulo enquanto o autor nao escolheu. */
+        category: ZineCategory | null;
         /** Verdadeiro quando quem pediu e o dono. */
         mine: boolean;
         favorited: boolean;
@@ -56,7 +65,11 @@ type AutorDoBanco = {
         profilePublic: boolean;
 };
 
-type ZineComAutor = ZineModel & { owner?: AutorDoBanco | null; _count?: { favorites: number } };
+type ZineComAutor = ZineModel & {
+        owner?: AutorDoBanco | null;
+        category?: ZineCategory | null;
+        _count?: { favorites: number };
+};
 
 /**
  * `viewerId` decide `mine`; `favorited` vem de quem consultou, porque depende
@@ -89,6 +102,13 @@ export function toPublicZine(
                         username:
                                 zine.owner?.profilePublic === false ? null : (zine.owner?.username ?? null),
                 },
+                category: zine.category
+                        ? {
+                                  id: zine.category.id,
+                                  slug: zine.category.slug,
+                                  name: zine.category.name,
+                          }
+                        : null,
                 mine: viewerId !== null && zine.ownerId === viewerId,
                 favorited,
                 // `?? 0` cobre consulta que esqueca o `_count`: sem a contagem o
@@ -112,7 +132,11 @@ const AUTOR = {
  * `_count` numa lista nao vira N+1: o Prisma resolve a contagem no mesmo
  * `findMany`, com um `group by` no banco.
  */
-const COM_CONTAGEM = { owner: AUTOR, _count: { select: { favorites: true } } } as const;
+const COM_CONTAGEM = {
+        owner: AUTOR,
+        category: { select: { id: true, slug: true, name: true } },
+        _count: { select: { favorites: true } },
+} as const;
 
 /** Conta que ainda aparece e pode assinar um zine publico. */
 const AUTOR_ATIVO = { deactivatedAt: null, deletedAt: null } as const;
@@ -150,6 +174,14 @@ async function slugFor(db: PrismaClient, title: string, id: string): Promise<str
         return slugWithSuffix(base, id);
 }
 
+async function assertCategoria(db: PrismaClient, id: string): Promise<void> {
+        const categoria = await db.category.findUnique({ where: { id }, select: { id: true } });
+
+        if (!categoria) {
+                throw new ZineError("categoria_invalida", 400);
+        }
+}
+
 /** Ids dos zines que `userId` favoritou, para marcar a lista numa consulta so. */
 async function favoritedIds(db: PrismaClient, userId: string | null): Promise<Set<string>> {
         if (!userId) {
@@ -175,7 +207,8 @@ export async function listOwnZines(db: PrismaClient, ownerId: string): Promise<P
 
 export async function listPublicZines(
         db: PrismaClient,
-        viewerId: string | null = null
+        viewerId: string | null = null,
+        categorySlug: string | null = null
 ): Promise<PublicZine[]> {
         const zines = await db.zine.findMany({
                 // A biblioteca e dos outros. Quem esta logado encontra os proprios
@@ -185,6 +218,14 @@ export async function listPublicZines(
                         deletedAt: null,
                         owner: AUTOR_ATIVO,
                         ...(viewerId ? { ownerId: { not: viewerId } } : {}),
+                        // `sem-categoria` e o unico filtro que nao aponta para uma
+                        // linha de categories: ele encontra os zines anteriores a
+                        // esta funcionalidade.
+                        ...(categorySlug === SEM_CATEGORIA
+                                ? { categoryId: null }
+                                : categorySlug
+                                        ? { category: { slug: categorySlug } }
+                                        : {}),
                 },
                 orderBy: { updatedAt: "desc" },
                 include: COM_CONTAGEM,
@@ -287,8 +328,18 @@ export async function getPublicZine(
 export async function createZine(
         db: PrismaClient,
         ownerId: string,
-        dados: { title: string; content: InputJsonValue; contentVersion: number; visibility: Visibility }
+        dados: {
+                title: string;
+                content: InputJsonValue;
+                contentVersion: number;
+                visibility: Visibility;
+                categoryId: string | null;
+        }
 ): Promise<PublicZine> {
+        if (dados.categoryId) {
+                await assertCategoria(db, dados.categoryId);
+        }
+
         // O slug depende do id (sufixo de desempate), e o id so existe depois do
         // create. Por isso o zine nasce sem slug e ele e definido no passo
         // seguinte, quando ja da para checar colisao com o id em maos.
@@ -299,6 +350,7 @@ export async function createZine(
                         content: dados.content,
                         contentVersion: dados.contentVersion,
                         visibility: dados.visibility,
+                        categoryId: dados.categoryId,
                 },
                 include: COM_CONTAGEM,
         });
@@ -336,6 +388,7 @@ export async function updateZine(
                 contentVersion?: number;
                 visibility?: Visibility;
                 slug?: string | null;
+                categoryId?: string | null;
         } = {};
 
         if (patch.title !== undefined) {
@@ -356,6 +409,14 @@ export async function updateZine(
                 if (patch.visibility === "private") {
                         data.slug = null;
                 }
+        }
+
+        if (patch.categoryId !== undefined) {
+                if (patch.categoryId !== null) {
+                        await assertCategoria(db, patch.categoryId);
+                }
+
+                data.categoryId = patch.categoryId;
         }
 
         // O slug depende do titulo final e da visibilidade final, por isso so e

@@ -3,8 +3,19 @@ import { test } from "node:test";
 
 process.env.JWT_SECRET = "segredo-de-teste-com-mais-de-32-caracteres!!";
 
-const { criarZineNaConta, atualizarZineNaConta, listarZinesDaConta, excluirZine, draftDoZine, podeSalvar, mensagemDeErro, MENSAGEM_FALHA_GENERICA } =
-	await import("../src/lib/zines/client.ts");
+const {
+	criarZineNaConta,
+	atualizarZineNaConta,
+	listarZinesDaConta,
+	listarBiblioteca,
+	listarCategorias,
+	definirCategoria,
+	excluirZine,
+	draftDoZine,
+	podeSalvar,
+	mensagemDeErro,
+	MENSAGEM_FALHA_GENERICA,
+} = await import("../src/lib/zines/client.ts");
 const { DRAFT_VERSION, LAYOUT_VERSION, createDraft } = await import("../src/domain/index.ts");
 
 function rascunhoComTitulo(title = "Meu Zine") {
@@ -247,4 +258,94 @@ test("excluir devolve motivo quando a rede falha", async () => {
                 motivo: MENSAGEM_FALHA_GENERICA,
                 codigo: "rede",
         });
+});
+
+const CATEGORIA_ID = "00000000-0000-4000-8000-000000000001";
+
+test("criar e atualizar enviam a categoria escolhida", async () => {
+        const { fetch, chamadas } = fetcherFalso(() => resposta(ZINE_OK, 201));
+
+        await criarZineNaConta(rascunhoComTitulo(), fetch, CATEGORIA_ID);
+        await atualizarZineNaConta(ZINE_OK.zine.id, rascunhoComTitulo("Novo"), fetch, CATEGORIA_ID);
+
+        assert.equal(JSON.parse(chamadas[0].init.body).categoryId, CATEGORIA_ID);
+        assert.equal(JSON.parse(chamadas[1].init.body).categoryId, CATEGORIA_ID);
+});
+
+test("a resposta do zine traz a categoria quando existe", async () => {
+        const comCategoria = {
+                zines: [
+                        {
+                                ...ZINE_OK.zine,
+                                category: { id: CATEGORIA_ID, slug: "poesia", name: "Poesia" },
+                        },
+                ],
+        };
+        const { fetch } = fetcherFalso(() => resposta(comCategoria));
+        const zines = await listarZinesDaConta(fetch);
+
+        assert.deepEqual(zines[0].category, { id: CATEGORIA_ID, slug: "poesia", name: "Poesia" });
+});
+
+test("listar a biblioteca manda a categoria e volta a todas sem filtro", async () => {
+        const { fetch, chamadas } = fetcherFalso(() => resposta({ zines: [] }));
+
+        await listarBiblioteca("poesia", fetch);
+        await listarBiblioteca(null, fetch);
+
+        assert.equal(chamadas[0].url, "/api/zines?scope=public&category=poesia");
+        assert.equal(chamadas[1].url, "/api/zines?scope=public");
+});
+
+test("listar categorias le nome, contagem e ordem", async () => {
+        const { fetch, chamadas } = fetcherFalso(() =>
+                resposta({
+                        categorias: [
+                                {
+                                        id: CATEGORIA_ID,
+                                        slug: "poesia",
+                                        name: "Poesia",
+                                        description: "Versos",
+                                        position: 0,
+                                        zinesCount: 3,
+                                },
+                        ],
+                })
+        );
+        const categorias = await listarCategorias(fetch);
+
+        assert.equal(chamadas[0].url, "/api/categorias");
+        assert.deepEqual(categorias, [
+                {
+                        id: CATEGORIA_ID,
+                        slug: "poesia",
+                        name: "Poesia",
+                        description: "Versos",
+                        position: 0,
+                        zinesCount: 3,
+                },
+        ]);
+});
+
+test("definir categoria usa PATCH so com o campo da categoria", async () => {
+        const { fetch, chamadas } = fetcherFalso(() => resposta(ZINE_OK));
+
+        const resultado = await definirCategoria(ZINE_OK.zine.id, null, fetch);
+
+        assert.equal(resultado.ok, true);
+        assert.equal(chamadas[0].url, `/api/zines/${ZINE_OK.zine.id}`);
+        assert.equal(chamadas[0].init.method, "PATCH");
+        assert.deepEqual(JSON.parse(chamadas[0].init.body), { categoryId: null });
+});
+
+test("categoria invalida vira mensagem util", () => {
+        assert.match(mensagemDeErro("categoria_invalida"), /categoria valida/i);
+});
+
+test("atualizar sem categoria nao manda o campo e preserva a escolha do zine", async () => {
+        const { fetch, chamadas } = fetcherFalso(() => resposta(ZINE_OK));
+
+        await atualizarZineNaConta(ZINE_OK.zine.id, rascunhoComTitulo("Novo"), fetch);
+
+        assert.equal("categoryId" in JSON.parse(chamadas[0].init.body), false);
 });

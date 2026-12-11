@@ -67,6 +67,29 @@ model User {
   @@map("users")
 }
 
+/// Categoria de descoberta da biblioteca.
+///
+/// A lista e pequena e curada: o autor escolhe uma categoria, e a biblioteca
+/// usa o slug dela na URL para filtrar. `position` mantem a ordem editorial
+/// estavel mesmo que o nome mude. As categorias iniciais sao criadas pela
+/// migration, com `ON CONFLICT DO NOTHING` para a carga ser idempotente.
+model Category {
+  id          String   @id @default(uuid()) @db.Uuid
+  /// Identificador curto e estavel usado em `?category=`.
+  slug        String   @unique
+  name        String
+  description String?
+  /// Ordem de exibicao; empates caem no nome.
+  position    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  zines Zine[]
+
+  @@index([position])
+  @@map("categories")
+}
+
 /// Quem pode ver um zine.
 ///
 /// O padrao e `private`: publicar e acao explicita, com confirmacao, porque
@@ -94,6 +117,9 @@ model Zine {
   contentVersion Int            @default(1)
   /// Identificador curto da URL publica. Nulo enquanto o zine e privado.
   slug           String?        @unique
+  /// Categoria de descoberta. Nulo em zines anteriores as categorias e em
+  /// quem ainda nao escolheu; a biblioteca mostra esses em "Sem categoria".
+  categoryId     String?        @db.Uuid
   /// Exclusao logica. O zine deixa de aparecer e de aceitar escrita sem que a
   /// linha seja apagada, preservando o historico da conta.
   deletedAt      DateTime?
@@ -101,10 +127,13 @@ model Zine {
   updatedAt      DateTime       @updatedAt
 
   owner     User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  category  Category?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   favorites Favorite[]
 
   @@index([ownerId])
   @@index([visibility, updatedAt])
+  @@index([visibility, categoryId, updatedAt])
+  @@index([categoryId])
   @@map("zines")
 }
 

@@ -7,6 +7,7 @@ import {
 	filtrarZines,
 	normalizarBusca,
 	OPCOES_DE_DOBRA,
+	TODAS_AS_CATEGORIAS,
 	TODAS_AS_DOBRAS,
 } from "../src/lib/zines/filtro-biblioteca.ts";
 
@@ -95,4 +96,31 @@ test("o formulario de filtros tem rotulos, contagem e limpeza", () => {
 	assert.match(filtros, /OPCOES_DE_DOBRA\.map/);
 	assert.match(filtros, /aria-live="polite"/);
 	assert.match(filtros, /Limpar filtros/);
+});
+
+test("o formulario de filtros inclui a categoria dinamica e a opcao sem categoria", () => {
+        const filtros = ler("src/components/FiltrosDaBiblioteca/index.tsx");
+
+        assert.match(filtros, /htmlFor="filtro-categoria"/);
+        assert.match(filtros, /TODAS_AS_CATEGORIAS/);
+        assert.match(filtros, /SEM_CATEGORIA/);
+        assert.match(filtros, /categorias\.map/);
+        assert.match(filtros, /data-testid="filtro-categoria"/);
+});
+
+test("a biblioteca leva a categoria para a API e mantem o filtro na tela", () => {
+        const pagina = ler("src/components/BibliotecaDaHome/index.tsx");
+
+        assert.match(pagina, /listarCategorias\(\)/);
+        assert.match(pagina, /listarBiblioteca\(categoria === TODAS_AS_CATEGORIAS \? null : categoria\)/);
+        assert.match(pagina, /categoria=\{categoria\}/);
+        assert.match(pagina, /categorias=\{categorias\}/);
+        assert.match(pagina, /onCategoria=\{trocarCategoria\}/);
+        assert.match(pagina, /busca\.get\("categoria"\)/);
+        assert.match(pagina, /parametros\.set\("categoria", proxima\)/);
+        assert.match(pagina, /roteador\.replace\(`\$\{caminho\}/);
+});
+
+test("a sentinela de todas as categorias nao colide com um slug real", () => {
+        assert.equal(TODAS_AS_CATEGORIAS, "todas");
 });

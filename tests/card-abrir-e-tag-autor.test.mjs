@@ -103,7 +103,12 @@ test("a tag leva ao perfil do autor", () => {
 test("a tag fica acima da camada que abre o zine", () => {
         // A camada cobre o card inteiro. Sem `relative z-10` a tag ficaria atras
         // dela e clicar no autor abriria o zine.
-        assert.match(card, /relative z-10 mb-2 inline-flex w-fit max-w-full items-center truncate rounded-full/);
+        assert.match(card, /relative z-10 inline-flex w-fit max-w-full items-center truncate rounded-full/);
+});
+
+test("o card mostra a categoria ao lado do autor", () => {
+        assert.match(card, /data-testid="tag-categoria"/);
+        assert.match(card, /zine\.category\.name/);
 });
 
 test("sem endereco do autor a tag continua texto", () => {

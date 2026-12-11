@@ -3,7 +3,7 @@
 import type { JSX } from "react";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import ZineCard from "@/components/ZineCard";
 import AvisoLogin from "@/components/AvisoLogin";
 import FiltrosDaBiblioteca from "@/components/FiltrosDaBiblioteca";
@@ -15,12 +15,19 @@ import {
 	definirVisibilidade,
 	excluirZine,
 	listarBiblioteca,
+	listarCategorias,
 	listarFavoritos,
 	listarZinesDaConta,
+	type Categoria,
 	type ZineDaConta,
 } from "@/lib/zines/client";
 import { curtidasAposDesfavoritar } from "@/lib/zines/curtidas";
-import { filtrarZines, TODAS_AS_DOBRAS, type FiltroDeDobra } from "@/lib/zines/filtro-biblioteca";
+import {
+	filtrarZines,
+	TODAS_AS_CATEGORIAS,
+	TODAS_AS_DOBRAS,
+	type FiltroDeDobra,
+} from "@/lib/zines/filtro-biblioteca";
 
 const VAZIO: Record<Aba, string> = {
         biblioteca: "Ainda nao ha zines de outras pessoas na biblioteca. Os seus ficam em Meus.",
@@ -46,8 +53,10 @@ function BibliotecaConteudo(): JSX.Element {
         // voltar pelo historico cai na aba certa.
         const busca = useSearchParams();
         const roteador = useRouter();
+        const caminho = usePathname();
         const abaDaUrl = busca.get("aba");
         const pedida: Aba = isAba(abaDaUrl) ? abaDaUrl : "biblioteca";
+        const categoria = busca.get("categoria") ?? TODAS_AS_CATEGORIAS;
 
         // Visitante que chega com `?aba=meus` (link salvo, historico) cairia numa aba
         // que o menu nao oferece a ele. Enquanto a sessao carrega a aba pedida fica,
@@ -66,6 +75,7 @@ function BibliotecaConteudo(): JSX.Element {
         const [zines, setZines] = useState<ZineDaConta[]>([]);
         const [termo, setTermo] = useState("");
         const [dobra, setDobra] = useState<FiltroDeDobra>(TODAS_AS_DOBRAS);
+        const [categorias, setCategorias] = useState<Categoria[]>([]);
         const [erro, setErro] = useState<string | null>(null);
         const [ocupado, setOcupado] = useState<string | null>(null);
         // Visitante que clica no coracao nao pode receber "sua sessao expirou": ele
@@ -79,8 +89,9 @@ function BibliotecaConteudo(): JSX.Element {
         // `carregado` guarda qual aba ja respondeu. Comparar com a aba atual
         // evita um estado "carregando" separado que precisaria ser ligado e
         // desligado dentro do efeito.
-        const [carregado, setCarregado] = useState<Aba | null>(null);
-        const carregando = !pronto || carregado !== aba;
+        const [carregado, setCarregado] = useState<string | null>(null);
+        const chaveDaLista = aba === "biblioteca" ? `${aba}:${categoria}` : aba;
+        const carregando = !pronto || carregado !== chaveDaLista;
 
         useEffect(() => {
                 if (!pronto) {
@@ -91,7 +102,7 @@ function BibliotecaConteudo(): JSX.Element {
 
                 const pedido =
                         aba === "biblioteca"
-                                ? listarBiblioteca()
+                                ? listarBiblioteca(categoria === TODAS_AS_CATEGORIAS ? null : categoria)
                                 : aba === "favoritos"
                                         ? listarFavoritos()
                                         : listarZinesDaConta();
@@ -99,14 +110,47 @@ function BibliotecaConteudo(): JSX.Element {
                 void pedido.then((lista) => {
                         if (vivo) {
                                 setZines(lista);
-                                setCarregado(aba);
+                                setCarregado(chaveDaLista);
                         }
                 });
 
                 return () => {
                         vivo = false;
                 };
-        }, [aba, pronto, autenticado]);
+        }, [aba, pronto, autenticado, categoria, chaveDaLista]);
+
+        useEffect(() => {
+                let vivo = true;
+
+                void listarCategorias().then((lista) => {
+                        if (vivo) {
+                                setCategorias(lista);
+                        }
+                });
+
+                return () => {
+                        vivo = false;
+                };
+        }, []);
+
+        const trocarCategoria = useCallback(
+                (proxima: string): void => {
+                        const parametros = new URLSearchParams(busca.toString());
+
+                        if (proxima === TODAS_AS_CATEGORIAS) {
+                                parametros.delete("categoria");
+                        } else {
+                                parametros.set("categoria", proxima);
+                        }
+
+                        const consulta = parametros.toString();
+
+                        roteador.replace(`${caminho}${consulta ? `?${consulta}` : ""}#biblioteca`, {
+                                scroll: false,
+                        });
+                },
+                [busca, caminho, roteador]
+        );
 
         const trocarFavorito = useCallback((zine: ZineDaConta): void => {
                 // Sem sessao a API responderia 401 e a tela diria "sua sessao
@@ -233,9 +277,11 @@ function BibliotecaConteudo(): JSX.Element {
         // vazia e sempre a da propria lista: nao ha mais "entre para ver". Na
         // biblioteca, o visitante nao tem "Meus" para onde mandar os proprios.
         const mensagemVazia =
-                aba === "biblioteca" && autenticado === false
-                        ? "Ninguem divulgou um zine ainda. Seja a primeira pessoa."
-                        : VAZIO[aba];
+                aba === "biblioteca" && categoria !== TODAS_AS_CATEGORIAS
+                        ? "Nenhum zine nesta categoria ainda."
+                        : aba === "biblioteca" && autenticado === false
+                                ? "Ninguem divulgou um zine ainda. Seja a primeira pessoa."
+                                : VAZIO[aba];
 
         const visiveis = useMemo(
                 () => (aba === "biblioteca" ? filtrarZines(zines, termo, dobra) : zines),
@@ -244,7 +290,8 @@ function BibliotecaConteudo(): JSX.Element {
         const limparFiltros = useCallback((): void => {
                 setTermo("");
                 setDobra(TODAS_AS_DOBRAS);
-        }, []);
+                trocarCategoria(TODAS_AS_CATEGORIAS);
+        }, [trocarCategoria]);
 
         return (
                 <div className="mx-auto max-w-6xl px-6">
@@ -266,13 +313,16 @@ function BibliotecaConteudo(): JSX.Element {
                                 <LibraryNav aba={aba} onSelect={setAba} autenticado={autenticado} />
                         </div>
 
-                        {aba === "biblioteca" && !carregando && zines.length > 0 ? (
+                        {aba === "biblioteca" && !carregando ? (
                                 <FiltrosDaBiblioteca
                                         termo={termo}
                                         dobra={dobra}
+                                        categoria={categoria}
+                                        categorias={categorias}
                                         total={visiveis.length}
                                         onTermo={setTermo}
                                         onDobra={setDobra}
+                                        onCategoria={trocarCategoria}
                                         onLimpar={limparFiltros}
                                 />
                         ) : null}
@@ -303,7 +353,7 @@ function BibliotecaConteudo(): JSX.Element {
                         ) : visiveis.length === 0 ? (
                                 <div className="text-center">
                                         <p className="text-[var(--muted)]">
-                                                Nenhum zine combina com a busca ou com a dobra escolhida.
+                                                Nenhum zine combina com a busca, a categoria ou a dobra escolhida.
                                         </p>
                                         <button
                                                 type="button"
