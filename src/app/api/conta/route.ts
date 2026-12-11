@@ -1,7 +1,7 @@
 import { prisma } from "../../../lib/prisma.ts";
 import { isSameOrigin, json } from "../../../lib/http.ts";
 import { logError } from "../../../lib/log.ts";
-import { withoutSessionCookie } from "../../../lib/session.ts";
+import { requestIsSecure, withoutSessionCookie } from "../../../lib/session.ts";
 import { ZineError, ownerIdFromSession } from "../../../lib/zines/index.ts";
 
 function falha(error: unknown): Response {
@@ -49,7 +49,7 @@ export async function PATCH(request: Request): Promise<Response> {
                         data: { deactivatedAt: new Date() },
                 });
 
-                return withoutSessionCookie(json({ ok: true }, 200));
+                return withoutSessionCookie(json({ ok: true }, 200), requestIsSecure(request));
         } catch (error) {
                 return falha(error);
         }
@@ -82,7 +82,7 @@ export async function DELETE(request: Request): Promise<Response> {
                         }),
                 ]);
 
-                return withoutSessionCookie(json({ ok: true }, 200));
+                return withoutSessionCookie(json({ ok: true }, 200), requestIsSecure(request));
         } catch (error) {
                 return falha(error);
         }

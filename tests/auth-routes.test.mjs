@@ -126,6 +126,22 @@ test("logout limpa o cookie e responde 200", async () => {
         assert.match(cookies[0], /HttpOnly/);
 });
 
+test("logout em HTTPS limpa o cookie com Secure", async () => {
+        const response = await logout(
+                new Request("https://geracaozine.com.br/api/auth/logout", { method: "POST" }),
+        );
+        const cookies = response.headers.getSetCookie();
+
+        assert.match(cookies[0], /Secure/);
+});
+
+test("logout em HTTP local nao marca Secure", async () => {
+        const response = await logout(new Request(`${BASE}/api/auth/logout`, { method: "POST" }));
+        const cookies = response.headers.getSetCookie();
+
+        assert.doesNotMatch(cookies[0], /Secure/);
+});
+
 test("logout recusa origem estrangeira", async () => {
         const response = await logout(
                 new Request(`${BASE}/api/auth/logout`, {

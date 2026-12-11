@@ -19,6 +19,7 @@ import {
 	aceitarDocumentosLegais,
 	buscarSessao,
 	entrarComCode,
+	mensagemDeErro,
 	sair,
 	type ConfigPublica,
 	type SessionState,
@@ -119,8 +120,21 @@ export function ProvedorDeSessao({ children }: Props): JSX.Element {
 			return resultado.motivo;
 		}
 
+		// O login pode responder 200 sem o navegador aceitar o cookie (HTTP com
+		// `Secure`, cookies bloqueados, proxy que remove `Set-Cookie`). Confirmar a
+		// sessao aqui evita dizer "entrou" e derrubar a pessoa no proximo clique.
+		const confirmada = await buscarSessao();
+
+		if (confirmada.status === "anonimo") {
+			return mensagemDeErro("sessao_nao_guardada");
+		}
+
 		if (montado.current) {
-			setSessao({ status: "autenticado", user: resultado.user });
+			setSessao(
+				confirmada.status === "autenticado"
+					? confirmada
+					: { status: "autenticado", user: resultado.user }
+			);
 		}
 
 		return null;

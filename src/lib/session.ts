@@ -53,32 +53,93 @@ export async function verifySessionToken(token: string): Promise<SessionPayload 
 	}
 }
 
-function attributes(maxAge: number): string[] {
+function securePorPadrao(): boolean {
+	return process.env.NODE_ENV === "production";
+}
+
+function attributes(maxAge: number, secure: boolean): string[] {
 	return [
 		"HttpOnly",
 		"Path=/",
 		"SameSite=Lax",
 		`Max-Age=${maxAge}`,
-		...(process.env.NODE_ENV === "production" ? ["Secure"] : []),
+		...(secure ? ["Secure"] : []),
 	];
 }
 
-export function sessionCookie(token: string): string {
-	return [`${SESSION_COOKIE}=${token}`, ...attributes(SESSION_MAX_AGE_SECONDS)].join("; ");
+export function sessionCookie(token: string, secure = securePorPadrao()): string {
+	return [`${SESSION_COOKIE}=${token}`, ...attributes(SESSION_MAX_AGE_SECONDS, secure)].join("; ");
 }
 
-export function clearedSessionCookie(): string {
-	return [`${SESSION_COOKIE}=`, ...attributes(0)].join("; ");
+export function clearedSessionCookie(secure = securePorPadrao()): string {
+	return [`${SESSION_COOKIE}=`, ...attributes(0, secure)].join("; ");
 }
 
-export function withSessionCookie(response: Response, token: string): Response {
-	response.headers.append("set-cookie", sessionCookie(token));
+export function withSessionCookie(response: Response, token: string, secure = securePorPadrao()): Response {
+	response.headers.append("set-cookie", sessionCookie(token, secure));
 	return response;
 }
 
-export function withoutSessionCookie(response: Response): Response {
-	response.headers.append("set-cookie", clearedSessionCookie());
+export function withoutSessionCookie(response: Response, secure = securePorPadrao()): Response {
+	response.headers.append("set-cookie", clearedSessionCookie(secure));
 	return response;
+}
+
+function hostnameDe(host: string): string {
+	const valor = host.trim().toLowerCase();
+
+	if (valor.startsWith("[")) {
+		const fim = valor.indexOf("]");
+
+		return fim === -1 ? valor : valor.slice(1, fim);
+	}
+
+	return valor.split(":")[0] ?? valor;
+}
+
+function hostLocal(host: string): boolean {
+	return (
+		host === "localhost" ||
+		host.endsWith(".localhost") ||
+		host === "::1" ||
+		host === "0.0.0.0" ||
+		host.startsWith("127.") ||
+		host.startsWith("10.") ||
+		host.startsWith("192.168.") ||
+		/^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
+		host.endsWith(".local")
+	);
+}
+
+/**
+ * Decide se o cookie pode levar `Secure`.
+ *
+ * O atributo e obrigatorio em HTTPS, mas o navegador descarta o cookie inteiro
+ * quando ele chega por HTTP. Usar apenas `NODE_ENV` quebrava o login local
+ * servido em `next start` ou por um IP da rede: a pessoa entrava, o estado
+ * ficava so na memoria e a sessao sumia no primeiro recarregamento.
+ */
+export function requestIsSecure(request: Request): boolean {
+	const encaminhado = request.headers.get("x-forwarded-proto");
+
+	if (encaminhado) {
+		return encaminhado.split(",")[0]?.trim().toLowerCase() === "https";
+	}
+
+	const url = new URL(request.url);
+	const host = hostnameDe(request.headers.get("host") ?? url.hostname);
+
+	if (url.protocol === "https:") {
+		return true;
+	}
+
+	// Atras de um proxy, `request.url` pode ser interno (http://localhost). Nesse
+	// caso quem manda e o Host publico; so um host local dispensa o `Secure`.
+	if (hostLocal(host)) {
+		return false;
+	}
+
+	return securePorPadrao();
 }
 
 export function readSessionCookie(request: Request): string | null {

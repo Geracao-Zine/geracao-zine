@@ -24,6 +24,7 @@ const MENSAGENS: Record<string, string> = {
 	origem_invalida: "A requisicao veio de uma origem inesperada.",
 	json_invalido: "Nao foi possivel ler a resposta do login.",
 	sessao_invalida: "Sua sessão expirou. Entre novamente.",
+	sessao_nao_guardada: "O navegador não guardou a sessão. Libere os cookies deste site e entre novamente.",
 	nao_autenticado: "Você não está conectado.",
 	falha_no_login: "Nao foi possivel entrar agora. Tente novamente.",
 	conta_em_conflito: "Este email ja esta ligado a outra conta Google.",
@@ -106,6 +107,7 @@ export async function buscarSessao(
 			method: "GET",
 			credentials: "same-origin",
 			headers: { accept: "application/json" },
+			cache: "no-store",
 			signal: comPrazo(),
 		});
 
@@ -136,6 +138,7 @@ export async function buscarConfig(fetcher: Fetcher = fetch): Promise<ConfigPubl
 			method: "GET",
 			credentials: "same-origin",
 			headers: { accept: "application/json" },
+			cache: "no-store",
 			signal: comPrazo(),
 		});
 

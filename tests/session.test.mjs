@@ -8,6 +8,7 @@ const {
         SESSION_MAX_AGE_SECONDS,
         clearedSessionCookie,
         readSessionCookie,
+        requestIsSecure,
         sessionCookie,
         signSessionToken,
         verifySessionToken,
@@ -86,7 +87,7 @@ test("o cookie de sessao tem os atributos de seguranca", () => {
         assert.match(cookie, new RegExp(`Max-Age=${SESSION_MAX_AGE_SECONDS}`));
 });
 
-test("Secure so aparece em producao", () => {
+test("Secure so aparece em producao quando o chamador nao decide", () => {
         const anterior = process.env.NODE_ENV;
 
         process.env.NODE_ENV = "development";
@@ -95,6 +96,56 @@ test("Secure so aparece em producao", () => {
         process.env.NODE_ENV = "production";
         assert.match(sessionCookie("abc"), /Secure/);
 
+        process.env.NODE_ENV = anterior;
+});
+
+test("o chamador pode dispensar o Secure em HTTP", () => {
+        assert.doesNotMatch(sessionCookie("abc", false), /Secure/);
+        assert.match(sessionCookie("abc", true), /Secure/);
+});
+
+test("requisicao HTTPS sempre pede cookie Secure", () => {
+        const request = new Request("https://geracaozine.com.br/api/auth/logout", { method: "POST" });
+
+        assert.equal(requestIsSecure(request), true);
+});
+
+test("requisicao HTTP local nao pede cookie Secure", () => {
+        for (const url of [
+                "http://localhost:3000/api/auth/logout",
+                "http://127.0.0.1:3000/api/auth/logout",
+                "http://10.8.4.134:3000/api/auth/logout",
+                "http://192.168.0.10:3000/api/auth/logout",
+                "http://172.16.0.10:3000/api/auth/logout",
+        ]) {
+                assert.equal(requestIsSecure(new Request(url, { method: "POST" })), false, url);
+        }
+});
+
+test("x-forwarded-proto decide antes da URL interna", () => {
+        const https = new Request("http://localhost:3000/api/auth/logout", {
+                method: "POST",
+                headers: { "x-forwarded-proto": "https", host: "geracaozine.com.br" },
+        });
+        const http = new Request("http://geracaozine.com.br/api/auth/logout", {
+                method: "POST",
+                headers: { "x-forwarded-proto": "http", host: "geracaozine.com.br" },
+        });
+
+        assert.equal(requestIsSecure(https), true);
+        assert.equal(requestIsSecure(http), false);
+});
+
+test("host publico sem encaminhamento mantem o padrao de producao", () => {
+        const anterior = process.env.NODE_ENV;
+        process.env.NODE_ENV = "production";
+
+        const request = new Request("http://localhost:3000/api/auth/logout", {
+                method: "POST",
+                headers: { host: "geracaozine.com.br" },
+        });
+
+        assert.equal(requestIsSecure(request), true);
         process.env.NODE_ENV = anterior;
 });
 

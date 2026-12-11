@@ -56,10 +56,19 @@ test("a consulta em voo nao escreve estado depois de desmontar", () => {
 });
 
 test("entrar e sair atualizam o mesmo estado que o resto da tela le", () => {
-        assert.match(provedor, /setSessao\(\{ status: "autenticado", user: resultado\.user \}\)/);
+        assert.match(provedor, /\{ status: "autenticado", user: resultado\.user \}/);
         assert.match(provedor, /setSessao\(\{ status: "anonimo" \}\)/);
         assert.match(provedor, /const valor = useMemo\(/);
         assert.match(provedor, /<Contexto\.Provider value=\{valor\}>/);
+});
+
+test("o login confirma que o navegador guardou a sessao", () => {
+        // Um 200 no POST nao garante cookie aceito. Sem a confirmacao, a tela
+        // entrava e voltava para visitante no primeiro clique que recarregasse.
+        assert.match(provedor, /const confirmada = await buscarSessao\(\)/);
+        assert.match(provedor, /confirmada\.status === "anonimo"/);
+        assert.match(provedor, /mensagemDeErro\("sessao_nao_guardada"\)/);
+        assert.match(provedor, /confirmada\.status === "autenticado"\s*\? confirmada/);
 });
 
 test("o valor do contexto nao e recriado a cada render", () => {
