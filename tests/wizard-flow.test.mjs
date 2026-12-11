@@ -143,6 +143,14 @@ assert.ok(
 );
 });
 
+test("o seletor de fonte usa a cor da marca", () => {
+        const fonte = ler("src/components/FontSelector/index.tsx");
+
+        assert.match(fonte, /border-\[var\(--accent-solid\)\]/);
+        assert.match(fonte, /bg-\[var\(--accent-solid\)\]\/10/);
+        assert.ok(!fonte.includes("purple"), "o seletor nao deve voltar ao roxo");
+});
+
 test("o formulario da capa agrupa titulo e autor lado a lado", () => {
 const fonte = ler("src/components/ZineWizard/steps/CoverStep.tsx");
 

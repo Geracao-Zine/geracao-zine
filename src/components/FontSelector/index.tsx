@@ -37,7 +37,7 @@ export default function FontSelector<T extends string>({
 								flex-1 min-w-[9rem] text-left px-3 py-1.5 rounded-lg border transition
 								${font.className}
 								${selected
-									? "border-purple-600 bg-purple-50 dark:bg-zinc-800"
+									? "border-[var(--accent-solid)] bg-[var(--accent-solid)]/10"
 									: "border-zinc-300 dark:border-zinc-600"
 								}
 						`}
