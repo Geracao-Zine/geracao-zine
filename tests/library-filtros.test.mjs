@@ -98,14 +98,21 @@ test("o formulario de filtros tem rotulos, contagem e limpeza", () => {
 	assert.match(filtros, /Limpar filtros/);
 });
 
-test("o formulario de filtros inclui a categoria dinamica e a opcao sem categoria", () => {
+test("as categorias viram botoes horizontais, nao um combobox", () => {
         const filtros = ler("src/components/FiltrosDaBiblioteca/index.tsx");
 
-        assert.match(filtros, /htmlFor="filtro-categoria"/);
+        assert.match(filtros, /id="filtro-categoria"/);
+        assert.match(filtros, /role="group"/);
+        assert.match(filtros, /aria-label="Filtrar por categoria"/);
+        assert.match(filtros, /aria-pressed=\{ativa\}/);
         assert.match(filtros, /TODAS_AS_CATEGORIAS/);
         assert.match(filtros, /SEM_CATEGORIA/);
         assert.match(filtros, /categorias\.map/);
         assert.match(filtros, /data-testid="filtro-categoria"/);
+        assert.match(filtros, /overflow-x-auto/);
+        assert.match(filtros, /rounded-full/);
+        assert.match(filtros, /bg-\[var\(--orange\)\]/);
+        assert.ok(!/<select[^>]*id="filtro-categoria"/.test(filtros), "a categoria ainda usa select");
 });
 
 test("a biblioteca leva a categoria para a API e mantem o filtro na tela", () => {

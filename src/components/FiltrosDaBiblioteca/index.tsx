@@ -41,6 +41,11 @@ export default function FiltrosDaBiblioteca({
 		termo.trim().length > 0 ||
 		dobra !== TODAS_AS_DOBRAS ||
 		categoria !== TODAS_AS_CATEGORIAS;
+	const opcoesDeCategoria = [
+		{ valor: TODAS_AS_CATEGORIAS, rotulo: "Todas" },
+		...categorias.map((item) => ({ valor: item.slug, rotulo: item.name })),
+		{ valor: SEM_CATEGORIA, rotulo: "Sem categoria" },
+	];
 
 	return (
 		<form
@@ -64,27 +69,6 @@ export default function FiltrosDaBiblioteca({
 				</div>
 
 				<div className="sm:w-52">
-					<label htmlFor="filtro-categoria" className="sr-only">
-						Filtrar por categoria
-					</label>
-					<select
-						id="filtro-categoria"
-						value={categoria}
-						onChange={(evento) => onCategoria(evento.target.value)}
-						className="w-full rounded-lg border border-zinc-400 bg-[var(--background)] px-3 py-2.5 text-sm text-[var(--foreground)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--purple-dark)] dark:border-zinc-600"
-						data-testid="filtro-categoria"
-					>
-						<option value={TODAS_AS_CATEGORIAS}>Todas as categorias</option>
-						<option value={SEM_CATEGORIA}>Sem categoria</option>
-						{categorias.map((item) => (
-							<option key={item.id} value={item.slug}>
-								{item.name}
-							</option>
-						))}
-					</select>
-				</div>
-
-				<div className="sm:w-52">
 					<label htmlFor="filtro-dobra" className="sr-only">
 						Filtrar por dobra
 					</label>
@@ -101,6 +85,36 @@ export default function FiltrosDaBiblioteca({
 							</option>
 						))}
 					</select>
+				</div>
+			</div>
+
+			<div className="mt-4">
+				<div
+					id="filtro-categoria"
+					role="group"
+					aria-label="Filtrar por categoria"
+					data-testid="filtro-categoria"
+					className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+				>
+					{opcoesDeCategoria.map((opcao) => {
+						const ativa = categoria === opcao.valor;
+
+						return (
+							<button
+								key={opcao.valor}
+								type="button"
+								aria-pressed={ativa}
+								onClick={() => onCategoria(opcao.valor)}
+								className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+									ativa
+										? "border-[var(--orange)] bg-[var(--orange)] text-[var(--on-orange)]"
+										: "border-transparent bg-[var(--foreground)] text-[var(--background)] hover:bg-[var(--purple-dark)] dark:border-white/10 dark:bg-white/10 dark:text-[var(--foreground)] dark:hover:bg-white/15"
+								}`}
+							>
+								{opcao.rotulo}
+							</button>
+						);
+					})}
 				</div>
 			</div>
 
