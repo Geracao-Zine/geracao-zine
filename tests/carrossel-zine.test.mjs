@@ -61,6 +61,17 @@ test("a troca de pagina anima o deslocamento, nao o conteudo", () => {
 	assert.match(carrossel, /motion-reduce:transition-none/);
 });
 
+test("as acoes ficam na fileira dos controles de pagina", () => {
+        const controles = carrossel.indexOf('className="flex flex-wrap items-center justify-center gap-2 sm:gap-4"');
+        const acoes = carrossel.indexOf("{acoes ? (", controles);
+        const pontos = carrossel.indexOf("{/* Pontos:", controles);
+
+        assert.match(carrossel, /acoes\?: ReactNode/);
+        assert.ok(controles > -1 && acoes > controles, "as acoes precisam estar nos controles");
+        assert.ok(acoes < pontos, "as acoes ficam antes dos pontos");
+        assert.match(carrossel, /data-testid="carrossel-acoes"/);
+});
+
 test("as setas desabilitam nas pontas", () => {
 	assert.match(carrossel, /disabled=\{indice === 0\}/);
 	assert.match(carrossel, /disabled=\{indice === total - 1\}/);

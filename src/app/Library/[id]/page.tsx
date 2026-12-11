@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 import { useCallback, useEffect, useState } from "react";
 import BotaoCompartilhar from "@/components/BotaoCompartilhar";
 import BotaoFavoritar from "@/components/BotaoFavoritar";
@@ -167,26 +167,31 @@ export default function LerZinePage(): JSX.Element {
                                         </p>
                                 ) : null}
 
-                                <LeituraDoZine draft={draft} poems={poems} zineId={zine.id} />
-
-                                <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-                                        {zine.mine ? (
-                                                <Curtidas total={zine.likesCount} compacto />
-                                        ) : (
-                                                <BotaoFavoritar
-                                                        favoritado={zine.favorited}
-                                                        disabled={ocupado}
-                                                        total={zine.likesCount}
-                                                        onToggle={favoritar}
-                                                />
-                                        )}
-                                        <BotaoCompartilhar
-                                                zineId={zine.id}
-                                                titulo={zine.title}
-                                                autor={zine.author.name}
-                                                publico={zine.visibility === "public"}
-                                        />
-                                </div>
+                                <LeituraDoZine
+                                        draft={draft}
+                                        poems={poems}
+                                        zineId={zine.id}
+                                        acoes={
+                                                <>
+                                                        {zine.mine ? (
+                                                                <Curtidas total={zine.likesCount} compacto />
+                                                        ) : (
+                                                                <BotaoFavoritar
+                                                                        favoritado={zine.favorited}
+                                                                        disabled={ocupado}
+                                                                        total={zine.likesCount}
+                                                                        onToggle={favoritar}
+                                                                />
+                                                        )}
+                                                        <BotaoCompartilhar
+                                                                zineId={zine.id}
+                                                                titulo={zine.title}
+                                                                autor={zine.author.name}
+                                                                publico={zine.visibility === "public"}
+                                                        />
+                                                </>
+                                        }
+                                />
                         </div>
 
                         {pedindoLogin ? <AvisoLogin onFechar={() => setPedindoLogin(false)} /> : null}
@@ -209,10 +214,12 @@ function LeituraDoZine({
         poems,
         draft,
         zineId,
+        acoes,
 }: {
         poems: ReturnType<typeof poemPages>;
         draft: ZineDraft;
         zineId: string;
+        acoes: ReactNode;
 }): JSX.Element {
         const paginas = usePaginasDoZine(
                 draft.cover,
@@ -226,18 +233,29 @@ function LeituraDoZine({
         );
 
         if (poems.length === 0) {
-                return <p className="text-center text-[var(--muted)]">Este zine ainda nao tem poesias.</p>;
+                return (
+                        <div className="flex flex-col items-center gap-4">
+                                <p className="text-center text-[var(--muted)]">Este zine ainda nao tem poesias.</p>
+                                <div className="flex items-center gap-2">{acoes}</div>
+                        </div>
+                );
         }
 
         // A capa sempre existe, entao lista vazia aqui e a medicao ainda em curso.
         if (paginas.length === 0) {
-                return <p className="text-sm text-[var(--muted)]">Carregando pré-visualização...</p>;
+                return (
+                        <div className="flex flex-col items-center gap-4">
+                                <p className="text-sm text-[var(--muted)]">Carregando pré-visualização...</p>
+                                <div className="flex items-center gap-2">{acoes}</div>
+                        </div>
+                );
         }
 
         return (
                 <CarrosselDoZine
                         label={`Paginas de ${draft.cover.title || "zine"}`}
                         pages={paginas.map((pagina) => pagina.label)}
+                        acoes={acoes}
                 >
                         {paginas.map((pagina) => (
                                 <PaginaDesenhada

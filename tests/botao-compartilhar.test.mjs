@@ -64,6 +64,12 @@ test("o icone e de compartilhar, nao um texto solto", () => {
         assert.ok(!/>\s*Compartilhar\s*</.test(botao), "o texto saiu do botao; virou rotulo acessivel");
 });
 
+test("o compartilhar nao tem circulo em volta", () => {
+        assert.ok(!botao.includes("rounded-full border"), "o botao perdeu o contorno circular");
+        assert.ok(!botao.includes("border-zinc-400"), "o contorno cinza voltou");
+        assert.ok(!botao.includes("hover:border-[var(--purple)]"), "o contorno no hover voltou");
+});
+
 test("zine privado nao oferece o link", () => {
         // A tela abre zine privado para o dono, mas o link responde 404 para quem
         // recebe: compartilhar ali mandaria a pessoa para um erro.
@@ -73,19 +79,13 @@ test("zine privado nao oferece o link", () => {
         assert.match(botao, /<span className=\{[^}]*"inline-flex cursor-not-allowed"\}/);
 });
 
-test("a tela de leitura monta o botao no rodape, ao lado do coracao", () => {
+test("a tela de leitura monta o botao junto dos controles do carrossel", () => {
         assert.match(detalhe, /import BotaoCompartilhar from "@\/components\/BotaoCompartilhar"/);
         assert.match(detalhe, /<BotaoCompartilhar/);
         assert.match(detalhe, /zineId=\{zine\.id\}/);
         assert.match(detalhe, /publico=\{zine\.visibility === "public"\}/);
-
-        const rodape = detalhe.indexOf('className="mt-8 flex flex-wrap items-center gap-2 border-t');
-        const coracao = detalhe.indexOf("<BotaoFavoritar", rodape);
-        const botaoNaTela = detalhe.indexOf("<BotaoCompartilhar", rodape);
-
-        assert.ok(rodape > -1, "o rodape de acoes precisa existir");
-        assert.ok(coracao > rodape, "o coracao precisa ficar no rodape");
-        assert.ok(botaoNaTela > coracao, "o compartilhar fica ao lado do coracao");
+        assert.match(detalhe, /acoes=\{/);
+        assert.match(detalhe, /<BotaoFavoritar/);
 });
 
 test("a url compartilhada e a da leitura, absoluta", () => {

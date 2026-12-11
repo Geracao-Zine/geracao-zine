@@ -20,6 +20,8 @@ type Props = {
 	label: string;
 	/** Nome de cada pagina, na ordem: vira o rotulo dos pontos e do anuncio. */
 	pages: string[];
+	/** Acoes extras ao lado dos controles, como curtir e compartilhar. */
+	acoes?: ReactNode;
 	children: ReactNode[];
 };
 
@@ -40,7 +42,7 @@ type Props = {
  * avanca, para a direita volta. A decisao fica em `lib/zines/gestos.ts`, para
  * ser testada sem navegador.
  */
-export default function CarrosselDoZine({ label, pages, children }: Props): JSX.Element {
+export default function CarrosselDoZine({ label, pages, acoes, children }: Props): JSX.Element {
 	const [pedido, setPedido] = useState(0);
 	const [arrasto, setArrasto] = useState<number | null>(null);
 	const inicio = useRef<{ x: number; y: number; horizontal: boolean } | null>(null);
@@ -187,7 +189,7 @@ export default function CarrosselDoZine({ label, pages, children }: Props): JSX.
 				</div>
 			</div>
 
-			<div className="flex items-center justify-center gap-4">
+			<div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
 				<button
 					type="button"
 					onClick={() => irPara(indice - 1)}
@@ -200,7 +202,7 @@ export default function CarrosselDoZine({ label, pages, children }: Props): JSX.
 				</button>
 
 				{/* Anunciado a cada troca: quem usa leitor de tela ouve onde esta. */}
-				<p className="min-w-40 text-center text-sm text-[var(--muted)]" aria-live="polite">
+				<p className="min-w-0 px-1 text-center text-sm text-[var(--muted)] sm:min-w-40" aria-live="polite">
 					{rotuloAtual}
 				</p>
 
@@ -214,6 +216,12 @@ export default function CarrosselDoZine({ label, pages, children }: Props): JSX.
 				>
 					<HiChevronRight aria-hidden className="h-5 w-5" />
 				</button>
+
+				{acoes ? (
+					<div className="flex items-center gap-2" data-testid="carrossel-acoes">
+						{acoes}
+					</div>
+				) : null}
 			</div>
 
 			{/* Pontos: mostram o tamanho do zine e dao um alvo direto por pagina. */}

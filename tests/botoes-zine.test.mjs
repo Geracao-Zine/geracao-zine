@@ -12,6 +12,7 @@ function ler(rel) {
 
 const botao = ler("src/components/BotaoFavoritar/index.tsx");
 const card = ler("src/components/ZineCard/index.tsx");
+const carrossel = ler("src/components/CarrosselDoZine/index.tsx");
 const detalhe = ler("src/app/Library/[id]/page.tsx");
 const globals = ler("src/app/globals.css");
 
@@ -160,16 +161,17 @@ test("o coracao fica no rodape inferior esquerdo do card", () => {
         assert.ok(!card.includes("right-3 top-3"), "o coracao nao fica mais sobre a capa");
 });
 
-test("o coracao da leitura fica no rodape, ao lado do compartilhar", () => {
-        const rodape = detalhe.indexOf('className="mt-8 flex flex-wrap items-center gap-2 border-t');
-        const coracao = detalhe.indexOf("<BotaoFavoritar", rodape);
-        const compartilhar = detalhe.indexOf("<BotaoCompartilhar", rodape);
-        const total = detalhe.indexOf("total={zine.likesCount}", coracao);
+test("o coracao da leitura fica junto dos controles do carrossel", () => {
+        const controles = carrossel.indexOf('className="flex flex-wrap items-center justify-center gap-2 sm:gap-4"');
+        const acoes = carrossel.indexOf("{acoes ? (", controles);
+        const pontos = carrossel.indexOf("{/* Pontos:", controles);
 
-        assert.ok(rodape > -1, "a leitura precisa de um rodape de acoes");
-        assert.ok(coracao > rodape, "o coracao precisa ficar no rodape");
-        assert.ok(total > coracao, "a contagem precisa vir junto do coracao");
-        assert.ok(compartilhar > coracao, "o compartilhar fica ao lado do coracao");
+        assert.match(detalhe, /acoes=\{/);
+        assert.match(detalhe, /<BotaoFavoritar/);
+        assert.match(detalhe, /<BotaoCompartilhar/);
+        assert.ok(controles > -1, "a fileira de controles precisa existir");
+        assert.ok(acoes > controles, "as acoes precisam ficar na fileira de controles");
+        assert.ok(acoes < pontos, "as acoes ficam antes dos pontos");
 });
 
 test("o card da lista tambem oferece compartilhar ao lado do coracao", () => {

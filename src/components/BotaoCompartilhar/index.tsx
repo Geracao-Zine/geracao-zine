@@ -107,9 +107,9 @@ export default function BotaoCompartilhar({ zineId, titulo, autor, publico }: Pr
                                         aria-label={rotulo}
                                         onClick={() => void compartilhar()}
                                         className="
-                                                inline-flex h-9 w-9 items-center justify-center rounded-full border border-zinc-400
-                                                text-[var(--muted)] transition hover:border-[var(--purple)] hover:text-[var(--purple)]
-                                                disabled:opacity-50 dark:border-zinc-600
+                                                inline-flex h-9 w-9 items-center justify-center rounded-full
+                                                text-[var(--muted)] transition hover:text-[var(--purple)]
+                                                disabled:opacity-50
                                         "
                                         data-testid="botao-compartilhar"
                                 >
