@@ -48,6 +48,42 @@ test("criarState aproveita os bytes abaixo do limite", () => {
 	assert.match(state, ALFABETO);
 });
 
+test("criarState pede mais bytes quando alguns sao descartados", () => {
+	// Antes, um unico byte descartado entre os 32 derrubava o login inteiro.
+	// Com 3% de descarte por byte, isso acontecia na maioria das tentativas.
+	let chamadas = 0;
+	const state = criarState((bytes) => {
+		const saida = new Uint8Array(bytes);
+		chamadas += 1;
+
+		if (chamadas === 1) {
+			saida.fill(7);
+			saida[saida.length - 1] = 255;
+		} else {
+			saida.fill(9);
+		}
+
+		return saida;
+	});
+
+	assert.equal(state.length, TAMANHO_STATE);
+	assert.equal(chamadas, 2);
+});
+
+test("criarState desiste de uma fonte que so devolve bytes descartados", () => {
+	let chamadas = 0;
+
+	assert.throws(
+		() =>
+			criarState((bytes) => {
+				chamadas += 1;
+				return new Uint8Array(bytes).fill(255);
+			}),
+		/insuficiente/,
+	);
+	assert.equal(chamadas, 8, "o laco precisa ter um limite finito");
+});
+
 test("stateConfere aceita valores iguais", () => {
 	assert.equal(stateConfere("abc123", "abc123"), true);
 });
