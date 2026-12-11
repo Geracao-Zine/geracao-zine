@@ -56,7 +56,19 @@ function BibliotecaConteudo(): JSX.Element {
         const caminho = usePathname();
         const abaDaUrl = busca.get("aba");
         const pedida: Aba = isAba(abaDaUrl) ? abaDaUrl : "biblioteca";
-        const categoria = busca.get("categoria") ?? TODAS_AS_CATEGORIAS;
+        const categoriaDaUrl = busca.get("categoria") ?? TODAS_AS_CATEGORIAS;
+        // A categoria e estado local, nao uma navegacao. `router.replace` faz o App
+        // Router buscar a pagina de novo e a lista pisca junto com os filtros. O
+        // historico continua atualizado, mas sem desmontar a biblioteca.
+        const [categoria, setCategoria] = useState(categoriaDaUrl);
+        const [categoriaDaUrlAnterior, setCategoriaDaUrlAnterior] = useState(categoriaDaUrl);
+
+        // Ajuste de estado durante o render, o padrao do React para prop/URL que
+        // muda. Um efeito aqui faria um render extra e piscaria a lista.
+        if (categoriaDaUrl !== categoriaDaUrlAnterior) {
+                setCategoriaDaUrlAnterior(categoriaDaUrl);
+                setCategoria(categoriaDaUrl);
+        }
 
         // Visitante que chega com `?aba=meus` (link salvo, historico) cairia numa aba
         // que o menu nao oferece a ele. Enquanto a sessao carrega a aba pedida fica,
@@ -135,7 +147,7 @@ function BibliotecaConteudo(): JSX.Element {
 
         const trocarCategoria = useCallback(
                 (proxima: string): void => {
-                        const parametros = new URLSearchParams(busca.toString());
+                        const parametros = new URLSearchParams(window.location.search);
 
                         if (proxima === TODAS_AS_CATEGORIAS) {
                                 parametros.delete("categoria");
@@ -145,11 +157,14 @@ function BibliotecaConteudo(): JSX.Element {
 
                         const consulta = parametros.toString();
 
-                        roteador.replace(`${caminho}${consulta ? `?${consulta}` : ""}#biblioteca`, {
-                                scroll: false,
-                        });
+                        setCategoria(proxima);
+                        window.history.replaceState(
+                                null,
+                                "",
+                                `${caminho}${consulta ? `?${consulta}` : ""}#biblioteca`
+                        );
                 },
-                [busca, caminho, roteador]
+                [caminho, setCategoria]
         );
 
         const trocarFavorito = useCallback((zine: ZineDaConta): void => {

@@ -124,8 +124,14 @@ test("a biblioteca leva a categoria para a API e mantem o filtro na tela", () =>
         assert.match(pagina, /categorias=\{categorias\}/);
         assert.match(pagina, /onCategoria=\{trocarCategoria\}/);
         assert.match(pagina, /busca\.get\("categoria"\)/);
+        assert.match(pagina, /const \[categoria, setCategoria\] = useState\(categoriaDaUrl\)/);
         assert.match(pagina, /parametros\.set\("categoria", proxima\)/);
-        assert.match(pagina, /roteador\.replace\(`\$\{caminho\}/);
+        assert.match(pagina, /setCategoria\(proxima\)/);
+        assert.match(pagina, /window\.history\.replaceState/);
+        assert.ok(
+                !/roteador\.replace\(`\$\{caminho\}/.test(pagina),
+                "trocar categoria nao pode navegar e desmontar a biblioteca"
+        );
 });
 
 test("a sentinela de todas as categorias nao colide com um slug real", () => {
