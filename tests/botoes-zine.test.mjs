@@ -29,11 +29,21 @@ test("o estado do coracao e anunciado, nao so pintado", () => {
 	// Cor sozinha nao e informacao acessivel.
 	assert.match(botao, /aria-pressed=\{favoritado\}/);
 	assert.match(botao, /const rotulo = favoritado \? "Desfavoritar" : "Favoritar"/);
-	assert.match(botao, /aria-label=\{rotulo\}/);
-	// A dica usa o mesmo texto do rotulo acessivel, em vez de `title` nativo.
+	assert.match(botao, /const rotuloCompleto =/);
+	assert.match(botao, /aria-label=\{rotuloCompleto\}/);
+	// A dica mostra so a acao; a contagem fica no rotulo acessivel.
 	assert.match(botao, /<Dica rotulo=\{rotulo\}>/);
 	// O icone e decorativo: o nome vem do aria-label, senao seria lido duas vezes.
 	assert.match(botao, /<Icone aria-hidden/);
+});
+
+test("a contagem fica dentro do botao, a direita do coracao", () => {
+        assert.match(botao, /total\?: number/);
+        assert.match(botao, /numeroDeCurtidas/);
+        assert.ok(
+                botao.indexOf("<Icone") < botao.indexOf("{numero === null ? null : ("),
+                "o numero precisa vir depois do icone",
+        );
 });
 
 test("o coracao cheio tem contraste de icone nos dois temas", () => {
@@ -132,27 +142,16 @@ test("a tela de leitura troca o Voltar de texto pela seta no topo", () => {
 	assert.ok(seta > -1 && seta < titulo, "a seta precisa vir antes do titulo, no topo");
 });
 
-test("o coracao fica no canto superior direito da miniatura, nao na fileira de acoes", () => {
-        // O canto da miniatura e o unico lugar do card que nao disputa espaco com
-        // o titulo nem com os botoes; na fileira de baixo ele empurrava o Visualizar.
-        const capa = card.indexOf('data-testid="miniatura-capa"');
-        assert.ok(capa > -1, "a miniatura precisa ser o bloco de posicionamento do coracao");
-
-        // `z-10` nao e decoracao, e `pointer-events-auto` tambem nao: o card
-        // inteiro virou area de clique e a miniatura passou a ignorar o ponteiro,
-        // entao sem as duas classes o coracao ficaria inalcancavel.
-        const chip = card.indexOf(
-                'className="pointer-events-auto absolute right-3 top-3 z-10 rounded-full bg-[var(--surface)]"'
-        );
+test("o coracao fica no rodape inferior esquerdo do card", () => {
+        const rodape = card.indexOf('className="mt-auto flex flex-wrap items-end justify-between gap-3"');
         const coracao = card.indexOf("<BotaoFavoritar");
-        const acoesDoDono = card.indexOf("mt-auto flex flex-wrap");
+        const total = card.indexOf("total={zine.likesCount}");
 
-        assert.ok(chip > capa, "o chip precisa estar dentro da miniatura");
-        assert.ok(coracao > chip, "o coracao precisa estar dentro do chip");
-        assert.ok(coracao < acoesDoDono, "o coracao nao pode cair na fileira de acoes");
-
-        // Um unico coracao por card: o de baixo foi removido, nao duplicado.
+        assert.ok(rodape > -1, "o card precisa de um rodape no fim");
+        assert.ok(coracao > rodape, "o coracao precisa ficar dentro do rodape");
+        assert.ok(total > coracao, "a contagem precisa vir junto do coracao");
         assert.equal(card.split("<BotaoFavoritar").length - 1, 1, "o coracao aparece uma vez so");
+        assert.ok(!card.includes("right-3 top-3"), "o coracao nao fica mais sobre a capa");
 });
 
 test("o dono nao ve o coracao no proprio zine", () => {
@@ -180,8 +179,7 @@ test("o texto da capa escolhe a cor de maior contraste", () => {
         assert.ok(!card.includes("isDarkPageBackground"), "a capa nao pode depender do tema da tela");
 });
 
-test("o chip de fundo preserva o contraste medido do coracao", () => {
-        // O contorno cinza do coracao foi medido contra `--surface`; sobre o
-        // gradiente roxo ele desapareceria.
-        assert.match(card, /bg-\[var\(--surface\)\]/);
+test("o coracao nao depende mais de um chip sobre a capa", () => {
+        assert.ok(!card.includes("pointer-events-auto absolute"));
+        assert.ok(!card.includes("right-3 top-3"));
 });

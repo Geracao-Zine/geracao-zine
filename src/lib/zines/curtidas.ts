@@ -11,6 +11,17 @@ export function textoDeCurtidas(total: number): string {
 }
 
 /**
+ * Numero exibido ao lado do coracao.
+ *
+ * Zero nao vira texto: o botao continua com o coracao vazio, sem um "0" ao lado.
+ */
+export function numeroDeCurtidas(total: number): number | null {
+        const numero = Number.isFinite(total) && total > 0 ? Math.floor(total) : 0;
+
+        return numero > 0 ? numero : null;
+}
+
+/**
  * Total depois de desfavoritar.
  *
  * O DELETE responde 204 sem corpo, entao o numero nao vem da API. Aqui ele cai

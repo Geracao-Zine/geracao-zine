@@ -17,7 +17,7 @@ const zines = await import("../src/app/api/zines/route.ts");
 const detalhe = await import("../src/app/api/zines/[id]/route.ts");
 const favorito = await import("../src/app/api/zines/[id]/favorite/route.ts");
 const { SESSION_COOKIE, signSessionToken } = await import("../src/lib/session.ts");
-const { curtidasAposDesfavoritar, textoDeCurtidas } = await import("../src/lib/zines/curtidas.ts");
+const { curtidasAposDesfavoritar, numeroDeCurtidas, textoDeCurtidas } = await import("../src/lib/zines/curtidas.ts");
 
 const BASE = "http://localhost:3000";
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -68,6 +68,15 @@ test("numero invalido nao vira 'NaN curtidas' na tela", () => {
         assert.equal(textoDeCurtidas(3.7), "3 curtidas");
 });
 
+test("o numero ao lado do coracao some quando nao ha curtidas", () => {
+        assert.equal(numeroDeCurtidas(0), null);
+        assert.equal(numeroDeCurtidas(undefined), null);
+        assert.equal(numeroDeCurtidas(Number.NaN), null);
+        assert.equal(numeroDeCurtidas(-2), null);
+        assert.equal(numeroDeCurtidas(1), 1);
+        assert.equal(numeroDeCurtidas(3.7), 3);
+});
+
 test("desfavoritar tira uma curtida, sem descer abaixo de zero", () => {
         assert.equal(curtidasAposDesfavoritar(5), 4);
         assert.equal(curtidasAposDesfavoritar(1), 0);
@@ -75,11 +84,12 @@ test("desfavoritar tira uma curtida, sem descer abaixo de zero", () => {
         assert.equal(curtidasAposDesfavoritar(Number.NaN), 0);
 });
 
-test("as duas telas exibem a contagem", () => {
+test("a listagem usa o botao com a contagem e o detalhe mantem o texto", () => {
         const card = ler("src/components/ZineCard/index.tsx");
         const pagina = ler("src/app/Library/[id]/page.tsx");
 
-        assert.match(card, /<Curtidas total=\{zine\.likesCount\}/, "a listagem mostra a contagem");
+        assert.match(card, /total=\{zine\.likesCount\}/, "o botao da listagem mostra a contagem");
+        assert.match(card, /<Curtidas total=\{zine\.likesCount\} compacto \/>/, "o card do dono mostra so o numero");
         assert.match(pagina, /<Curtidas total=\{zine\.likesCount\}/, "o detalhe mostra a contagem");
 });
 

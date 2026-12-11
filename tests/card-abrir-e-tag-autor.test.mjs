@@ -54,11 +54,11 @@ test("o card do dono nao vira area de clique", () => {
 });
 
 test("o coracao fica acima da camada de clique", () => {
-	// Sem `z-10` o chip ficaria atras do link e favoritar abriria o zine.
-	assert.match(card, /z-10 rounded-full bg-\[var\(--surface\)\]/);
+	// Sem `z-10` o rodape ficaria atras do link e favoritar abriria o zine.
+	assert.match(card, /relative z-10 flex items-center/);
 	assert.ok(
-		card.indexOf("z-10 rounded-full") < card.indexOf("<BotaoFavoritar"),
-		"o chip precisa envolver o coracao",
+		card.indexOf("relative z-10 flex items-center") < card.indexOf("<BotaoFavoritar"),
+		"o rodape precisa envolver o coracao",
 	);
 });
 
@@ -124,14 +124,11 @@ test("a capa deixa o clique passar para o link do card", () => {
 assert.match(card, /\$\{abrivel \? "pointer-events-none" : ""\}/);
 });
 
-test("o coracao recupera o clique dentro da capa que o ignora", () => {
-// `pointer-events-none` na capa desligaria o coracao junto: favoritar
-// deixaria de funcionar.
-assert.match(card, /pointer-events-auto absolute right-3 top-3 z-10/);
-assert.ok(
-card.indexOf("pointer-events-auto") < card.indexOf("<BotaoFavoritar"),
-"o coracao precisa estar dentro do chip que devolve o clique",
-);
+test("o coracao nao depende mais da capa para receber clique", () => {
+// A capa continua ignorando o ponteiro para o link do card, mas o coracao
+// agora mora no rodape, fora dela.
+assert.match(card, /relative z-10 flex items-center/);
+assert.ok(!card.includes("pointer-events-auto absolute right-3 top-3"));
 });
 
 test("o card do dono mantem a capa clicavel", () => {
