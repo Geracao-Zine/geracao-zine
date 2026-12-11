@@ -328,7 +328,7 @@ function BibliotecaConteudo(): JSX.Element {
                                 <LibraryNav aba={aba} onSelect={setAba} autenticado={autenticado} />
                         </div>
 
-                        {aba === "biblioteca" && !carregando ? (
+                        {aba === "biblioteca" ? (
                                 <FiltrosDaBiblioteca
                                         termo={termo}
                                         dobra={dobra}

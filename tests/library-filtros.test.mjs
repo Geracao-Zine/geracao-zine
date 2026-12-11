@@ -134,6 +134,16 @@ test("a biblioteca leva a categoria para a API e mantem o filtro na tela", () =>
         );
 });
 
+test("os filtros ficam montados enquanto a listagem carrega", () => {
+        const pagina = ler("src/components/BibliotecaDaHome/index.tsx");
+
+        assert.match(pagina, /aba === "biblioteca" \? \(\s*<FiltrosDaBiblioteca/);
+        assert.ok(
+                !pagina.includes('aba === "biblioteca" && !carregando'),
+                "carregar a lista nao pode desmontar os filtros e as categorias"
+        );
+});
+
 test("a sentinela de todas as categorias nao colide com um slug real", () => {
         assert.equal(TODAS_AS_CATEGORIAS, "todas");
 });
