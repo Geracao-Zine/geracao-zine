@@ -58,6 +58,16 @@ test("o aviso reexporta o toast e fica acima da barra inferior", () => {
         assert.match(aviso, /offset=\{\{ bottom: "calc\(var\(--barra-inferior\) \+ 0\.75rem\)" \}\}/);
 });
 
+test("o toast usa as cores da marca", () => {
+	// O aviso nasce dentro do tema: laranja da marca na borda e icones por tipo,
+	// em vez do cinza neutro que sumia no fundo.
+	assert.match(aviso, /--orange/);
+	assert.match(aviso, /--accent/);
+	assert.match(aviso, /classNames:\s*\{/);
+	assert.match(aviso, /success:/);
+	assert.match(aviso, /error:/);
+});
+
 test("a confirmacao devolve promise e usa dialog nativo", () => {
         assert.match(confirmar, /new Promise<boolean>/);
         assert.match(confirmar, /<dialog/);

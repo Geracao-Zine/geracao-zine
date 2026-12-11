@@ -65,16 +65,32 @@ test("entrar e sair atualizam o mesmo estado que o resto da tela le", () => {
 test("o login confirma que o navegador guardou a sessao", () => {
         // Um 200 no POST nao garante cookie aceito. Sem a confirmacao, a tela
         // entrava e voltava para visitante no primeiro clique que recarregasse.
-        assert.match(provedor, /const confirmada = await buscarSessao\(\)/);
+        assert.match(provedor, /const confirmada = await confirmarSessao\(\)/);
         assert.match(provedor, /confirmada\.status === "anonimo"/);
         assert.match(provedor, /mensagemDeErro\("sessao_nao_guardada"\)/);
         assert.match(provedor, /confirmada\.status === "autenticado"\s*\? confirmada/);
 });
 
+test("o login tenta de novo antes de acusar cookie ausente", () => {
+	// No Safari do celular o cookie pode ficar disponivel um instante depois do
+	// 200. Uma unica consulta transformava essa corrida em erro de login.
+	assert.match(provedor, /const TENTATIVAS_LOGIN = [2-9]/);
+	assert.match(provedor, /estado\.status === "anonimo"/);
+	assert.match(provedor, /await new Promise\(\(resolver\) => setTimeout\(resolver, ESPERA_LOGIN_MS\)\)/);
+});
+
+test("a sessao e revalidada quando a pessoa volta para a pagina", () => {
+	// O popup pode devolver o foco antes do callback do GIS, ou o Safari pode
+	// restaurar a aba com o estado antigo. O cookie ja gravado resolve os dois.
+	assert.match(provedor, /document\.addEventListener\("visibilitychange", aoVoltar\)/);
+	assert.match(provedor, /window\.addEventListener\("focus", aoVoltar\)/);
+	assert.match(provedor, /const revalidar = useCallback/);
+});
+
 test("o valor do contexto nao e recriado a cada render", () => {
         // Identidade nova a cada render faria todo consumidor re-renderizar junto,
         // e o efeito do login recriaria o cliente do Google sem necessidade.
-        assert.match(provedor, /\[sessao, config, entrar, desconectar, aceitarLegal, recarregar\]/);
+        assert.match(provedor, /\[sessao, config, entrar, desconectar, aceitarLegal, recarregar, revalidar\]/);
 });
 
 test("o aceite legal bloqueia a interface e a recusa encerra a sessao", () => {

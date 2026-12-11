@@ -108,3 +108,17 @@ assert.match(botao, /"Entrar com Google"/);
 assert.match(botao, /"Entrando…"/);
 assert.match(botao, /"Tentar novamente"/);
 });
+
+test("o popup fechado no celular confere a sessao antes de acusar erro", () => {
+// O GIS pode avisar que a janela fechou depois de o login ja ter sido
+// concluido. Revalidar evita mostrar erro para quem entrou de verdade.
+assert.match(botao, /resultado\.motivo === "Janela do Google fechada antes de concluir\."/);
+assert.match(botao, /void revalidar\(\)\.then/);
+assert.match(botao, /aoNavegar\.current\?\.\(\)/);
+});
+
+test("as falhas de login tambem aparecem no toast", () => {
+// No celular o erro inline pode ficar abaixo do botao e passar despercebido.
+assert.match(botao, /toast\.error\(resultado\.motivo\)/);
+assert.match(botao, /toast\.error\(motivo\)/);
+});

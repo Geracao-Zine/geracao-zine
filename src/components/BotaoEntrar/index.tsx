@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { useSession } from "@/hooks/useSession";
+import { toast } from "@/components/Aviso";
 import { mensagemDeFalhaGis, prepararLogin, type ResultadoCode } from "@/lib/auth/gis";
 import ModalSair from "./ModalSair";
 import Dica from "@/components/Dica";
@@ -14,7 +15,7 @@ type Props = {
 };
 
 const BotaoEntrar: React.FC<Props> = ({ onNavegar }) => {
-	const { sessao, config, entrar, desconectar } = useSession();
+	const { sessao, config, entrar, desconectar, revalidar } = useSession();
 	const clientId = config.googleClientId ?? "";
 	const [erro, setErro] = useState<string | null>(null);
 	const [ocupado, setOcupado] = useState(false);
@@ -50,8 +51,31 @@ const BotaoEntrar: React.FC<Props> = ({ onNavegar }) => {
 			}
 
 			if (!resultado.ok) {
+				// No celular o GIS as vezes avisa que a janela fechou depois de o
+				// login ja ter sido concluido. Antes de acusar erro, confere a sessao.
+				if (resultado.motivo === "Janela do Google fechada antes de concluir.") {
+					void revalidar().then((entrou) => {
+						if (!vivo) {
+							return;
+						}
+
+						if (entrou) {
+							setOcupado(false);
+							toast.success("Você entrou na sua conta.");
+							aoNavegar.current?.();
+							return;
+						}
+
+						setErro(resultado.motivo);
+						setOcupado(false);
+						toast.error(resultado.motivo);
+					});
+					return;
+				}
+
 				setErro(resultado.motivo);
 				setOcupado(false);
+				toast.error(resultado.motivo);
 				return;
 			}
 
@@ -84,8 +108,10 @@ const BotaoEntrar: React.FC<Props> = ({ onNavegar }) => {
 				if (vivo) {
 					// "Ainda esta carregando" seria mentira aqui: o carregamento ja
 					// desistiu, e a mensagem precisa dizer o que houve.
+					const motivo = mensagemDeFalhaGis(erro);
 					setFalhouCarga(true);
-					setErro(mensagemDeFalhaGis(erro));
+					setErro(motivo);
+					toast.error(motivo);
 				}
 			});
 
@@ -93,7 +119,7 @@ const BotaoEntrar: React.FC<Props> = ({ onNavegar }) => {
 			vivo = false;
 			pedido.current = null;
 		};
-	}, [clientId, sessao.status, entrar, tentativa]);
+	}, [clientId, sessao.status, entrar, revalidar, tentativa]);
 
 	const clicar = useCallback((): void => {
 		setErro(null);
@@ -107,7 +133,9 @@ const BotaoEntrar: React.FC<Props> = ({ onNavegar }) => {
 				return;
 			}
 
-			setErro("O login ainda esta carregando. Tente novamente em um instante.");
+			const motivo = "O login ainda esta carregando. Tente novamente em um instante.";
+			setErro(motivo);
+			toast.error(motivo);
 			return;
 		}
 

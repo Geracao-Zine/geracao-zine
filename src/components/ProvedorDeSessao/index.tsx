@@ -12,6 +12,7 @@ import {
 	type ReactNode,
 } from "react";
 import dynamic from "next/dynamic";
+import { toast } from "@/components/Aviso";
 import type { PublicUser } from "@/lib/auth/users";
 import {
 	SESSION_INICIAL,
@@ -32,6 +33,7 @@ export type UseSession = {
 	desconectar: () => Promise<void>;
 	aceitarLegal: () => Promise<string | null>;
 	recarregar: () => void;
+	revalidar: () => Promise<boolean>;
 };
 
 const ModalAceiteLegal = dynamic(() => import("@/components/ModalAceiteLegal"), {
@@ -47,6 +49,23 @@ const Contexto = createContext<UseSession | null>(null);
  */
 const TENTATIVAS = 3;
 const ESPERA_MS = 400;
+
+// O cookie do login pode chegar ao navegador alguns instantes depois do 200.
+// Sem estas tentativas, o Safari do celular as vezes confirmava a sessao antes
+// de o cookie ficar disponivel e dizia que o navegador nao o guardou.
+const TENTATIVAS_LOGIN = 3;
+const ESPERA_LOGIN_MS = 150;
+
+async function confirmarSessao(): Promise<SessionState> {
+        let estado = await buscarSessao();
+
+        for (let tentativa = 1; tentativa < TENTATIVAS_LOGIN && estado.status === "anonimo"; tentativa += 1) {
+                await new Promise((resolver) => setTimeout(resolver, ESPERA_LOGIN_MS));
+                estado = await buscarSessao();
+        }
+
+        return estado;
+}
 
 type Props = { children: ReactNode };
 
@@ -117,16 +136,19 @@ export function ProvedorDeSessao({ children }: Props): JSX.Element {
 		const resultado = await entrarComCode(code);
 
 		if (!resultado.ok) {
+			toast.error(resultado.motivo);
 			return resultado.motivo;
 		}
 
 		// O login pode responder 200 sem o navegador aceitar o cookie (HTTP com
 		// `Secure`, cookies bloqueados, proxy que remove `Set-Cookie`). Confirmar a
 		// sessao aqui evita dizer "entrou" e derrubar a pessoa no proximo clique.
-		const confirmada = await buscarSessao();
+		const confirmada = await confirmarSessao();
 
 		if (confirmada.status === "anonimo") {
-			return mensagemDeErro("sessao_nao_guardada");
+			const motivo = mensagemDeErro("sessao_nao_guardada");
+			toast.error(motivo);
+			return motivo;
 		}
 
 		if (montado.current) {
@@ -136,6 +158,9 @@ export function ProvedorDeSessao({ children }: Props): JSX.Element {
 					: { status: "autenticado", user: resultado.user }
 			);
 		}
+
+		const nome = resultado.user.name?.trim() || resultado.user.email;
+		toast.success(`Olá, ${nome}! Você entrou na sua conta.`);
 
 		return null;
 	}, []);
@@ -167,9 +192,43 @@ export function ProvedorDeSessao({ children }: Props): JSX.Element {
 		setTentativa((n) => n + 1);
 	}, []);
 
+	// O popup do Google pode fechar e devolver o foco antes de o callback do
+	// GIS rodar, ou o Safari pode restaurar a aba com o estado antigo. Consultar
+	// de novo ao voltar para a pagina aproveita o cookie que ja foi gravado.
+	const revalidar = useCallback(async (): Promise<boolean> => {
+		const estado = await buscarSessao();
+
+		if (!montado.current) {
+			return estado.status === "autenticado";
+		}
+
+		if (estado.status === "autenticado") {
+			setSessao(estado);
+			return true;
+		}
+
+		return false;
+	}, []);
+
+	useEffect(() => {
+		const aoVoltar = (): void => {
+			if (document.visibilityState === "visible") {
+				void revalidar();
+			}
+		};
+
+		document.addEventListener("visibilitychange", aoVoltar);
+		window.addEventListener("focus", aoVoltar);
+
+		return () => {
+			document.removeEventListener("visibilitychange", aoVoltar);
+			window.removeEventListener("focus", aoVoltar);
+		};
+	}, [revalidar]);
+
 	const valor = useMemo(
-		() => ({ sessao, config, entrar, desconectar, aceitarLegal, recarregar }),
-		[sessao, config, entrar, desconectar, aceitarLegal, recarregar]
+		() => ({ sessao, config, entrar, desconectar, aceitarLegal, recarregar, revalidar }),
+		[sessao, config, entrar, desconectar, aceitarLegal, recarregar, revalidar]
 	);
 
 	const aceitePendente = sessao.status === "autenticado" && !sessao.user.legalAccepted;

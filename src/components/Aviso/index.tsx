@@ -21,11 +21,17 @@ export function ProvedorDeAvisos({ children }: { children: ReactNode }): JSX.Ele
                                 offset={{ bottom: "calc(var(--barra-inferior) + 0.75rem)" }}
                                 toastOptions={{
                                         classNames: {
-                                                toast: "!rounded-xl !border-zinc-300 !bg-[var(--background)] !text-[var(--foreground)] !shadow-xl dark:!border-zinc-700",
+                                                toast: "!rounded-xl !border !border-l-4 !bg-[var(--surface)] !text-[var(--foreground)] !shadow-xl",
+                                                default: "!border-[var(--orange)] !border-l-[var(--orange)]",
+                                                success: "!border-[var(--accent)] !border-l-[var(--accent)]",
+                                                error: "!border-[var(--orange)] !border-l-[var(--orange)]",
+                                                info: "!border-[var(--purple)] !border-l-[var(--purple)]",
+                                                warning: "!border-[var(--orange)] !border-l-[var(--orange)]",
+                                                loading: "!border-[var(--accent)] !border-l-[var(--accent)]",
                                                 title: "!text-sm !font-semibold",
                                                 description: "!text-xs !text-[var(--muted)]",
                                                 closeButton:
-                                                        "!border-zinc-300 !bg-[var(--background)] !text-[var(--foreground)] dark:!border-zinc-700",
+                                                        "!border-[var(--orange)] !bg-[var(--surface)] !text-[var(--foreground)]",
                                         },
                                 }}
                                 icons={{
@@ -33,7 +39,7 @@ export function ProvedorDeAvisos({ children }: { children: ReactNode }): JSX.Ele
                                         error: (
                                                 <HiOutlineExclamationTriangle className="h-5 w-5 text-[var(--orange)]" />
                                         ),
-                                        info: <HiInformationCircle className="h-5 w-5 text-[var(--accent)]" />,
+                                        info: <HiInformationCircle className="h-5 w-5 text-[var(--purple)]" />,
                                 }}
                         />
                 </>
