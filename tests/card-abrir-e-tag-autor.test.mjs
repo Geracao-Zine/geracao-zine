@@ -55,9 +55,9 @@ test("o card do dono nao vira area de clique", () => {
 
 test("o coracao fica acima da camada de clique", () => {
 	// Sem `z-10` o rodape ficaria atras do link e favoritar abriria o zine.
-	assert.match(card, /relative z-10 flex items-center/);
+	assert.match(card, /relative z-10 flex flex-wrap items-center/);
 	assert.ok(
-		card.indexOf("relative z-10 flex items-center") < card.indexOf("<BotaoFavoritar"),
+		card.indexOf("relative z-10 flex flex-wrap items-center") < card.indexOf("<BotaoFavoritar"),
 		"o rodape precisa envolver o coracao",
 	);
 });
@@ -127,7 +127,7 @@ assert.match(card, /\$\{abrivel \? "pointer-events-none" : ""\}/);
 test("o coracao nao depende mais da capa para receber clique", () => {
 // A capa continua ignorando o ponteiro para o link do card, mas o coracao
 // agora mora no rodape, fora dela.
-assert.match(card, /relative z-10 flex items-center/);
+assert.match(card, /relative z-10 flex flex-wrap items-center/);
 assert.ok(!card.includes("pointer-events-auto absolute right-3 top-3"));
 });
 

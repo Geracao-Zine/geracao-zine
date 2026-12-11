@@ -46,12 +46,13 @@ function copiarSemClipboard(url: string): boolean {
 }
 
 /**
- * Botao de compartilhar da tela de leitura.
+ * Botao de compartilhar do zine.
  *
- * Abre a folha nativa do sistema (`navigator.share`), que ja traz as redes
- * sociais e o "copiar" do proprio aparelho. Onde a API nao existe — Firefox no
- * desktop e boa parte dos navegadores de desktop — cai na copia da url, que e
- * o que a folha faria de mais util naquele contexto.
+ * Usado na leitura e nos cards da biblioteca. Abre a folha nativa do sistema
+ * (`navigator.share`), que ja traz as redes sociais e o "copiar" do proprio
+ * aparelho. Onde a API nao existe (Firefox no desktop e boa parte dos
+ * navegadores de desktop), cai na copia da url, que e o que a folha faria de
+ * mais util naquele contexto.
  *
  * Zine privado fica desabilitado em vez de escondido: o botao some do lugar
  * comum sem explicacao, e o link que ele geraria responde 404 para quem recebe.

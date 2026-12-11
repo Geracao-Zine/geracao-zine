@@ -151,24 +151,14 @@ export default function LerZinePage(): JSX.Element {
                                                 </div>
                                         </div>
 
-                                        <div className="flex flex-wrap gap-2">
-                                                <BotaoCompartilhar
-                                                        zineId={zine.id}
-                                                        titulo={zine.title}
-                                                        autor={zine.author.name}
-                                                        publico={zine.visibility === "public"}
-                                                />
-                                                {zine.mine ? (
-                                                        <Link
-                                                                href={`/Editor?zine=${zine.id}`}
-                                                                className="rounded-md bg-[var(--purple-dark)] px-4 py-2 text-sm font-medium text-white"
-                                                        >
-                                                                Editar
-                                                        </Link>
-                                                ) : (
-                                                        <BotaoFavoritar favoritado={zine.favorited} disabled={ocupado} onToggle={favoritar} />
-                                                )}
-                                        </div>
+                                        {zine.mine ? (
+                                                <Link
+                                                        href={`/Editor?zine=${zine.id}`}
+                                                        className="rounded-md bg-[var(--purple-dark)] px-4 py-2 text-sm font-medium text-white"
+                                                >
+                                                        Editar
+                                                </Link>
+                                        ) : null}
                                 </div>
 
                                 {aviso ? (
@@ -179,10 +169,23 @@ export default function LerZinePage(): JSX.Element {
 
                                 <LeituraDoZine draft={draft} poems={poems} zineId={zine.id} />
 
-                                {/* Abaixo do zine, como no pedido: depois da leitura,
-                                   junto do fim do conteudo e nao do cabecalho. */}
-                                <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-                                        <Curtidas total={zine.likesCount} className="text-sm" />
+                                <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+                                        {zine.mine ? (
+                                                <Curtidas total={zine.likesCount} compacto />
+                                        ) : (
+                                                <BotaoFavoritar
+                                                        favoritado={zine.favorited}
+                                                        disabled={ocupado}
+                                                        total={zine.likesCount}
+                                                        onToggle={favoritar}
+                                                />
+                                        )}
+                                        <BotaoCompartilhar
+                                                zineId={zine.id}
+                                                titulo={zine.title}
+                                                autor={zine.author.name}
+                                                publico={zine.visibility === "public"}
+                                        />
                                 </div>
                         </div>
 

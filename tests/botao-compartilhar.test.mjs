@@ -73,16 +73,19 @@ test("zine privado nao oferece o link", () => {
         assert.match(botao, /<span className=\{[^}]*"inline-flex cursor-not-allowed"\}/);
 });
 
-test("a tela de leitura monta o botao ao lado das outras acoes", () => {
+test("a tela de leitura monta o botao no rodape, ao lado do coracao", () => {
         assert.match(detalhe, /import BotaoCompartilhar from "@\/components\/BotaoCompartilhar"/);
         assert.match(detalhe, /<BotaoCompartilhar/);
         assert.match(detalhe, /zineId=\{zine\.id\}/);
         assert.match(detalhe, /publico=\{zine\.visibility === "public"\}/);
 
-        const acoes = detalhe.indexOf('className="flex flex-wrap gap-2"');
-        const botaoNaTela = detalhe.indexOf("<BotaoCompartilhar", acoes);
+        const rodape = detalhe.indexOf('className="mt-8 flex flex-wrap items-center gap-2 border-t');
+        const coracao = detalhe.indexOf("<BotaoFavoritar", rodape);
+        const botaoNaTela = detalhe.indexOf("<BotaoCompartilhar", rodape);
 
-        assert.ok(acoes > -1 && botaoNaTela > acoes, "o botao precisa estar na fileira de acoes");
+        assert.ok(rodape > -1, "o rodape de acoes precisa existir");
+        assert.ok(coracao > rodape, "o coracao precisa ficar no rodape");
+        assert.ok(botaoNaTela > coracao, "o compartilhar fica ao lado do coracao");
 });
 
 test("a url compartilhada e a da leitura, absoluta", () => {

@@ -84,13 +84,14 @@ test("desfavoritar tira uma curtida, sem descer abaixo de zero", () => {
         assert.equal(curtidasAposDesfavoritar(Number.NaN), 0);
 });
 
-test("a listagem usa o botao com a contagem e o detalhe mantem o texto", () => {
+test("a listagem e o detalhe usam o botao com a contagem", () => {
         const card = ler("src/components/ZineCard/index.tsx");
         const pagina = ler("src/app/Library/[id]/page.tsx");
 
         assert.match(card, /total=\{zine\.likesCount\}/, "o botao da listagem mostra a contagem");
         assert.match(card, /<Curtidas total=\{zine\.likesCount\} compacto \/>/, "o card do dono mostra so o numero");
-        assert.match(pagina, /<Curtidas total=\{zine\.likesCount\}/, "o detalhe mostra a contagem");
+        assert.match(pagina, /total=\{zine\.likesCount\}/, "o botao do detalhe mostra a contagem");
+        assert.match(pagina, /<Curtidas total=\{zine\.likesCount\} compacto \/>/, "o detalhe do dono mostra so o numero");
 });
 
 // --- com Postgres real ------------------------------------------------------

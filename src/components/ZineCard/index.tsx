@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { JSX } from "react";
+import BotaoCompartilhar from "@/components/BotaoCompartilhar";
 import BotaoFavoritar from "@/components/BotaoFavoritar";
 import Curtidas from "@/components/Curtidas";
 import {
@@ -195,7 +196,7 @@ export default function ZineCard({
 			) : null}
 
 			<div className="mt-auto flex flex-wrap items-end justify-between gap-3">
-				<div className="relative z-10 flex items-center">
+				<div className="relative z-10 flex flex-wrap items-center gap-2">
 					{favoritavel ? (
 						<BotaoFavoritar
 							favoritado={zine.favorited}
@@ -206,6 +207,12 @@ export default function ZineCard({
 					) : (
 						<Curtidas total={zine.likesCount} compacto />
 					)}
+					<BotaoCompartilhar
+						zineId={zine.id}
+						titulo={zine.title}
+						autor={zine.author.name}
+						publico={publico}
+					/>
 				</div>
 
 				{zine.mine ? (

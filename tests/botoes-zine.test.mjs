@@ -154,6 +154,29 @@ test("o coracao fica no rodape inferior esquerdo do card", () => {
         assert.ok(!card.includes("right-3 top-3"), "o coracao nao fica mais sobre a capa");
 });
 
+test("o coracao da leitura fica no rodape, ao lado do compartilhar", () => {
+        const rodape = detalhe.indexOf('className="mt-8 flex flex-wrap items-center gap-2 border-t');
+        const coracao = detalhe.indexOf("<BotaoFavoritar", rodape);
+        const compartilhar = detalhe.indexOf("<BotaoCompartilhar", rodape);
+        const total = detalhe.indexOf("total={zine.likesCount}", coracao);
+
+        assert.ok(rodape > -1, "a leitura precisa de um rodape de acoes");
+        assert.ok(coracao > rodape, "o coracao precisa ficar no rodape");
+        assert.ok(total > coracao, "a contagem precisa vir junto do coracao");
+        assert.ok(compartilhar > coracao, "o compartilhar fica ao lado do coracao");
+});
+
+test("o card da lista tambem oferece compartilhar ao lado do coracao", () => {
+        const rodape = card.indexOf('className="mt-auto flex flex-wrap items-end justify-between gap-3"');
+        const coracao = card.indexOf("<BotaoFavoritar", rodape);
+        const compartilhar = card.indexOf("<BotaoCompartilhar", rodape);
+
+        assert.match(card, /import BotaoCompartilhar from "@\/components\/BotaoCompartilhar"/);
+        assert.ok(coracao > rodape, "o coracao precisa ficar no rodape");
+        assert.ok(compartilhar > coracao, "o compartilhar fica ao lado do coracao");
+        assert.match(card, /publico=\{publico\}/);
+});
+
 test("o dono nao ve o coracao no proprio zine", () => {
         // A API nao deixa favoritar o proprio zine, entao o canto fica vazio.
         assert.match(card, /const favoritavel = !zine\.mine && Boolean\(onFavoritar\);/);
