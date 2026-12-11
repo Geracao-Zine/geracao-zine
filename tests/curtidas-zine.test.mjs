@@ -89,9 +89,17 @@ test("a listagem e o detalhe usam o botao com a contagem", () => {
         const pagina = ler("src/app/Library/[id]/page.tsx");
 
         assert.match(card, /total=\{zine\.likesCount\}/, "o botao da listagem mostra a contagem");
-        assert.match(card, /<Curtidas total=\{zine\.likesCount\} compacto \/>/, "o card do dono mostra so o numero");
+        assert.match(card, /<Curtidas total=\{zine\.likesCount\} compacto \/>/, "o card do dono mostra o coracao readonly");
         assert.match(pagina, /total=\{zine\.likesCount\}/, "o botao do detalhe mostra a contagem");
-        assert.match(pagina, /<Curtidas total=\{zine\.likesCount\} compacto \/>/, "o detalhe do dono mostra so o numero");
+        assert.match(pagina, /<Curtidas total=\{zine\.likesCount\} compacto \/>/, "o detalhe do dono mostra o coracao readonly");
+});
+
+test("o coracao readonly continua visivel sem curtidas", () => {
+        const curtidas = ler("src/components/Curtidas/index.tsx");
+
+        assert.ok(!curtidas.includes("if (compacto && numero === null)"), "o coracao nao pode sumir no zero");
+        assert.match(curtidas, /compacto \? numero : textoDeCurtidas\(total\)/);
+        assert.match(curtidas, /const rotulo = numero === null \? "Nenhuma curtida"/);
 });
 
 // --- com Postgres real ------------------------------------------------------

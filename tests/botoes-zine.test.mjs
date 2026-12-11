@@ -46,6 +46,12 @@ test("a contagem fica dentro do botao, a direita do coracao", () => {
         );
 });
 
+test("o coracao nao tem circulo em volta", () => {
+        assert.ok(!botao.includes("rounded-full border"), "o botao perdeu o contorno circular");
+        assert.ok(!botao.includes("border-[var(--accent-warm)]"), "o contorno de favoritado voltou");
+        assert.ok(!botao.includes("border-zinc-400"), "o contorno cinza voltou");
+});
+
 test("o coracao cheio tem contraste de icone nos dois temas", () => {
 	function linear(c) {
 		const v = c / 255;

@@ -15,24 +15,32 @@ type Props = {
 /**
  * Quantas pessoas curtiram o zine.
  *
- * No detalhe e no card do dono ela e informacao de leitura: quem curte e o
- * coracao, e um segundo alvo clicavel aqui dividiria a intencao. No card de
- * outra pessoa, o proprio `BotaoFavoritar` mostra o numero junto do icone.
+ * No detalhe e no card do dono ela e informacao de leitura: o coracao fica
+ * visivel, mas sem acao, e um segundo alvo clicavel aqui dividiria a intencao.
+ * No card de outra pessoa, o proprio `BotaoFavoritar` mostra o numero junto.
  */
-export default function Curtidas({ total, className = "", compacto = false }: Props): JSX.Element | null {
+export default function Curtidas({ total, className = "", compacto = false }: Props): JSX.Element {
         const numero = numeroDeCurtidas(total);
-
-        if (compacto && numero === null) {
-                return null;
-        }
+        const rotulo = numero === null ? "Nenhuma curtida" : `${numero} ${numero === 1 ? "curtida" : "curtidas"}`;
 
         return (
                 <span
-                        className={`inline-flex items-center gap-1 text-xs text-[var(--muted)] ${compacto ? "font-semibold" : ""} ${className}`}
+                        className={
+                                compacto
+                                        ? `inline-flex h-9 items-center justify-center gap-1.5 text-xs font-semibold text-[var(--muted)] ${className}`
+                                        : `inline-flex items-center gap-1 text-xs text-[var(--muted)] ${className}`
+                        }
                         data-testid="curtidas-zine"
-                        aria-label={compacto ? `${numero} ${numero === 1 ? "curtida" : "curtidas"}` : undefined}
+                        aria-label={compacto ? rotulo : undefined}
                 >
-                        <HiHeart aria-hidden className="h-3.5 w-3.5 text-[var(--accent-warm)]" />
+                        <HiHeart
+                                aria-hidden
+                                className={
+                                        compacto
+                                                ? "h-5 w-5 text-[var(--accent-warm)]"
+                                                : "h-3.5 w-3.5 text-[var(--accent-warm)]"
+                                }
+                        />
                         {compacto ? numero : textoDeCurtidas(total)}
                 </span>
         );

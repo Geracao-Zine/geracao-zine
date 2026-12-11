@@ -42,11 +42,11 @@ export default function BotaoFavoritar({ favoritado, onToggle, disabled = false,
 					aria-label={rotuloCompleto}
 					onClick={onToggle}
 					className={`
-						inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-full border px-2 transition
+						inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-full px-1 transition
 						disabled:opacity-50
 						${favoritado
-							? "border-[var(--accent-warm)] text-[var(--accent-warm)]"
-							: "border-zinc-400 text-[var(--muted)] hover:border-[var(--accent-warm)] hover:text-[var(--accent-warm)] dark:border-zinc-600"}`}
+							? "text-[var(--accent-warm)]"
+							: "text-[var(--muted)] hover:text-[var(--accent-warm)]"}`}
 					data-testid="botao-favoritar"
 				>
 					<Icone aria-hidden className="h-5 w-5" />
