@@ -2,37 +2,55 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState, type JSX } from "react";
-import { GrMenu, GrClose } from "react-icons/gr";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useState, type JSX } from "react";
+import { GrClose } from "react-icons/gr";
 import {
 	HiOutlineArrowRightOnRectangle,
+	HiOutlineBookmark,
 	HiOutlineCog6Tooth,
+	HiOutlineGift,
 	HiOutlineHome,
+	HiOutlinePlus,
+	HiOutlineUser,
 } from "react-icons/hi2";
+import { LuCompass } from "react-icons/lu";
 import logo from "@/assets/logo_transparente.png";
 import BotaoEntrar from "@/components/BotaoEntrar";
 import ModalSair from "@/components/BotaoEntrar/ModalSair";
 import MenuDoPerfil from "@/components/MenuDoPerfil";
-import NavLinks from "@/components/NavLinks";
 import { useSession } from "@/hooks/useSession";
+
+const ITEM = "flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2 text-[0.7rem] transition";
+const ATIVO = "font-semibold text-[var(--accent)]";
+const INATIVO = "font-medium text-[var(--muted)]";
+
+type Props = {
+	abaAtual: string | null;
+};
 
 /**
  * Barra de navegacao do celular.
  *
- * E a unica barra do celular: home, o menu principal e o hamburguer moram
- * todos aqui, no alcance do polegar. O logo sai daqui porque a home passa a ser
- * o icone de casa. A partir de `md` a barra desaparece e a Navbar assume, com o
- * logo no lugar.
+ * Cinco destinos fixos, no alcance do polegar: Inicio, Explorar, Criar, Salvos
+ * (ou Apoie, sem conta) e Perfil. O Perfil abre a folha da conta, com login,
+ * configuracoes e saida. A navegacao nao depende mais de um menu de hamburguer.
+ * A partir de `md` a barra desaparece e a Navbar assume.
  */
-export default function BarraInferior(): JSX.Element {
+function BarraInferiorConteudo({ abaAtual }: Props): JSX.Element {
 	const caminho = usePathname();
 	const { sessao, desconectar } = useSession();
 	const [aberto, setAberto] = useState(false);
 	const [confirmandoSaida, setConfirmandoSaida] = useState(false);
 	const [saindo, setSaindo] = useState(false);
-	const inicio = caminho === "/";
 	const autenticado = sessao.status === "autenticado";
+
+	const inicio = caminho === "/";
+	const explorar = caminho === "/Library" && abaAtual !== "favoritos";
+	const criar = caminho === "/Create" || caminho === "/Editor";
+	const salvos = caminho === "/Library" && abaAtual === "favoritos";
+	const apoie = caminho === "/Support";
+	const perfil = aberto || caminho.startsWith("/Perfil") || caminho === "/Configuracoes";
 
 	const confirmarSaida = useCallback(async (): Promise<void> => {
 		setSaindo(true);
@@ -66,52 +84,85 @@ export default function BarraInferior(): JSX.Element {
 			<nav
 				aria-label="Navegacao principal"
 				className="
-					fixed inset-x-0 bottom-0 z-50 flex items-stretch border-t border-zinc-400
+					fixed inset-x-0 bottom-0 z-50 border-t border-zinc-400
 					bg-[var(--background)] pb-[env(safe-area-inset-bottom)]
 					dark:border-zinc-600
 					md:hidden
 				"
 			>
-				<Link
-					href="/"
-					aria-current={inicio ? "page" : undefined}
-					className={`
-						flex w-16 shrink-0 flex-col items-center justify-center gap-1 py-2
-						text-[0.7rem] font-medium transition
-						${inicio ? "text-[var(--accent)]" : "text-[var(--muted)]"}
-					`}
-				>
-					<HiOutlineHome aria-hidden className="h-6 w-6" />
-					<span>Inicio</span>
-				</Link>
+				<div className="grid h-full grid-cols-5">
+					<Link
+						href="/"
+						aria-current={inicio ? "page" : undefined}
+						className={`${ITEM} ${inicio ? ATIVO : INATIVO}`}
+					>
+						<HiOutlineHome aria-hidden className="h-6 w-6 shrink-0" />
+						<span>Início</span>
+					</Link>
 
-				<div className="flex min-w-0 flex-1 items-center justify-center">
-					<NavLinks variante="barra" autenticado={autenticado} />
+					<Link
+						href="/Library"
+						aria-current={explorar ? "page" : undefined}
+						className={`${ITEM} ${explorar ? ATIVO : INATIVO}`}
+					>
+						<LuCompass aria-hidden className="h-6 w-6 shrink-0" />
+						<span>Explorar</span>
+					</Link>
+
+					<Link
+						href="/Create"
+						aria-current={criar ? "page" : undefined}
+						className={`${ITEM} ${criar ? ATIVO : INATIVO}`}
+					>
+						<span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--orange)] text-[var(--on-orange)]">
+							<HiOutlinePlus aria-hidden className="h-4 w-4" />
+						</span>
+						<span>Criar</span>
+					</Link>
+
+					{autenticado ? (
+						<Link
+							href="/Library?aba=favoritos"
+							aria-current={salvos ? "page" : undefined}
+							className={`${ITEM} ${salvos ? ATIVO : INATIVO}`}
+						>
+							<HiOutlineBookmark aria-hidden className="h-6 w-6 shrink-0" />
+							<span>Salvos</span>
+						</Link>
+					) : (
+						<Link
+							href="/Support"
+							aria-current={apoie ? "page" : undefined}
+							className={`${ITEM} ${apoie ? ATIVO : INATIVO}`}
+						>
+							<HiOutlineGift aria-hidden className="h-6 w-6 shrink-0" />
+							<span>Apoie</span>
+						</Link>
+					)}
+
+					<button
+						type="button"
+						onClick={() => setAberto(true)}
+						aria-expanded={aberto}
+						aria-controls="menu-conta"
+						className={`${ITEM} ${perfil ? ATIVO : INATIVO}`}
+					>
+						<HiOutlineUser aria-hidden className="h-6 w-6 shrink-0" />
+						<span>Perfil</span>
+					</button>
 				</div>
-
-				<button
-					type="button"
-					onClick={() => setAberto(true)}
-					aria-expanded={aberto}
-					aria-controls="menu-celular"
-					className="flex w-16 shrink-0 flex-col items-center justify-center gap-1 py-2 text-[0.7rem] font-medium text-[var(--muted)]"
-				>
-					<GrMenu aria-hidden size={24} />
-					<span>Menu</span>
-				</button>
 			</nav>
 
 			{aberto ? (
 				<div
-					id="menu-celular"
+					id="menu-conta"
 					role="dialog"
 					aria-modal="true"
-					aria-label="Menu do site"
+					aria-label="Conta"
 					className="fixed inset-0 z-[60] flex flex-col bg-[var(--background)] text-[var(--foreground)] md:hidden"
 				>
-					{/* Cabecalho: marca, conta e o X. A conta fica aqui, e nao numa
-					    secao, porque e o unico conteudo que precisa estar a vista
-					    sempre que o menu abre. */}
+					{/* Cabecalho: marca, conta e o X. A conta fica aqui porque e o
+					    conteudo que precisa estar a vista sempre que a folha abre. */}
 					<div className="flex shrink-0 items-center gap-3 px-4 py-3">
 						<Link href="/" onClick={() => setAberto(false)} className="shrink-0">
 							<Image width={72} height={54} alt="logotipo geracao zine" src={logo} />
@@ -120,7 +171,7 @@ export default function BarraInferior(): JSX.Element {
 						{sessao.status === "autenticado" ? (
 							<MenuDoPerfil onNavegar={() => setAberto(false)} />
 						) : (
-							<div className="flex-1" />
+							<p className="flex-1 text-base font-semibold">Conta</p>
 						)}
 
 						<button
@@ -134,27 +185,10 @@ export default function BarraInferior(): JSX.Element {
 					</div>
 
 					<div className="flex-1 overflow-y-auto px-5 pt-2">
-						<section aria-labelledby="menu-navegacao" className="py-3">
-							<p
-								id="menu-navegacao"
-								className="mb-1 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--muted)]"
-							>
-								Navegação
-							</p>
-							<NavLinks
-								autenticado={autenticado}
-								variante="menu"
-								onClick={() => setAberto(false)}
-						/>
-						</section>
-
 						{sessao.status !== "autenticado" ? (
-							<>
-								<hr className="border-t border-zinc-200 dark:border-zinc-800" />
-								<section aria-label="Entrar na conta" className="py-4">
-									<BotaoEntrar onNavegar={() => setAberto(false)} />
-								</section>
-							</>
+							<section aria-label="Entrar na conta" className="py-4">
+								<BotaoEntrar onNavegar={() => setAberto(false)} />
+							</section>
 						) : null}
 					</div>
 
@@ -194,5 +228,18 @@ export default function BarraInferior(): JSX.Element {
 				onConfirmar={() => void confirmarSaida()}
 			/>
 		</>
+	);
+}
+
+function BarraInferiorComBusca(): JSX.Element {
+	const busca = useSearchParams();
+	return <BarraInferiorConteudo abaAtual={busca.get("aba")} />;
+}
+
+export default function BarraInferior(): JSX.Element {
+	return (
+		<Suspense fallback={<BarraInferiorConteudo abaAtual={null} />}>
+			<BarraInferiorComBusca />
+		</Suspense>
 	);
 }

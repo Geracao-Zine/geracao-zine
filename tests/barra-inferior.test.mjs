@@ -16,32 +16,50 @@ const globals = ler("src/app/globals.css");
 const navLinks = ler("src/components/NavLinks/index.tsx");
 const paginaLibrary = ler("src/app/Library/page.tsx");
 
-test("a barra inferior tem home, menu principal e hamburguer", () => {
+test("a barra inferior tem os cinco destinos da imagem", () => {
         assert.match(barra, /aria-label="Navegacao principal"/);
-        assert.match(barra, /HiOutlineHome/, "home substitui o logo no celular");
-        assert.match(barra, /GrMenu/, "o menu de hamburguer vive na barra de baixo");
-        assert.match(barra, /<NavLinks variante="barra" autenticado=\{autenticado\} \/>/);
+        assert.match(barra, /grid h-full grid-cols-5/);
+
+        for (const rotulo of ["Início", "Explorar", "Criar", "Salvos", "Perfil"]) {
+                assert.match(barra, new RegExp(`<span>${rotulo}</span>`), `falta ${rotulo}`);
+        }
+
+        assert.match(barra, /HiOutlineHome/);
+        assert.match(barra, /LuCompass/);
+        assert.match(barra, /HiOutlinePlus/);
+        assert.match(barra, /HiOutlineBookmark/);
+        assert.match(barra, /HiOutlineUser/);
+        assert.ok(!barra.includes("GrMenu"), "o hamburguer saiu da barra");
 });
 
-test("o menu mobile troca Apoie por Favoritos para quem esta logado", () => {
+test("o menu mobile troca Apoie por Salvos para quem esta logado", () => {
         assert.match(barra, /const autenticado = sessao\.status === "autenticado"/);
-        assert.match(barra, /<NavLinks variante="barra" autenticado=\{autenticado\} \/>/);
-        assert.match(
-                barra,
-                /<NavLinks\n\s*autenticado=\{autenticado\}\n\s*variante="menu"\n\s*onClick=\{\(\) => setAberto\(false\)\}\n\s*\/>/,
-        );
-        assert.match(navLinks, /autenticado\?: boolean/);
-        assert.match(navLinks, /const destinos = autenticado \? DESTINOS_COM_CONTA : DESTINOS/);
-        assert.match(navLinks, /href: "\/Library\?aba=favoritos"/);
-        assert.match(navLinks, /curto: "Favoritos"/);
+        assert.match(barra, /href="\/Library\?aba=favoritos"/);
+        assert.match(barra, /<span>Salvos<\/span>/);
+        assert.match(barra, /HiOutlineBookmark/);
+        assert.match(barra, /href="\/Support"/);
+        assert.match(barra, /<span>Apoie<\/span>/);
+        assert.match(barra, /HiOutlineGift/);
 });
 
-test("Apoie usa um icone proprio, separado do coracao de Favoritos", () => {
-        assert.match(navLinks, /href: "\/Support"[^\n]*icone: HiOutlineGift/);
-        assert.match(
-                navLinks,
-                /href: "\/Library\?aba=favoritos",\n\s*rotulo: "Favoritos",\n\s*curto: "Favoritos",\n\s*icone: HiOutlineHeart/,
-        );
+test("Explorar usa bussola e aponta para a biblioteca", () => {
+        assert.match(barra, /<LuCompass[^>]*\/>/);
+        assert.match(barra, /href="\/Library"/);
+        assert.match(barra, /<span>Explorar<\/span>/);
+});
+
+test("Criar fica destacado com um circulo de mais", () => {
+        assert.match(barra, /bg-\[var\(--orange\)\] text-\[var\(--on-orange\)\]/);
+        assert.match(barra, /<HiOutlinePlus/);
+        assert.match(barra, /<span>Criar<\/span>/);
+});
+
+test("a barra usa a aba da URL para marcar Explorar e Salvos", () => {
+        assert.match(barra, /useSearchParams/);
+        assert.match(barra, /abaAtual: string \| null/);
+        assert.match(barra, /const explorar = caminho === "\/Library" && abaAtual !== "favoritos"/);
+        assert.match(barra, /const salvos = caminho === "\/Library" && abaAtual === "favoritos"/);
+        assert.match(barra, /<Suspense fallback=\{<BarraInferiorConteudo abaAtual=\{null\} \/>\}>/);
 });
 
 test("o menu da barra e o mesmo em todas as telas", () => {
@@ -65,12 +83,19 @@ test("a barra so existe no celular", () => {
         );
 });
 
-test("o menu abre, fecha no Esc e e anunciado como dialogo", () => {
+test("a conta abre, fecha no Esc e e anunciada como dialogo", () => {
         assert.match(barra, /role="dialog"/);
         assert.match(barra, /aria-modal="true"/);
         assert.match(barra, /aria-expanded=\{aberto\}/);
-        assert.match(barra, /aria-controls="menu-celular"/);
+        assert.match(barra, /aria-controls="menu-conta"/);
         assert.match(barra, /evento\.key === "Escape"/);
+});
+
+test("o perfil abre a folha da conta em vez de um menu de navegacao", () => {
+        assert.match(barra, /<HiOutlineUser/);
+        assert.match(barra, /<span>Perfil<\/span>/);
+        assert.match(barra, /<MenuDoPerfil onNavegar=\{\(\) => setAberto\(false\)\} \/>/);
+        assert.ok(!barra.includes("<NavLinks"), "a folha da conta nao repete a navegacao da barra");
 });
 
 test("o layout reserva o espaco das duas barras", () => {
@@ -95,12 +120,12 @@ test("os tokens de layout batem entre si", () => {
         assert.match(globals, /@media \(min-width: 48rem\)/);
 });
 
-test("o menu possui os tres destinos, na ordem Criar, Biblioteca e Apoie", () => {
+test("o menu do desktop possui os tres destinos, na ordem Criar, Biblioteca e Apoie", () => {
         assert.ok(navLinks.includes('href: "/Library"'), "falta o destino /Library");
         assert.match(navLinks, /rotulo: "Biblioteca"/);
 
-        for (const curto of ["Criar", "Biblioteca", "Apoie"]) {
-                assert.match(navLinks, new RegExp(`curto: "${curto}"`), `falta o destino ${curto}`);
+        for (const rotulo of ["Criar meu Zine", "Biblioteca", "Apoie"]) {
+                assert.match(navLinks, new RegExp(`rotulo: "${rotulo}"`), `falta o destino ${rotulo}`);
         }
 
         const ordem = ['href: "/Create"', 'href: "/Library"', 'href: "/Support"'].map((trecho) =>
@@ -116,11 +141,11 @@ test("o menu possui os tres destinos, na ordem Criar, Biblioteca e Apoie", () =>
         assert.match(navLinks, /aria-current=\{selecionado \? "page" : undefined\}/);
 });
 
-test("a barra inferior acomoda qualquer quantidade de destinos", () => {
-        assert.match(navLinks, /grid-flow-col auto-cols-fr/);
+test("a barra inferior distribui os cinco destinos em partes iguais", () => {
+        assert.match(barra, /grid h-full grid-cols-5/);
         assert.ok(
-                !navLinks.includes("grid-cols-2"),
-                "grid-cols-2 quebra a barra quando ha 3 destinos",
+                !barra.includes("grid-flow-col"),
+                "a barra fixa nao precisa do fluxo antigo",
         );
 });
 

@@ -25,13 +25,10 @@ test("o cabecalho do hamburguer tem marca, conta e o X, nesta ordem", () => {
         assert.ok(fechar > conta, "o X fecha o cabecalho");
 });
 
-test("o hamburguer mobile mostra o perfil com foto", () => {
-        assert.match(
-                barra,
-                /<NavLinks\n\s*autenticado=\{autenticado\}\n\s*variante="menu"\n\s*onClick=\{\(\) => setAberto\(false\)\}\n\s*\/>/,
-        );
+test("a folha da conta mostra o perfil com foto", () => {
         assert.match(barra, /<MenuDoPerfil onNavegar=\{\(\) => setAberto\(false\)\} \/>/);
-        assert.match(navLinks, /variante\?: "topo" \| "barra" \| "menu"/);
+        assert.match(navLinks, /variante\?: "topo" \| "menu"/);
+        assert.ok(!barra.includes("<NavLinks"), "a folha da conta nao repete a navegacao da barra");
 });
 
 test("configuracoes e sair ficam no rodape, fora da area rolavel", () => {
