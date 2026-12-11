@@ -161,17 +161,18 @@ test("o coracao fica no rodape inferior esquerdo do card", () => {
         assert.ok(!card.includes("right-3 top-3"), "o coracao nao fica mais sobre a capa");
 });
 
-test("o coracao da leitura fica junto dos controles do carrossel", () => {
-        const controles = carrossel.indexOf('className="flex flex-wrap items-center justify-center gap-2 sm:gap-4"');
-        const acoes = carrossel.indexOf("{acoes ? (", controles);
-        const pontos = carrossel.indexOf("{/* Pontos:", controles);
+test("o coracao da leitura fica a esquerda dos pontos de pagina", () => {
+        const setas = carrossel.indexOf('data-testid="carrossel-proxima"');
+        const pontos = carrossel.indexOf("{/* Pontos:", setas);
+        const acoes = carrossel.indexOf("{acoes ? (", pontos);
+        const primeiroPonto = carrossel.indexOf('data-testid="carrossel-ponto"', pontos);
 
         assert.match(detalhe, /acoes=\{/);
         assert.match(detalhe, /<BotaoFavoritar/);
         assert.match(detalhe, /<BotaoCompartilhar/);
-        assert.ok(controles > -1, "a fileira de controles precisa existir");
-        assert.ok(acoes > controles, "as acoes precisam ficar na fileira de controles");
-        assert.ok(acoes < pontos, "as acoes ficam antes dos pontos");
+        assert.ok(setas > -1 && pontos > setas, "os pontos vem depois das setas");
+        assert.ok(acoes > pontos, "as acoes nao ficam junto das setas");
+        assert.ok(acoes < primeiroPonto, "as acoes ficam a esquerda dos pontos");
 });
 
 test("o card da lista tambem oferece compartilhar ao lado do coracao", () => {

@@ -61,14 +61,16 @@ test("a troca de pagina anima o deslocamento, nao o conteudo", () => {
 	assert.match(carrossel, /motion-reduce:transition-none/);
 });
 
-test("as acoes ficam na fileira dos controles de pagina", () => {
-        const controles = carrossel.indexOf('className="flex flex-wrap items-center justify-center gap-2 sm:gap-4"');
-        const acoes = carrossel.indexOf("{acoes ? (", controles);
-        const pontos = carrossel.indexOf("{/* Pontos:", controles);
+test("as acoes ficam na fileira dos pontos, nao das setas", () => {
+        const setas = carrossel.indexOf('data-testid="carrossel-proxima"');
+        const pontos = carrossel.indexOf("{/* Pontos:", setas);
+        const acoes = carrossel.indexOf("{acoes ? (", pontos);
+        const primeiroPonto = carrossel.indexOf('data-testid="carrossel-ponto"', pontos);
 
         assert.match(carrossel, /acoes\?: ReactNode/);
-        assert.ok(controles > -1 && acoes > controles, "as acoes precisam estar nos controles");
-        assert.ok(acoes < pontos, "as acoes ficam antes dos pontos");
+        assert.ok(setas > -1 && pontos > setas, "os pontos vem depois das setas");
+        assert.ok(acoes > pontos, "as acoes nao ficam junto das setas");
+        assert.ok(acoes < primeiroPonto, "as acoes ficam a esquerda dos pontos");
         assert.match(carrossel, /data-testid="carrossel-acoes"/);
 });
 

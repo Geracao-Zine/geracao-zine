@@ -216,31 +216,33 @@ export default function CarrosselDoZine({ label, pages, acoes, children }: Props
 				>
 					<HiChevronRight aria-hidden className="h-5 w-5" />
 				</button>
+			</div>
 
+			{/* Pontos: mostram o tamanho do zine e dao um alvo direto por pagina. */}
+			<div className="flex flex-wrap items-center justify-center gap-3">
 				{acoes ? (
 					<div className="flex items-center gap-2" data-testid="carrossel-acoes">
 						{acoes}
 					</div>
 				) : null}
-			</div>
 
-			{/* Pontos: mostram o tamanho do zine e dao um alvo direto por pagina. */}
-			<div className="flex flex-wrap items-center justify-center gap-2">
-				{pages.map((nome, posicao) => (
-					<button
-						key={posicao}
-						type="button"
-						onClick={() => irPara(posicao)}
-						aria-label={nome}
-						aria-current={posicao === indice ? "true" : undefined}
-						className={
-							posicao === indice
-								? "h-2.5 w-6 cursor-pointer rounded-full bg-[var(--purple-dark)] transition-all"
-								: "h-2.5 w-2.5 cursor-pointer rounded-full bg-zinc-400 transition-all hover:bg-[var(--purple)] dark:bg-zinc-600"
-						}
-						data-testid="carrossel-ponto"
-					/>
-				))}
+				<div className="flex flex-wrap items-center justify-center gap-2">
+					{pages.map((nome, posicao) => (
+						<button
+							key={posicao}
+							type="button"
+							onClick={() => irPara(posicao)}
+							aria-label={nome}
+							aria-current={posicao === indice ? "true" : undefined}
+							className={
+								posicao === indice
+									? "h-2.5 w-6 cursor-pointer rounded-full bg-[var(--purple-dark)] transition-all"
+									: "h-2.5 w-2.5 cursor-pointer rounded-full bg-zinc-400 transition-all hover:bg-[var(--purple)] dark:bg-zinc-600"
+							}
+							data-testid="carrossel-ponto"
+						/>
+					))}
+				</div>
 			</div>
 		</div>
 	);
