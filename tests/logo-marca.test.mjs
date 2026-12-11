@@ -31,8 +31,9 @@ test("a navegacao usa a marca reduzida com as iniciais", () => {
         assert.doesNotMatch(barra, /GeraçãoZine\.png/);
 });
 
-test("a home usa a versao completa da marca em vetor", () => {
-        assert.match(home, /@\/assets\/logo-geracao-zine-laranja\.svg/);
+test("a home usa a marca reduzida no hero editorial", () => {
+        assert.match(home, /@\/assets\/logo_transparente\.png/);
+        assert.doesNotMatch(home, /logo-geracao-zine-laranja\.svg/);
         assert.doesNotMatch(home, /GeraçãoZine\.png/);
 
         const svg = ler("src/assets/logo-geracao-zine-laranja.svg");

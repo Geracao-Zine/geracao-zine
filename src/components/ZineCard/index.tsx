@@ -9,7 +9,7 @@ import {
 	authorClassOf,
 	formatIsoDate,
 	formatOption,
-	isDarkPageBackground,
+	pageBackgroundLuminance,
 	titleClassOf,
 } from "@/domain";
 import { draftDoZine, type ZineDaConta } from "@/lib/zines/client";
@@ -24,6 +24,17 @@ type Props = {
 	/** Desabilita as acoes enquanto uma requisicao daquele card esta em voo. */
 	ocupado?: boolean;
 };
+
+const TINTA = pageBackgroundLuminance("#191817");
+
+/** Escolhe o texto com maior contraste contra a capa, nao contra o tema da tela. */
+function corDoTextoSobre(fundo: string): string {
+	const luminancia = pageBackgroundLuminance(fundo);
+	const contrasteComBranco = 1.05 / (luminancia + 0.05);
+	const contrasteComTinta = (luminancia + 0.05) / (TINTA + 0.05);
+
+	return contrasteComBranco >= contrasteComTinta ? "text-white" : "text-[#191817]";
+}
 
 function dataCurta(iso: string): string {
 	if (!iso) {
@@ -78,7 +89,7 @@ export default function ZineCard({
 	const capa = draft?.cover ?? null;
 	const dobra = draft ? formatOption(draft.format)?.label ?? "Dobra não definida" : "Dobra não definida";
 	const fundo = draft?.background ?? DEFAULT_PAGE_BACKGROUND;
-	const textoSobreFundo = isDarkPageBackground(fundo) ? "text-white" : "text-[var(--foreground)]";
+	const textoSobreFundo = corDoTextoSobre(fundo);
 	const tituloDaCapa = capa?.title.trim() || zine.title;
 	const dataDaCapa = capa ? formatIsoDate(capa.date) : "";
 	const detalhes = [
@@ -89,7 +100,7 @@ export default function ZineCard({
 
 	return (
 		<article
-			className="relative flex flex-col rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-[var(--surface)] p-5 shadow-md transition hover:shadow-xl"
+			className={`group relative flex flex-col rounded-2xl border border-zinc-300 bg-[var(--surface)] shadow-sm transition duration-300 motion-safe:hover:-translate-y-1 hover:shadow-xl dark:border-zinc-700 ${zine.mine ? "p-5" : "p-3"}`}
 			data-testid="zine-card"
 			data-zine-id={zine.id}
 		>
@@ -108,14 +119,14 @@ export default function ZineCard({
 			{/* `pointer-events-none` so quando ha link: a miniatura e `relative`,
 			   entao ela pinta acima da camada esticada e engoliria o clique. */}
 			<div
-				className={`relative mb-4 flex h-48 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-100/60 p-2 dark:border-zinc-700 dark:bg-zinc-900/40 ${abrivel ? "pointer-events-none" : ""}`}
+				className={`relative mb-3 overflow-hidden rounded-xl ${abrivel ? "pointer-events-none" : ""}`}
 				data-testid="miniatura-capa"
 			>
 				<div
-					className="relative flex h-full aspect-[3/4] flex-col justify-between overflow-hidden rounded-md border border-zinc-300 p-3 text-center shadow-sm dark:border-zinc-600"
+					className="relative flex aspect-[3/4] w-full flex-col justify-between overflow-hidden rounded-xl border border-zinc-300 p-4 text-center shadow-sm transition-transform duration-300 group-hover:scale-[1.01] dark:border-zinc-600"
 					style={{ backgroundColor: fundo }}
 				>
-					<p className={`line-clamp-3 text-base font-bold leading-tight ${capa ? titleClassOf(capa) : ""} ${textoSobreFundo}`}>
+					<p className={`line-clamp-4 ${zine.mine ? "" : "pr-10"} text-base sm:text-lg font-bold leading-tight ${capa ? titleClassOf(capa) : ""} ${textoSobreFundo}`}>
 						{tituloDaCapa}
 					</p>
 
@@ -168,13 +179,15 @@ export default function ZineCard({
 					{handle || nomeDoAutor ? `@${autor}` : autor}
 				</span>
 			)}
-			<p className="mb-2 text-xs text-[var(--muted)]" data-testid="detalhes-zine">
-				{detalhes}
-			</p>
+			{zine.mine ? (
+				<p className="mb-2 text-xs text-[var(--muted)]" data-testid="detalhes-zine">
+					{detalhes}
+				</p>
+			) : null}
 
 			{/* Abaixo do zine, como no pedido: a contagem fica junto dos outros
 			   metadados, sem competir com o coracao da capa. */}
-			<div className="mb-4">
+			<div className={zine.mine ? "mb-4" : "mb-1"}>
 				<Curtidas total={zine.likesCount} />
 			</div>
 

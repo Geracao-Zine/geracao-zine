@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import logo from "@/assets/logo-geracao-zine-laranja.svg";
+import logo from "@/assets/logo_transparente.png";
 import BibliotecaDaHome from "@/components/BibliotecaDaHome";
 
 const PASSOS = [
@@ -24,111 +24,75 @@ const focoVisivel =
 
 const botaoPrimario = `inline-flex items-center justify-center rounded-full bg-[var(--purple)] px-6 py-3 font-semibold text-white transition hover:brightness-110 ${focoVisivel}`;
 
-const botaoSecundario = `inline-flex items-center justify-center rounded-full border border-[var(--muted)] px-6 py-3 font-semibold text-[var(--foreground)] transition hover:bg-[var(--surface)] ${focoVisivel}`;
-
 export default function HomePage() {
 	return (
 		<main className="min-h-[var(--altura-conteudo)] bg-[var(--background)] text-[var(--foreground)]">
 
-			{/* HERO */}
+			{/* HERO EDITORIAL: leitura primeiro, criacao no cartao laranja. */}
 			<section
 				aria-labelledby="titulo-hero"
-				className="max-w-6xl mx-auto px-6 pt-4 pb-8 md:pt-6 md:pb-10"
+				className="max-w-6xl mx-auto px-6 pt-8 pb-10 md:pt-12 md:pb-14"
 			>
-				<div className="flex flex-col items-center gap-4 md:flex-row md:items-start md:gap-8">
+				<div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_22rem] md:items-start md:gap-12">
 
-					{/* LOGO */}
-					<Image
-						src={logo}
-						alt="Geração Zine"
-						width={678}
-						height={876}
-						className="drop-shadow-md h-auto shrink-0 w-[120px] sm:w-[145px] md:w-[170px]"
-						priority
-						unoptimized
-					/>
+					<div className="max-w-2xl">
+						<Image
+							src={logo}
+							alt="Geração Zine"
+							width={112}
+							height={84}
+							className="h-auto w-[92px] sm:w-[112px] md:hidden"
+							priority
+						/>
 
-					{/* TEXTO + AÇÕES */}
-					<div className="text-center md:text-left md:flex-1">
-						{/* Slogan do board de marca: linha curta de assinatura, em caixa
-						    alta e letras espacadas. Nao e titulo, entao fica fora do `h1`. */}
-						<p className="mb-2 text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
-							Publique antes que passe
+						<p className="mt-6 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+							Geração Zine
 						</p>
+
 						<h1
 							id="titulo-hero"
-							className="text-3xl sm:text-4xl font-bold leading-tight"
+							className="mt-2 text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl"
 						>
-							Crie seu próprio Zine.
-							<span className="block mt-1 text-xl sm:text-2xl font-semibold text-[var(--accent)]">
-								Salve e compartilhe seu Zine com nossa Biblioteca Virtual.
-							</span>
+							Descubra novas vozes.
 						</h1>
 
-						<p className="mt-3 text-sm md:text-base text-[var(--muted)] max-w-xl mx-auto md:mx-0">
-							O Geração Zine é uma plataforma para criadores independentes
-							transformarem pensamentos, arte e narrativas em publicações autorais.
+						<p className="mt-4 text-xl font-semibold text-[var(--accent)] sm:text-2xl">
+							Sua próxima leitura está aqui.
 						</p>
 
-						<div className="mt-5 flex flex-col sm:flex-row gap-3 justify-center md:justify-start">
-							<Link href="/Create" className={botaoPrimario}>
-								Criar meu Zine
-							</Link>
-							<Link href="#biblioteca" className={botaoSecundario}>
+						<p className="mt-4 max-w-xl text-sm text-[var(--muted)] md:text-base">
+							Zines independentes para ler, salvar e compartilhar.
+							Explore a biblioteca ou publique a sua própria edição.
+						</p>
+
+						<div className="mt-6">
+							<Link href="#biblioteca" className={botaoPrimario}>
 								Explorar a biblioteca
 							</Link>
 						</div>
 					</div>
 
-					{/* ILUSTRAÇÃO: pilha de folhas coladas, só desktop largo */}
-					<div
-						aria-hidden="true"
-						className="group relative hidden lg:block w-40 h-48 shrink-0 mt-1"
+					<Link
+						href="/Create"
+						aria-label="Publique antes que passe. Criar meu Zine"
+						className="group block rounded-3xl bg-[var(--orange)] p-6 text-[var(--on-orange)] shadow-lg transition hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--on-orange)] motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:-translate-y-1 md:mt-12 md:p-8"
 					>
-						<div className="absolute inset-0 rounded-sm bg-[var(--purple)] -rotate-[8deg] shadow-md motion-safe:transition-transform motion-safe:duration-300 group-hover:-rotate-[12deg]" />
-						<div className="absolute inset-0 rounded-sm bg-[var(--accent)] rotate-[5deg] shadow-md motion-safe:transition-transform motion-safe:duration-300 group-hover:rotate-[9deg]" />
+						<h2 className="text-2xl font-bold leading-tight md:text-3xl">
+							Publique antes que passe.
+						</h2>
 
-						<div className="absolute inset-0 rounded-sm border border-[var(--muted)] bg-[var(--surface)] -rotate-[2deg] shadow-lg p-4 flex flex-col gap-2 motion-safe:transition-transform motion-safe:duration-300 group-hover:rotate-0">
-							<span className="text-lg font-bold leading-none text-[var(--foreground)]">
-								ZINE
-							</span>
-							<span className="mt-2 h-2 w-full rounded-sm bg-[var(--muted)] opacity-40" />
-							<span className="h-2 w-4/5 rounded-sm bg-[var(--muted)] opacity-40" />
-							<span className="h-2 w-3/5 rounded-sm bg-[var(--muted)] opacity-40" />
-							<span className="mt-auto h-12 w-full rounded-sm bg-[var(--purple)] opacity-60" />
-						</div>
-
-						{/* fita adesiva */}
-						<span className="absolute -top-2 left-1/2 h-4 w-12 -translate-x-1/2 -rotate-[4deg] bg-white/60" />
-					</div>
+						<span className="mt-6 inline-flex items-center gap-2 rounded-full bg-[var(--background)] px-5 py-3 text-sm font-semibold text-[var(--foreground)] transition group-hover:gap-3">
+							Criar meu Zine <span aria-hidden="true">→</span>
+						</span>
+					</Link>
 
 				</div>
 			</section>
 
-			{/* CONCEITO */}
-			<section
-				aria-labelledby="titulo-conceito"
-				className="bg-[var(--surface)] py-8 md:py-10"
-			>
-				<div className="max-w-6xl mx-auto px-6 flex flex-col gap-3 text-center md:flex-row md:items-center md:gap-10 md:text-left">
+			{/* BIBLIOTECA: a leitura vem antes da apresentacao institucional. */}
+			<BibliotecaDaHome />
 
-					<h2
-						id="titulo-conceito"
-						className="text-2xl md:text-3xl font-bold text-[var(--muted)] md:whitespace-nowrap"
-					>
-						O que é um Zine?
-					</h2>
-
-					<p className="max-w-3xl text-sm md:text-base leading-relaxed text-[var(--muted)] md:border-l-4 md:border-[var(--purple)] md:pl-8">
-						Zines são publicações independentes, criadas fora dos meios tradicionais.
-						São espaços de expressão livre — onde ideias, arte, cultura e opinião
-						ganham forma sem filtros ou intermediários.
-					</p>
-
-				</div>
-			</section>
-
-			{/* COMO FUNCIONA */}
+			{/* COMO FUNCIONA: caminho de criacao para quem chegou pela leitura. */}
 			<section
 				aria-labelledby="titulo-passos"
 				className="py-14 md:py-16"
@@ -136,14 +100,17 @@ export default function HomePage() {
 				<div className="max-w-6xl mx-auto px-6">
 
 					<div className="text-center mb-10 md:mb-12">
+						<p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+							Crie o seu
+						</p>
 						<h2
 							id="titulo-passos"
 							className="text-3xl md:text-4xl font-bold mb-3"
 						>
-							Simples. Direto. Autoral.
+							Quer publicar?
 						</h2>
 						<p className="text-[var(--muted)]">
-							Em poucos passos você publica sua própria edição.
+							Três passos para colocar sua edição no mundo.
 						</p>
 					</div>
 
@@ -174,39 +141,6 @@ export default function HomePage() {
 
 				</div>
 			</section>
-
-			{/* CTA FINAL */}
-			<section
-				aria-labelledby="titulo-cta"
-				className="bg-[var(--purple-dark)] py-14 md:py-16 text-white text-center dark:bg-[var(--orange)] dark:text-[var(--on-orange)]"
-			>
-				<div className="max-w-4xl mx-auto px-6">
-
-					<h2
-						id="titulo-cta"
-						className="text-3xl md:text-4xl font-bold mb-4"
-					>
-						Sua voz merece ser publicada.
-					</h2>
-
-					<p className="text-lg mb-8 text-purple-100 dark:text-[var(--on-orange)]/80">
-						Comece agora e transforme sua ideia em uma edição independente.
-					</p>
-
-					<Link
-						href="/Create"
-						className="inline-flex items-center justify-center rounded-full bg-white px-10 py-4 font-semibold text-[var(--purple-dark)] transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white dark:bg-[var(--background)] dark:text-[var(--foreground)] dark:focus-visible:outline-[var(--on-orange)]"
-					>
-						Criar meu primeiro Zine
-					</Link>
-
-				</div>
-			</section>
-
-			{/* BIBLIOTECA: a lista publica e as abas da conta fecham a home. */}
-			<div id="biblioteca" className="scroll-mt-6">
-				<BibliotecaDaHome />
-			</div>
 
 		</main>
 	);

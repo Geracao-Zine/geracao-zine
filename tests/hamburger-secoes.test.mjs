@@ -46,7 +46,7 @@ test("configuracoes e sair ficam no rodape, fora da area rolavel", () => {
         assert.match(rodapeFinal, /href="\/Configuracoes"/);
         assert.match(rodapeFinal, /\n\s*Sair\n/);
         assert.ok(!rolavel.includes('href="/Configuracoes"'), "configuracoes nao rola com a lista");
-        assert.ok(!rolavel.includes("HiOutlineArrowRightOnRectangle"), "sair nao rola com a lista");
+        assert.ok(!rolavel.includes("LuLogOut"), "sair nao rola com a lista");
 });
 
 test("o rodape respeita a area segura do aparelho", () => {

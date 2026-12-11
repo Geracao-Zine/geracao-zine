@@ -171,6 +171,15 @@ test("a miniatura usa a capa real, com titulo, autor e dobra", () => {
         assert.match(card, /formatOption\(draft\.format\)/);
 });
 
+test("o texto da capa escolhe a cor de maior contraste", () => {
+        // A capa tem cor propria; no tema escuro, `--foreground` clareava o texto
+        // sobre capas claras. A escolha precisa olhar para o fundo da capa.
+        assert.match(card, /pageBackgroundLuminance/);
+        assert.match(card, /corDoTextoSobre/);
+        assert.match(card, /text-\[#191817\]/);
+        assert.ok(!card.includes("isDarkPageBackground"), "a capa nao pode depender do tema da tela");
+});
+
 test("o chip de fundo preserva o contraste medido do coracao", () => {
         // O contorno cinza do coracao foi medido contra `--surface`; sobre o
         // gradiente roxo ele desapareceria.

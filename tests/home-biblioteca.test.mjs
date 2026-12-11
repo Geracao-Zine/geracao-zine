@@ -20,23 +20,30 @@ test("a home e /Library montam o mesmo componente de biblioteca", () => {
 });
 
 test("a home oferece um atalho para a biblioteca no hero", () => {
-        // O hero compacto cabe na primeira tela e leva direto a secao que fecha
-        // a home; o rotulo antigo continua fora para nao duplicar o CTA.
+        // O hero compacto cabe na primeira tela e leva direto a biblioteca, que
+        // abre a leitura; o rotulo antigo continua fora para nao duplicar o CTA.
         assert.ok(!home.includes("Explorar Biblioteca"));
         assert.match(home, /href="#biblioteca"/);
         assert.match(home, /Explorar a biblioteca/);
 });
 
-test("a biblioteca fica no final da home", () => {
+test("a biblioteca aparece logo depois do hero", () => {
+        const indiceHero = home.indexOf("Descubra novas vozes.");
         const indiceBiblioteca = home.indexOf("<BibliotecaDaHome />");
-        const indiceCtaFinal = home.indexOf("Sua voz merece ser publicada.");
+        const indicePassos = home.indexOf("Quer publicar?");
 
-        assert.ok(indiceBiblioteca > 0);
-        assert.ok(indiceCtaFinal > 0);
-        assert.ok(
-                indiceBiblioteca > indiceCtaFinal,
-                "a biblioteca deve vir depois do CTA final",
-        );
+        assert.ok(indiceHero > 0);
+        assert.ok(indiceBiblioteca > indiceHero, "a leitura vem depois do hero");
+        assert.ok(indicePassos > indiceBiblioteca, "a criacao vem depois da leitura");
+});
+
+test("a home abre com leitura e o card laranja de criacao", () => {
+        assert.match(home, /Descubra novas vozes\./);
+        assert.match(home, /Sua próxima leitura está aqui\./);
+        assert.match(home, /Publique antes que passe\./);
+        assert.match(home, /Criar meu Zine/);
+        assert.match(home, /bg-\[var\(--orange\)\]/);
+        assert.match(home, /text-\[var\(--on-orange\)\]/);
 });
 
 test("a home carrega a biblioteca publica, os zines da conta e os favoritos", () => {

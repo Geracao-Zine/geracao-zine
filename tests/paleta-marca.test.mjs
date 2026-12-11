@@ -323,15 +323,20 @@ test("o acento do tema e o laranja, nao o rosa", () => {
         assert.match(css, /--purple: #7C2F0E;|--purple-dark: #7C2F0E;/);
 });
 
-test("o slogan da marca aparece na home", () => {
-	assert.match(home, /Publique antes que passe/);
-	// Assinatura de apoio: fora do `h1` e com a cor de acento, nao a de marca.
-	const trecho = home.slice(home.indexOf("Publique antes que passe") - 400, home.indexOf("Publique antes que passe"));
-	assert.match(trecho, /text-\[var\(--accent\)\]/);
-	assert.ok(!trecho.includes("<h1"), "o slogan nao pode virar o titulo da pagina");
+test("o slogan da marca abre o card de criacao", () => {
+	const inicio = home.indexOf('href="/Create"');
+	const fim = home.indexOf("</Link>", inicio);
+	const card = home.slice(inicio, fim);
+
+	assert.ok(inicio > -1 && fim > inicio, "o card de criacao precisa existir");
+	assert.match(card, /Publique antes que passe\./);
+	assert.match(card, /Criar meu Zine/);
+	assert.match(card, /text-\[var\(--on-orange\)\]/);
+	assert.ok(!card.includes("<h1"), "o slogan nao pode virar o titulo da pagina");
+	assert.match(home, /<h1[^>]*>\s*Descubra novas vozes\./);
 });
 
-test("a faixa final usa o destaque da paleta no tema escuro", () => {
-        assert.match(home, /dark:bg-\[var\(--orange\)\]/);
-        assert.match(home, /dark:text-\[var\(--on-orange\)\]/);
+test("o card de criacao usa o laranja da paleta nos dois temas", () => {
+	assert.match(home, /bg-\[var\(--orange\)\]/);
+	assert.match(home, /text-\[var\(--on-orange\)\]/);
 });

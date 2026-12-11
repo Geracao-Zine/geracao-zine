@@ -4,26 +4,26 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState, type JSX } from "react";
-import { GrClose } from "react-icons/gr";
 import {
-	HiOutlineArrowRightOnRectangle,
-	HiOutlineBookmark,
-	HiOutlineCog6Tooth,
-	HiOutlineGift,
-	HiOutlineHome,
-	HiOutlinePlus,
-	HiOutlineUser,
-} from "react-icons/hi2";
-import { LuCompass } from "react-icons/lu";
+	LuBookmark,
+	LuCompass,
+	LuGift,
+	LuHouse,
+	LuLogOut,
+	LuPlus,
+	LuSettings,
+	LuUser,
+	LuX,
+} from "react-icons/lu";
 import logo from "@/assets/logo_transparente.png";
 import BotaoEntrar from "@/components/BotaoEntrar";
 import ModalSair from "@/components/BotaoEntrar/ModalSair";
 import MenuDoPerfil from "@/components/MenuDoPerfil";
 import { useSession } from "@/hooks/useSession";
 
-const ITEM = "flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2 text-[0.7rem] transition";
+const ITEM = "group flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2 text-[0.7rem] transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] motion-safe:active:scale-95";
 const ATIVO = "font-semibold text-[var(--accent)]";
-const INATIVO = "font-medium text-[var(--muted)]";
+const INATIVO = "font-medium text-[var(--muted)] hover:text-[var(--foreground)]";
 
 type Props = {
 	abaAtual: string | null;
@@ -96,7 +96,7 @@ function BarraInferiorConteudo({ abaAtual }: Props): JSX.Element {
 						aria-current={inicio ? "page" : undefined}
 						className={`${ITEM} ${inicio ? ATIVO : INATIVO}`}
 					>
-						<HiOutlineHome aria-hidden className="h-6 w-6 shrink-0" />
+						<LuHouse aria-hidden className="h-6 w-6 shrink-0 transition-transform duration-200 motion-safe:group-hover:scale-110" strokeWidth={1.75} />
 						<span>Início</span>
 					</Link>
 
@@ -105,7 +105,7 @@ function BarraInferiorConteudo({ abaAtual }: Props): JSX.Element {
 						aria-current={explorar ? "page" : undefined}
 						className={`${ITEM} ${explorar ? ATIVO : INATIVO}`}
 					>
-						<LuCompass aria-hidden className="h-6 w-6 shrink-0" />
+						<LuCompass aria-hidden className="h-6 w-6 shrink-0 transition-transform duration-200 motion-safe:group-hover:scale-110" strokeWidth={1.75} />
 						<span>Explorar</span>
 					</Link>
 
@@ -114,8 +114,8 @@ function BarraInferiorConteudo({ abaAtual }: Props): JSX.Element {
 						aria-current={criar ? "page" : undefined}
 						className={`${ITEM} ${criar ? ATIVO : INATIVO}`}
 					>
-						<span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--orange)] text-[var(--on-orange)]">
-							<HiOutlinePlus aria-hidden className="h-4 w-4" />
+						<span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--orange)] text-[var(--on-orange)] transition-transform duration-200 motion-safe:group-hover:scale-105">
+							<LuPlus aria-hidden className="h-4 w-4 transition-transform duration-200 motion-safe:group-hover:scale-110" strokeWidth={2} />
 						</span>
 						<span>Criar</span>
 					</Link>
@@ -126,7 +126,7 @@ function BarraInferiorConteudo({ abaAtual }: Props): JSX.Element {
 							aria-current={salvos ? "page" : undefined}
 							className={`${ITEM} ${salvos ? ATIVO : INATIVO}`}
 						>
-							<HiOutlineBookmark aria-hidden className="h-6 w-6 shrink-0" />
+							<LuBookmark aria-hidden className="h-6 w-6 shrink-0 transition-transform duration-200 motion-safe:group-hover:scale-110" strokeWidth={1.75} />
 							<span>Salvos</span>
 						</Link>
 					) : (
@@ -135,7 +135,7 @@ function BarraInferiorConteudo({ abaAtual }: Props): JSX.Element {
 							aria-current={apoie ? "page" : undefined}
 							className={`${ITEM} ${apoie ? ATIVO : INATIVO}`}
 						>
-							<HiOutlineGift aria-hidden className="h-6 w-6 shrink-0" />
+							<LuGift aria-hidden className="h-6 w-6 shrink-0 transition-transform duration-200 motion-safe:group-hover:scale-110" strokeWidth={1.75} />
 							<span>Apoie</span>
 						</Link>
 					)}
@@ -147,7 +147,7 @@ function BarraInferiorConteudo({ abaAtual }: Props): JSX.Element {
 						aria-controls="menu-conta"
 						className={`${ITEM} ${perfil ? ATIVO : INATIVO}`}
 					>
-						<HiOutlineUser aria-hidden className="h-6 w-6 shrink-0" />
+						<LuUser aria-hidden className="h-6 w-6 shrink-0 transition-transform duration-200 motion-safe:group-hover:scale-110" strokeWidth={1.75} />
 						<span>Perfil</span>
 					</button>
 				</div>
@@ -178,9 +178,9 @@ function BarraInferiorConteudo({ abaAtual }: Props): JSX.Element {
 							type="button"
 							onClick={() => setAberto(false)}
 							aria-label="Fechar menu"
-							className="shrink-0"
+							className="shrink-0 rounded-full p-1 transition-colors hover:bg-zinc-900/5 dark:hover:bg-white/10"
 						>
-							<GrClose aria-hidden size={24} />
+							<LuX aria-hidden size={24} strokeWidth={1.75} />
 						</button>
 					</div>
 
@@ -201,9 +201,10 @@ function BarraInferiorConteudo({ abaAtual }: Props): JSX.Element {
 								onClick={() => setAberto(false)}
 								className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-base font-medium text-[var(--foreground)] transition-colors hover:bg-zinc-900/5 dark:hover:bg-white/10"
 							>
-								<HiOutlineCog6Tooth
+								<LuSettings
 									aria-hidden
 									className="h-5 w-5 shrink-0 text-[var(--muted)]"
+									strokeWidth={1.75}
 								/>
 								Configurações
 							</Link>
@@ -213,7 +214,7 @@ function BarraInferiorConteudo({ abaAtual }: Props): JSX.Element {
 								onClick={() => setConfirmandoSaida(true)}
 								className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-base font-medium text-[var(--accent-warm)] transition-colors hover:bg-zinc-900/5 dark:hover:bg-white/10"
 							>
-								<HiOutlineArrowRightOnRectangle aria-hidden className="h-5 w-5 shrink-0" />
+								<LuLogOut aria-hidden className="h-5 w-5 shrink-0" strokeWidth={1.75} />
 								Sair
 							</button>
 						</div>

@@ -24,11 +24,11 @@ test("a barra inferior tem os cinco destinos da imagem", () => {
                 assert.match(barra, new RegExp(`<span>${rotulo}</span>`), `falta ${rotulo}`);
         }
 
-        assert.match(barra, /HiOutlineHome/);
+        assert.match(barra, /LuHouse/);
         assert.match(barra, /LuCompass/);
-        assert.match(barra, /HiOutlinePlus/);
-        assert.match(barra, /HiOutlineBookmark/);
-        assert.match(barra, /HiOutlineUser/);
+        assert.match(barra, /LuPlus/);
+        assert.match(barra, /LuBookmark/);
+        assert.match(barra, /LuUser/);
         assert.ok(!barra.includes("GrMenu"), "o hamburguer saiu da barra");
 });
 
@@ -36,10 +36,10 @@ test("o menu mobile troca Apoie por Salvos para quem esta logado", () => {
         assert.match(barra, /const autenticado = sessao\.status === "autenticado"/);
         assert.match(barra, /href="\/Library\?aba=favoritos"/);
         assert.match(barra, /<span>Salvos<\/span>/);
-        assert.match(barra, /HiOutlineBookmark/);
+        assert.match(barra, /LuBookmark/);
         assert.match(barra, /href="\/Support"/);
         assert.match(barra, /<span>Apoie<\/span>/);
-        assert.match(barra, /HiOutlineGift/);
+        assert.match(barra, /LuGift/);
 });
 
 test("Explorar usa bussola e aponta para a biblioteca", () => {
@@ -50,7 +50,7 @@ test("Explorar usa bussola e aponta para a biblioteca", () => {
 
 test("Criar fica destacado com um circulo de mais", () => {
         assert.match(barra, /bg-\[var\(--orange\)\] text-\[var\(--on-orange\)\]/);
-        assert.match(barra, /<HiOutlinePlus/);
+        assert.match(barra, /<LuPlus/);
         assert.match(barra, /<span>Criar<\/span>/);
 });
 
@@ -92,10 +92,18 @@ test("a conta abre, fecha no Esc e e anunciada como dialogo", () => {
 });
 
 test("o perfil abre a folha da conta em vez de um menu de navegacao", () => {
-        assert.match(barra, /<HiOutlineUser/);
+        assert.match(barra, /<LuUser/);
         assert.match(barra, /<span>Perfil<\/span>/);
         assert.match(barra, /<MenuDoPerfil onNavegar=\{\(\) => setAberto\(false\)\} \/>/);
         assert.ok(!barra.includes("<NavLinks"), "a folha da conta nao repete a navegacao da barra");
+});
+
+test("a barra usa icones lineares do Lucide com microinteracoes", () => {
+        assert.match(barra, /from "react-icons\/lu"/);
+        assert.ok(!barra.includes("react-icons/hi2"), "a barra nao mistura Heroicons");
+        assert.match(barra, /strokeWidth=\{1\.75\}/);
+        assert.match(barra, /motion-safe:group-hover:scale-110/);
+        assert.match(barra, /motion-safe:active:scale-95/);
 });
 
 test("o layout reserva o espaco das duas barras", () => {

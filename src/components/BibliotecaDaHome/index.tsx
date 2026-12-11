@@ -248,13 +248,18 @@ function BibliotecaConteudo(): JSX.Element {
 
         return (
                 <div className="mx-auto max-w-6xl px-6">
-                        <div className="mb-10 text-center">
-                                <h2 className="mb-4 text-3xl font-bold md:text-4xl">
-                                        Biblioteca de <span className="text-[var(--accent)]">Zines</span>
-                                </h2>
-                                <p className="text-[var(--muted)]">
-					Leia e compartilhe os zines publicados pela comunidade.
-				</p>
+                        <div className="mb-8 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+                                <div>
+                                        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+                                                Leitura
+                                        </p>
+                                        <h2 className="mt-1 text-3xl font-bold md:text-4xl">
+                                                Biblioteca de <span className="text-[var(--accent)]">Zines</span>
+                                        </h2>
+                                </div>
+                                <p className="max-w-sm text-sm text-[var(--muted)] md:text-right">
+                                        Leia, salve e compartilhe zines independentes.
+                                </p>
                         </div>
 
                         <div className="mb-8">
@@ -309,7 +314,7 @@ function BibliotecaConteudo(): JSX.Element {
                                         </button>
                                 </div>
                         ) : (
-                                <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-3">
+                                <div className={`grid gap-4 sm:gap-6 ${aba === "meus" ? "sm:grid-cols-2 md:grid-cols-3" : "grid-cols-2 md:grid-cols-3 lg:grid-cols-4"}`}>
                                         {visiveis.map((zine) => (
                                                 <ZineCard
                                                         key={zine.id}
@@ -336,7 +341,7 @@ function BibliotecaConteudo(): JSX.Element {
  */
 export default function BibliotecaDaHome(): JSX.Element {
         return (
-                <section id="biblioteca" className="scroll-mt-24 bg-[var(--surface)] py-20">
+                <section id="biblioteca" className="scroll-mt-24 bg-[var(--surface)] py-14 md:py-20">
                         <Suspense
                                 fallback={
                                         <p className="text-center text-[var(--muted)]">Carregando biblioteca…</p>
