@@ -189,44 +189,21 @@ export default function CarrosselDoZine({ label, pages, acoes, children }: Props
 				</div>
 			</div>
 
-			<div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
-				<button
-					type="button"
-					onClick={() => irPara(indice - 1)}
-					disabled={indice === 0}
-					aria-label="Pagina anterior"
-					className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-zinc-400 text-[var(--foreground)] transition hover:border-[var(--purple)] disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-600"
-					data-testid="carrossel-anterior"
-				>
-					<HiChevronLeft aria-hidden className="h-5 w-5" />
-				</button>
+			{/* Anunciado a cada troca: quem usa leitor de tela ouve onde esta. */}
+			<p className="sr-only" aria-live="polite">
+				{rotuloAtual}
+			</p>
 
-				{/* Anunciado a cada troca: quem usa leitor de tela ouve onde esta. */}
-				<p className="min-w-0 px-1 text-center text-sm text-[var(--muted)] sm:min-w-40" aria-live="polite">
-					{rotuloAtual}
-				</p>
+			{/* Acoes a esquerda, pontos no centro e setas a direita, na mesma fileira. */}
+			<div
+				className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2"
+				data-testid="carrossel-controles"
+			>
+				<div className="flex items-center gap-2 justify-self-start" data-testid="carrossel-acoes">
+					{acoes}
+				</div>
 
-				<button
-					type="button"
-					onClick={() => irPara(indice + 1)}
-					disabled={indice === total - 1}
-					aria-label="Proxima pagina"
-					className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-zinc-400 text-[var(--foreground)] transition hover:border-[var(--purple)] disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-600"
-					data-testid="carrossel-proxima"
-				>
-					<HiChevronRight aria-hidden className="h-5 w-5" />
-				</button>
-			</div>
-
-			{/* Pontos: mostram o tamanho do zine e dao um alvo direto por pagina. */}
-			<div className="flex flex-wrap items-center justify-center gap-3">
-				{acoes ? (
-					<div className="flex items-center gap-2" data-testid="carrossel-acoes">
-						{acoes}
-					</div>
-				) : null}
-
-				<div className="flex flex-wrap items-center justify-center gap-2">
+				<div className="flex flex-wrap items-center justify-center gap-2 justify-self-center">
 					{pages.map((nome, posicao) => (
 						<button
 							key={posicao}
@@ -242,6 +219,30 @@ export default function CarrosselDoZine({ label, pages, acoes, children }: Props
 							data-testid="carrossel-ponto"
 						/>
 					))}
+				</div>
+
+				<div className="flex items-center gap-2 justify-self-end">
+					<button
+						type="button"
+						onClick={() => irPara(indice - 1)}
+						disabled={indice === 0}
+						aria-label="Pagina anterior"
+						className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-zinc-400 text-[var(--foreground)] transition hover:border-[var(--purple)] disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-600"
+						data-testid="carrossel-anterior"
+					>
+						<HiChevronLeft aria-hidden className="h-5 w-5" />
+					</button>
+
+					<button
+						type="button"
+						onClick={() => irPara(indice + 1)}
+						disabled={indice === total - 1}
+						aria-label="Proxima pagina"
+						className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-zinc-400 text-[var(--foreground)] transition hover:border-[var(--purple)] disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-600"
+						data-testid="carrossel-proxima"
+					>
+						<HiChevronRight aria-hidden className="h-5 w-5" />
+					</button>
 				</div>
 			</div>
 		</div>

@@ -30,6 +30,8 @@ type Props = {
 	imageAlt?: string | null;
 	/** Ajuste de tamanho; o padrao ocupa a largura disponivel. */
 	className?: string;
+	/** Remove a borda inferior para o desenho encostar nos controles da leitura. */
+	semBordaInferior?: boolean;
 };
 
 /**
@@ -49,6 +51,7 @@ export default function PaginaDesenhada({
 	imageUrl = null,
 	imageAlt: imageAltProp = null,
 	className = "w-full",
+	semBordaInferior = false,
 }: Props): JSX.Element {
 	const recorteId = useId();
 	const fallbackUrl = imageUrl ?? (image?.assetId ? resolveImageUrl(image.assetId, zineId) : null);
@@ -59,7 +62,7 @@ export default function PaginaDesenhada({
 			viewBox={`0 0 ${layout.width} ${layout.height}`}
 			role="img"
 			aria-label={imageAlt?.trim() ? `${label}. ${imageAlt.trim()}` : label}
-			className={`${className} rounded-lg border border-zinc-400 bg-white dark:border-zinc-600`}
+			className={`${className} rounded-lg border border-zinc-400 bg-white dark:border-zinc-600 ${semBordaInferior ? "border-b-0" : ""}`}
 		>
 			{layout.background ? (
 				<rect

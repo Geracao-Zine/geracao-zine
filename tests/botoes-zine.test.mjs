@@ -162,17 +162,18 @@ test("o coracao fica no rodape inferior esquerdo do card", () => {
 });
 
 test("o coracao da leitura fica a esquerda dos pontos de pagina", () => {
-        const setas = carrossel.indexOf('data-testid="carrossel-proxima"');
-        const pontos = carrossel.indexOf("{/* Pontos:", setas);
-        const acoes = carrossel.indexOf("{acoes ? (", pontos);
-        const primeiroPonto = carrossel.indexOf('data-testid="carrossel-ponto"', pontos);
+        const controles = carrossel.indexOf('data-testid="carrossel-controles"');
+        const acoes = carrossel.indexOf('data-testid="carrossel-acoes"', controles);
+        const primeiroPonto = carrossel.indexOf('data-testid="carrossel-ponto"', controles);
+        const setas = carrossel.indexOf('data-testid="carrossel-anterior"', controles);
 
         assert.match(detalhe, /acoes=\{/);
         assert.match(detalhe, /<BotaoFavoritar/);
         assert.match(detalhe, /<BotaoCompartilhar/);
-        assert.ok(setas > -1 && pontos > setas, "os pontos vem depois das setas");
-        assert.ok(acoes > pontos, "as acoes nao ficam junto das setas");
-        assert.ok(acoes < primeiroPonto, "as acoes ficam a esquerda dos pontos");
+        assert.ok(controles > -1, "a fileira unica precisa existir");
+        assert.ok(acoes > controles, "as acoes ficam na fileira unica");
+        assert.ok(primeiroPonto > acoes, "os pontos ficam depois das acoes");
+        assert.ok(setas > primeiroPonto, "as setas ficam depois dos pontos");
 });
 
 test("o card da lista tambem oferece compartilhar ao lado do coracao", () => {

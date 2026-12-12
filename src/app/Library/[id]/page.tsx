@@ -265,6 +265,7 @@ function LeituraDoZine({
                                         font={pagina.font}
                                         image={pagina.image}
                                         zineId={zineId}
+                                        semBordaInferior
                                 />
                         ))}
                 </CarrosselDoZine>
