@@ -39,6 +39,17 @@ test("a lista remove o zine so depois do 204 da API", () => {
         assert.match(pagina, /filter\(\(item\) => item\.id !== zine\.id\)/);
 });
 
+test("os cards de meus zines tem o mesmo tamanho dos da biblioteca", () => {
+        assert.match(
+                pagina,
+                /<div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">/,
+        );
+        assert.ok(
+                !pagina.includes('aba === "meus" ? "sm:grid-cols-2 md:grid-cols-3"'),
+                "a aba Meus nao pode ter uma grade propria",
+        );
+});
+
 test("o estado vazio de meus zines convida a criar o primeiro", () => {
         assert.match(pagina, /aba === "meus"/);
         assert.match(pagina, /href="\/Create"/);

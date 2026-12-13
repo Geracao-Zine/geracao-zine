@@ -381,7 +381,7 @@ function BibliotecaConteudo(): JSX.Element {
                                         </button>
                                 </div>
                         ) : (
-                                <div className={`grid gap-4 sm:gap-6 ${aba === "meus" ? "sm:grid-cols-2 md:grid-cols-3" : "grid-cols-2 md:grid-cols-3 lg:grid-cols-4"}`}>
+                                <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
                                         {visiveis.map((zine) => (
                                                 <ZineCard
                                                         key={zine.id}
