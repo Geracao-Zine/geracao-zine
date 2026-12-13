@@ -57,7 +57,8 @@ test("a home carrega a biblioteca publica, os zines da conta e os favoritos", ()
 test("a aba mora na URL para link e historico continuarem funcionando", () => {
         assert.match(biblioteca, /useSearchParams\(\)/);
         assert.match(biblioteca, /isAba\(abaDaUrl\) \? abaDaUrl : "biblioteca"/);
-        assert.match(biblioteca, /`\/\?aba=\$\{proxima\}#biblioteca`/);
+        assert.match(biblioteca, /`\$\{caminho\}\?aba=\$\{proxima\}#biblioteca`/);
+        assert.match(biblioteca, /`\$\{caminho\}#biblioteca`/);
         assert.match(
                 biblioteca,
                 /<Suspense/,

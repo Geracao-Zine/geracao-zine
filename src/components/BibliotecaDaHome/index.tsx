@@ -79,10 +79,12 @@ function BibliotecaConteudo(): JSX.Element {
         const setAba = useCallback(
                 (proxima: Aba): void => {
                         const destino =
-                                proxima === "biblioteca" ? "/#biblioteca" : `/?aba=${proxima}#biblioteca`;
+                                proxima === "biblioteca"
+                                        ? `${caminho}#biblioteca`
+                                        : `${caminho}?aba=${proxima}#biblioteca`;
                         roteador.replace(destino, { scroll: false });
                 },
-                [roteador]
+                [caminho, roteador]
         );
         const [zines, setZines] = useState<ZineDaConta[]>([]);
         const [termo, setTermo] = useState("");

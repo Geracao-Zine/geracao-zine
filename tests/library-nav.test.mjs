@@ -41,6 +41,14 @@ test("a home desenha as secoes dentro da biblioteca", () => {
         assert.ok(!menu.includes("href"), "as abas trocam a lista, nao navegam para outra rota");
 });
 
+test("trocar de aba preserva a rota atual", () => {
+        assert.match(
+                biblioteca,
+                /proxima === "biblioteca"\s*\? `\$\{caminho\}#biblioteca`\s*: `\$\{caminho\}\?aba=\$\{proxima\}#biblioteca`/,
+        );
+        assert.ok(!biblioteca.includes('"/?aba='), "a aba nao pode voltar para a home");
+});
+
 test("as abas da conta somem para quem nao entrou", () => {
         assert.match(menu, /const DA_CONTA: readonly Aba\[\] = \["meus", "favoritos"\]/);
         assert.match(menu, /export function ehDaConta\(aba: Aba\): boolean/);
