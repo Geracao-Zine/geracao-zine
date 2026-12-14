@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { HiOutlinePencil } from "react-icons/hi2";
 import type { JSX, ReactNode } from "react";
 import { useCallback, useEffect, useState } from "react";
 import BotaoCompartilhar from "@/components/BotaoCompartilhar";
@@ -154,9 +155,12 @@ export default function LerZinePage(): JSX.Element {
                                         {zine.mine ? (
                                                 <Link
                                                         href={`/Editor?zine=${zine.id}`}
-                                                        className="rounded-md bg-[var(--purple-dark)] px-4 py-2 text-sm font-medium text-white"
+                                                        title={`Editar ${zine.title}`}
+                                                        aria-label={`Editar ${zine.title}`}
+                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-[var(--purple-dark)] text-white transition hover:opacity-90"
+                                                        data-testid="editar-zine"
                                                 >
-                                                        Editar
+                                                        <HiOutlinePencil aria-hidden className="h-5 w-5" />
                                                 </Link>
                                         ) : null}
                                 </div>

@@ -144,6 +144,15 @@ export default function ZineCard({
 					</div>
 				</div>
 
+				{zine.mine ? (
+					<Link
+						href={`/Library/${zine.id}`}
+						aria-label={`Visualizar ${zine.title}`}
+						title={`Visualizar ${zine.title}`}
+						className="absolute inset-0 z-10 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--purple-dark)]"
+						data-testid="capa-abrir-zine"
+					/>
+				) : null}
 			</div>
 
 			<div className="mb-2 flex flex-wrap items-center gap-2">

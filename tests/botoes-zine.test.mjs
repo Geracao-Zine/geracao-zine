@@ -176,6 +176,14 @@ test("o coracao da leitura fica a esquerda dos pontos de pagina", () => {
         assert.ok(setas > primeiroPonto, "as setas ficam depois dos pontos");
 });
 
+test("o dono abre a leitura pela capa e edita pelo lapis", () => {
+        assert.match(card, /data-testid="capa-abrir-zine"/);
+        assert.match(detalhe, /HiOutlinePencil/);
+        assert.match(detalhe, /data-testid="editar-zine"/);
+        assert.match(detalhe, /title=\{`Editar \$\{zine\.title\}`\}/);
+        assert.ok(!/>\s*Editar\s*</.test(detalhe), "o botao de editar nao pode ter texto");
+});
+
 test("o card da lista tambem oferece compartilhar ao lado do coracao", () => {
         const rodape = card.indexOf('className="relative z-10 flex flex-wrap items-center mt-auto gap-2"');
         const coracao = card.indexOf("<BotaoFavoritar", rodape);

@@ -45,11 +45,17 @@ test("o link esticado mostra o foco do teclado", () => {
 	assert.match(card, /focus-visible:outline-\[var\(--purple-dark\)\]/);
 });
 
-test("o card do dono nao vira area de clique", () => {
-	// O dono tem editar, visibilidade e excluir na fileira; um link por cima
-	// engoliria os cliques.
+test("o card do dono abre a leitura pela capa", () => {
+	// O card inteiro continua sem link para nao engolir os controles; a capa
+	// ganhou um link proprio para a leitura.
+	const capa = card.indexOf('data-testid="miniatura-capa"');
+	const linkCapa = card.indexOf('data-testid="capa-abrir-zine"', capa);
+	const controles = card.indexOf('data-testid="editar-zine"', capa);
+
 	assert.match(card, /const abrivel = !zine\.mine;/);
-	assert.match(card, /\{zine\.mine \? \(/);
+	assert.match(card, /data-testid="capa-abrir-zine"/);
+	assert.match(card, /aria-label=\{`Visualizar \$\{zine\.title\}`\}/);
+	assert.ok(linkCapa > capa && linkCapa < controles, "a capa abre antes dos controles");
 	assert.match(card, /data-testid="editar-zine"/);
 	assert.match(card, /data-testid="alternar-visibilidade"/);
 });
