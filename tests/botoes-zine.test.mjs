@@ -150,7 +150,7 @@ test("a tela de leitura troca o Voltar de texto pela seta no topo", () => {
 });
 
 test("o coracao fica no rodape inferior esquerdo do card", () => {
-        const rodape = card.indexOf('className="mt-auto flex flex-wrap items-end justify-between gap-3"');
+        const rodape = card.indexOf('className="relative z-10 flex flex-wrap items-center mt-auto gap-2"');
         const coracao = card.indexOf("<BotaoFavoritar");
         const total = card.indexOf("total={zine.likesCount}");
 
@@ -177,7 +177,7 @@ test("o coracao da leitura fica a esquerda dos pontos de pagina", () => {
 });
 
 test("o card da lista tambem oferece compartilhar ao lado do coracao", () => {
-        const rodape = card.indexOf('className="mt-auto flex flex-wrap items-end justify-between gap-3"');
+        const rodape = card.indexOf('className="relative z-10 flex flex-wrap items-center mt-auto gap-2"');
         const coracao = card.indexOf("<BotaoFavoritar", rodape);
         const compartilhar = card.indexOf("<BotaoCompartilhar", rodape);
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { JSX } from "react";
-import { HiOutlineEye, HiOutlineEyeSlash, HiOutlinePencil } from "react-icons/hi2";
+import { HiOutlineEye, HiOutlineEyeSlash, HiOutlinePencil, HiOutlineTrash } from "react-icons/hi2";
 import BotaoCompartilhar from "@/components/BotaoCompartilhar";
 import BotaoFavoritar from "@/components/BotaoFavoritar";
 import Curtidas from "@/components/Curtidas";
@@ -196,36 +196,34 @@ export default function ZineCard({
 				</span>
 			) : null}
 
-			<div className="mt-auto flex flex-wrap items-end justify-between gap-3">
-				<div className="relative z-10 flex flex-wrap items-center gap-2">
-					{favoritavel ? (
-						<BotaoFavoritar
-							favoritado={zine.favorited}
-							disabled={ocupado}
-							total={zine.likesCount}
-							onToggle={() => onFavoritar?.(zine)}
-						/>
-					) : (
-						<Curtidas total={zine.likesCount} compacto />
-					)}
-					<BotaoCompartilhar
-						zineId={zine.id}
-						titulo={zine.title}
-						autor={zine.author.name}
-						publico={publico}
+			<div className="relative z-10 flex flex-wrap items-center mt-auto gap-2">
+				{favoritavel ? (
+					<BotaoFavoritar
+						favoritado={zine.favorited}
+						disabled={ocupado}
+						total={zine.likesCount}
+						onToggle={() => onFavoritar?.(zine)}
 					/>
-				</div>
+				) : (
+					<Curtidas total={zine.likesCount} compacto />
+				)}
+				<BotaoCompartilhar
+					zineId={zine.id}
+					titulo={zine.title}
+					autor={zine.author.name}
+					publico={publico}
+				/>
 
 				{zine.mine ? (
-					<div className="flex flex-wrap items-center gap-2">
+					<div className="flex shrink-0 items-center gap-1">
 						<Link
 							href={`/Editor?zine=${zine.id}`}
 							title={`Editar ${zine.title}`}
 							aria-label={`Editar ${zine.title}`}
-							className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-[var(--purple-dark)] text-white transition hover:opacity-90"
+							className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[var(--purple-dark)] text-white transition hover:opacity-90"
 							data-testid="editar-zine"
 						>
-							<HiOutlinePencil aria-hidden className="h-5 w-5" />
+							<HiOutlinePencil aria-hidden className="h-4 w-4" />
 						</Link>
 
 						{onVisibilidade ? (
@@ -235,13 +233,13 @@ export default function ZineCard({
 								disabled={ocupado}
 								title={publico ? "Privatizar" : "Publicar"}
 								aria-label={publico ? `Privatizar ${zine.title}` : `Publicar ${zine.title}`}
-								className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-zinc-400 text-[var(--foreground)] transition hover:border-[var(--purple)] disabled:opacity-50 dark:border-zinc-600"
+								className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-zinc-400 text-[var(--foreground)] transition hover:border-[var(--purple)] disabled:opacity-50 dark:border-zinc-600"
 								data-testid="alternar-visibilidade"
 							>
 								{publico ? (
-									<HiOutlineEyeSlash aria-hidden className="h-5 w-5" />
+									<HiOutlineEyeSlash aria-hidden className="h-4 w-4" />
 								) : (
-									<HiOutlineEye aria-hidden className="h-5 w-5" />
+									<HiOutlineEye aria-hidden className="h-4 w-4" />
 								)}
 							</button>
 						) : null}
@@ -251,14 +249,15 @@ export default function ZineCard({
 								type="button"
 								onClick={() => onExcluir(zine)}
 								disabled={ocupado}
+								title={`Excluir ${zine.title}`}
 								aria-label={`Excluir ${zine.title}`}
-								className="rounded-md border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/40"
+								className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-red-300 text-red-700 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/40"
 								data-testid="excluir-zine"
 							>
-								Excluir
+								<HiOutlineTrash aria-hidden className="h-4 w-4" />
 							</button>
 						) : null}
-				</div>
+					</div>
 				) : null}
 			</div>
 		</article>

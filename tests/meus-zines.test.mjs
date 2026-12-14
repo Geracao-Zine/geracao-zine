@@ -50,6 +50,19 @@ test("os cards de meus zines tem o mesmo tamanho dos da biblioteca", () => {
         );
 });
 
+test("excluir usa lixeira e as acoes do dono ficam na fileira de curtir", () => {
+        const rodape = card.indexOf('className="relative z-10 flex flex-wrap items-center mt-auto gap-2"');
+        const compartilhar = card.indexOf("<BotaoCompartilhar", rodape);
+        const acoes = card.indexOf('className="flex shrink-0 items-center gap-1"', compartilhar);
+
+        assert.match(card, /HiOutlineTrash/);
+        assert.match(card, /data-testid="excluir-zine"/);
+        assert.ok(acoes > compartilhar, "as acoes do dono precisam ficar na mesma fileira do compartilhar");
+        assert.match(card, /inline-flex h-7 w-7 items-center justify-center/);
+        assert.match(card, /HiOutlineTrash aria-hidden className="h-4 w-4"/);
+        assert.ok(!/>\s*Excluir\s*</.test(card), "o botao de excluir nao pode ter texto");
+});
+
 test("editar e publicar/privatizar usam icones com title", () => {
         assert.match(card, /HiOutlinePencil/);
         assert.match(card, /title=\{`Editar \$\{zine\.title\}`\}/);
