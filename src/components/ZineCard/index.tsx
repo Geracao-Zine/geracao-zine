@@ -19,7 +19,7 @@ import { draftDoZine, type ZineDaConta } from "@/lib/zines/client";
 type Props = {
 	zine: ZineDaConta;
 	/** Mostra o botao de visibilidade; so o dono recebe. */
-	onVisibilidade?: (zine: ZineDaConta, visibility: "private" | "public") => void;
+	onVisibilidade?: (zine: ZineDaConta, visibility: "private" | "public") => Promise<boolean> | void;
 	/** Mostra o botao de excluir; so o dono recebe. */
 	onExcluir?: (zine: ZineDaConta) => void;
 	onFavoritar?: (zine: ZineDaConta) => void;
@@ -78,6 +78,12 @@ export default function ZineCard({
 			? `/Perfil/${zine.author.id}`
 			: null;
 	const publico = zine.visibility === "public";
+	// Compartilhar um zine privado so faz sentido depois de publicar: o link
+	// privado responde 404 para quem recebe.
+	const publicarParaCompartilhar =
+		zine.mine && !publico && onVisibilidade
+			? async (): Promise<boolean> => (await onVisibilidade(zine, "public")) === true
+			: undefined;
 	// O dono nao favorita o proprio zine; no lugar do botao fica so a contagem.
 	const favoritavel = !zine.mine && Boolean(onFavoritar);
 	// Quem nao escreveu abre o zine clicando em qualquer ponto do card. O dono
@@ -221,6 +227,7 @@ export default function ZineCard({
 					titulo={zine.title}
 					autor={zine.author.name}
 					publico={publico}
+					onPublicar={publicarParaCompartilhar}
 				/>
 
 				{zine.mine ? (

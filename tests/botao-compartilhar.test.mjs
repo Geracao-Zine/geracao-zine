@@ -13,6 +13,7 @@ function ler(rel) {
 }
 
 const botao = ler("src/components/BotaoCompartilhar/index.tsx");
+const card = ler("src/components/ZineCard/index.tsx");
 const detalhe = ler("src/app/Library/[id]/page.tsx");
 
 const URL_DO_ZINE = "https://geracao-zine.test/Library/abc";
@@ -70,13 +71,26 @@ test("o compartilhar nao tem circulo em volta", () => {
         assert.ok(!botao.includes("hover:border-[var(--purple)]"), "o contorno no hover voltou");
 });
 
-test("zine privado nao oferece o link", () => {
-        // A tela abre zine privado para o dono, mas o link responde 404 para quem
-        // recebe: compartilhar ali mandaria a pessoa para um erro.
-        assert.match(botao, /disabled=\{!publico \|\| ocupado\}/);
-        assert.match(botao, /const rotulo = publico \? ROTULO_COMPARTILHAR : ROTULO_PRIVADO/);
-        // Desabilitado nao recebe ponteiro: o span segura a dica.
+test("zine privado sem publicacao continua sem link", () => {
+        // O link privado responde 404 para quem recebe. Sem um caminho de
+        // publicacao, o botao fica desabilitado.
+        assert.match(botao, /const podeCompartilhar = publico \|\| Boolean\(onPublicar\)/);
+        assert.match(botao, /const rotulo = podeCompartilhar \? ROTULO_COMPARTILHAR : ROTULO_PRIVADO/);
+        assert.match(botao, /disabled=\{!podeCompartilhar \|\| ocupado\}/);
         assert.match(botao, /<span className=\{[^}]*"inline-flex cursor-not-allowed"\}/);
+});
+
+test("o dono publica antes de compartilhar um zine privado", () => {
+        assert.match(botao, /onPublicar\?: \(\) => Promise<boolean>/);
+        assert.match(botao, /if \(!publico\) \{/);
+        assert.match(botao, /const publicado = await onPublicar\?\.\(\)/);
+        assert.match(botao, /if \(!publicado\) \{/);
+});
+
+test("a listagem e o detalhe ligam o dono ao compartilhar", () => {
+        assert.match(card, /onPublicar=\{publicarParaCompartilhar\}/);
+        assert.match(detalhe, /onPublicar=\{/);
+        assert.match(detalhe, /zine\.mine && zine\.visibility !== "public"/);
 });
 
 test("a tela de leitura monta o botao junto dos controles do carrossel", () => {

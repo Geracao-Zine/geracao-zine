@@ -6,6 +6,7 @@ import { HiOutlinePencil } from "react-icons/hi2";
 import type { JSX, ReactNode } from "react";
 import { useCallback, useEffect, useState } from "react";
 import BotaoCompartilhar from "@/components/BotaoCompartilhar";
+import { useConfirmar } from "@/components/Confirmar";
 import BotaoFavoritar from "@/components/BotaoFavoritar";
 import AvisoLogin from "@/components/AvisoLogin";
 import BotaoVoltar from "@/components/BotaoVoltar";
@@ -17,6 +18,7 @@ import { usePaginasDoZine } from "@/hooks/usePaginasDoZine";
 import { COVER_PAGE_ID, poemPages, type ZineDraft } from "@/domain";
 import {
         alternarFavorito,
+        definirVisibilidade,
         draftDoZine,
         obterZine,
         type ZineDaConta,
@@ -31,6 +33,7 @@ type Estado =
 export default function LerZinePage(): JSX.Element {
         const { id } = useParams<{ id: string }>();
         const { sessao } = useSession();
+        const confirmar = useConfirmar();
         const [estado, setEstado] = useState<Estado>({ fase: "carregando" });
         const [ocupado, setOcupado] = useState(false);
         const [aviso, setAviso] = useState<string | null>(null);
@@ -112,6 +115,49 @@ export default function LerZinePage(): JSX.Element {
                 });
         }, [estado, sessao.status]);
 
+        const publicarParaCompartilhar = useCallback(async (): Promise<boolean> => {
+                if (estado.fase !== "pronto") {
+                        return false;
+                }
+
+                const confirmado = await confirmar({
+                        titulo: `Divulgar “${estado.zine.title}” na biblioteca pública?`,
+                        descricao: "Qualquer pessoa com o link vai poder ler.",
+                        confirmar: "Divulgar",
+                });
+
+                if (!confirmado) {
+                        return false;
+                }
+
+                setOcupado(true);
+                setAviso(null);
+
+                const resultado = await definirVisibilidade(estado.zine.id, "public");
+
+                setOcupado(false);
+
+                if (!resultado.ok) {
+                        setAviso(resultado.motivo);
+                        return false;
+                }
+
+                setEstado((atual) =>
+                        atual.fase === "pronto"
+                                ? {
+                                                ...atual,
+                                                zine: {
+                                                        ...atual.zine,
+                                                        visibility: resultado.zine.visibility,
+                                                        slug: resultado.zine.slug,
+                                                },
+                                        }
+                                : atual
+                );
+
+                return true;
+        }, [confirmar, estado]);
+
         if (estado.fase === "carregando") {
                 return (
                         <main className="min-h-[var(--altura-conteudo)] px-6 py-20">
@@ -192,6 +238,11 @@ export default function LerZinePage(): JSX.Element {
                                                                 titulo={zine.title}
                                                                 autor={zine.author.name}
                                                                 publico={zine.visibility === "public"}
+                                                                onPublicar={
+                                                                        zine.mine && zine.visibility !== "public"
+                                                                                ? publicarParaCompartilhar
+                                                                                : undefined
+                                                                }
                                                         />
                                                 </>
                                         }

@@ -217,7 +217,7 @@ function BibliotecaConteudo(): JSX.Element {
         }, [aba, sessao.status]);
 
         const mudarVisibilidade = useCallback(
-                async (zine: ZineDaConta, visibility: "private" | "public"): Promise<void> => {
+                async (zine: ZineDaConta, visibility: "private" | "public"): Promise<boolean> => {
                         // Divulgar tira o zine do privado e o poe na biblioteca de todo
                         // mundo, com link proprio. Voltar a privar nao desfaz uma copia
                         // ja vista, entao a confirmacao vem antes de publicar.
@@ -229,31 +229,33 @@ function BibliotecaConteudo(): JSX.Element {
                                 });
 
                                 if (!confirmado) {
-                                        return;
+                                        return false;
                                 }
                         }
 
                         setOcupado(zine.id);
                         setErro(null);
 
-                        void definirVisibilidade(zine.id, visibility).then((resultado) => {
-                                setOcupado(null);
+                        const resultado = await definirVisibilidade(zine.id, visibility);
 
-                                if (!resultado.ok) {
-                                        setErro(resultado.motivo);
-                                        return;
-                                }
+                        setOcupado(null);
 
-                                const atualizado = resultado.zine;
+                        if (!resultado.ok) {
+                                setErro(resultado.motivo);
+                                return false;
+                        }
 
-                                setZines((atuais) =>
-                                        atuais.map((item) =>
-                                                item.id === atualizado.id
-                                                        ? { ...item, visibility: atualizado.visibility, slug: atualizado.slug }
-                                                        : item
-                                        )
-                                );
-                        });
+                        const atualizado = resultado.zine;
+
+                        setZines((atuais) =>
+                                atuais.map((item) =>
+                                        item.id === atualizado.id
+                                                ? { ...item, visibility: atualizado.visibility, slug: atualizado.slug }
+                                                : item
+                                )
+                        );
+
+                        return true;
                 },
                 [confirmar]
         );

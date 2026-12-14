@@ -13,6 +13,8 @@ type Props = {
         autor: string | null;
         /** Zine privado so abre para o dono: o link daria 404 para quem recebe. */
         publico: boolean;
+        /** Publica o zine antes de compartilhar. Sem isso, zine privado fica desabilitado. */
+        onPublicar?: () => Promise<boolean>;
 };
 
 export const ROTULO_COMPARTILHAR = "Compartilhar Zine";
@@ -54,10 +56,16 @@ function copiarSemClipboard(url: string): boolean {
  * navegadores de desktop), cai na copia da url, que e o que a folha faria de
  * mais util naquele contexto.
  *
- * Zine privado fica desabilitado em vez de escondido: o botao some do lugar
- * comum sem explicacao, e o link que ele geraria responde 404 para quem recebe.
+ * Zine privado sem caminho de publicacao fica desabilitado em vez de escondido:
+ * o botao some do lugar comum sem explicacao, e o link responderia 404.
  */
-export default function BotaoCompartilhar({ zineId, titulo, autor, publico }: Props): JSX.Element {
+export default function BotaoCompartilhar({
+        zineId,
+        titulo,
+        autor,
+        publico,
+        onPublicar,
+}: Props): JSX.Element {
         const [ocupado, setOcupado] = useState(false);
 
         const compartilhar = useCallback(async (): Promise<void> => {
@@ -67,6 +75,14 @@ export default function BotaoCompartilhar({ zineId, titulo, autor, publico }: Pr
                 setOcupado(true);
 
                 try {
+                        if (!publico) {
+                                const publicado = await onPublicar?.();
+
+                                if (!publicado) {
+                                        return;
+                                }
+                        }
+
                         if (typeof navigator.share === "function") {
                                 await navigator.share(dados);
                                 return;
@@ -93,17 +109,18 @@ export default function BotaoCompartilhar({ zineId, titulo, autor, publico }: Pr
                 } finally {
                         setOcupado(false);
                 }
-        }, [autor, titulo, zineId]);
+        }, [autor, onPublicar, publico, titulo, zineId]);
 
-        const rotulo = publico ? ROTULO_COMPARTILHAR : ROTULO_PRIVADO;
+        const podeCompartilhar = publico || Boolean(onPublicar);
+        const rotulo = podeCompartilhar ? ROTULO_COMPARTILHAR : ROTULO_PRIVADO;
 
         return (
                 <Dica rotulo={rotulo}>
                         {/* Botao desabilitado nao recebe ponteiro: o span segura a dica. */}
-                        <span className={publico && !ocupado ? "inline-flex" : "inline-flex cursor-not-allowed"}>
+                        <span className={podeCompartilhar && !ocupado ? "inline-flex" : "inline-flex cursor-not-allowed"}>
                                 <button
                                         type="button"
-                                        disabled={!publico || ocupado}
+                                        disabled={!podeCompartilhar || ocupado}
                                         aria-label={rotulo}
                                         onClick={() => void compartilhar()}
                                         className="

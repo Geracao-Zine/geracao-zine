@@ -50,6 +50,14 @@ test("os cards de meus zines tem o mesmo tamanho dos da biblioteca", () => {
         );
 });
 
+test("compartilhar um zine privado publica antes", () => {
+        assert.match(card, /zine\.mine && !publico && onVisibilidade/);
+        assert.match(card, /onPublicar=\{publicarParaCompartilhar\}/);
+        assert.match(pagina, /Promise<boolean>/);
+        assert.match(pagina, /const resultado = await definirVisibilidade/);
+        assert.match(pagina, /return true;/);
+});
+
 test("excluir usa lixeira e as acoes do dono ficam na fileira de curtir", () => {
         const rodape = card.indexOf('className="relative z-10 flex flex-wrap items-center mt-auto gap-2"');
         const compartilhar = card.indexOf("<BotaoCompartilhar", rodape);
