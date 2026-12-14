@@ -50,6 +50,15 @@ test("os cards de meus zines tem o mesmo tamanho dos da biblioteca", () => {
         );
 });
 
+test("editar e publicar/privatizar usam icones com title", () => {
+        assert.match(card, /HiOutlinePencil/);
+        assert.match(card, /title=\{`Editar \$\{zine\.title\}`\}/);
+        assert.match(card, /title=\{publico \? "Privatizar" : "Publicar"\}/);
+        assert.match(card, /HiOutlineEyeSlash/);
+        assert.match(card, /HiOutlineEye/);
+        assert.ok(!/>\s*Editar\s*</.test(card), "o botao de editar nao pode ter texto");
+});
+
 test("o estado vazio de meus zines convida a criar o primeiro", () => {
         assert.match(pagina, /aba === "meus"/);
         assert.match(pagina, /href="\/Create"/);

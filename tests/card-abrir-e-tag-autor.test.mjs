@@ -46,11 +46,12 @@ test("o link esticado mostra o foco do teclado", () => {
 });
 
 test("o card do dono nao vira area de clique", () => {
-	// O dono tem "Editar" e o seletor na fileira; um link por cima engoliria
-	// os dois cliques.
+	// O dono tem editar, visibilidade e excluir na fileira; um link por cima
+	// engoliria os cliques.
 	assert.match(card, /const abrivel = !zine\.mine;/);
 	assert.match(card, /\{zine\.mine \? \(/);
-	assert.match(card, /<option value="private">Privado<\/option>/);
+	assert.match(card, /data-testid="editar-zine"/);
+	assert.match(card, /data-testid="alternar-visibilidade"/);
 });
 
 test("o coracao fica acima da camada de clique", () => {

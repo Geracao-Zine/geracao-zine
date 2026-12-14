@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { JSX } from "react";
+import { HiOutlineEye, HiOutlineEyeSlash, HiOutlinePencil } from "react-icons/hi2";
 import BotaoCompartilhar from "@/components/BotaoCompartilhar";
 import BotaoFavoritar from "@/components/BotaoFavoritar";
 import Curtidas from "@/components/Curtidas";
@@ -17,7 +18,7 @@ import { draftDoZine, type ZineDaConta } from "@/lib/zines/client";
 
 type Props = {
 	zine: ZineDaConta;
-	/** Mostra o seletor de visibilidade; so o dono recebe. */
+	/** Mostra o botao de visibilidade; so o dono recebe. */
 	onVisibilidade?: (zine: ZineDaConta, visibility: "private" | "public") => void;
 	/** Mostra o botao de excluir; so o dono recebe. */
 	onExcluir?: (zine: ZineDaConta) => void;
@@ -80,7 +81,7 @@ export default function ZineCard({
 	// O dono nao favorita o proprio zine; no lugar do botao fica so a contagem.
 	const favoritavel = !zine.mine && Boolean(onFavoritar);
 	// Quem nao escreveu abre o zine clicando em qualquer ponto do card. O dono
-	// nao: ali convivem "Editar", o seletor e "Excluir", que nao podem dividir
+	// nao: ali convivem editar, visibilidade e excluir, que nao podem dividir
 	// area com um link que levaria para a leitura.
 	const abrivel = !zine.mine;
 
@@ -219,34 +220,30 @@ export default function ZineCard({
 					<div className="flex flex-wrap items-center gap-2">
 						<Link
 							href={`/Editor?zine=${zine.id}`}
-							className="rounded-md bg-[var(--purple-dark)] px-3 py-1.5 text-sm font-medium text-white"
+							title={`Editar ${zine.title}`}
+							aria-label={`Editar ${zine.title}`}
+							className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-[var(--purple-dark)] text-white transition hover:opacity-90"
+							data-testid="editar-zine"
 						>
-							Editar
+							<HiOutlinePencil aria-hidden className="h-5 w-5" />
 						</Link>
 
 						{onVisibilidade ? (
-							<label className="flex items-center gap-2 text-sm text-[var(--foreground)]">
-								<span className="sr-only">
-									Visibilidade de {zine.title}
-								</span>
-								<select
-									value={zine.visibility}
-									disabled={ocupado}
-									onChange={(evento) =>
-										onVisibilidade(
-											zine,
-											evento.target.value === "public"
-												? "public"
-												: "private"
-										)
-									}
-									className="rounded-md border border-zinc-400 dark:border-zinc-600 bg-[var(--surface)] px-2 py-1.5 text-sm disabled:opacity-50"
-									data-testid="seletor-visibilidade"
-								>
-									<option value="private">Privado</option>
-									<option value="public">Publico</option>
-								</select>
-							</label>
+							<button
+								type="button"
+								onClick={() => onVisibilidade(zine, publico ? "private" : "public")}
+								disabled={ocupado}
+								title={publico ? "Privatizar" : "Publicar"}
+								aria-label={publico ? `Privatizar ${zine.title}` : `Publicar ${zine.title}`}
+								className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-zinc-400 text-[var(--foreground)] transition hover:border-[var(--purple)] disabled:opacity-50 dark:border-zinc-600"
+								data-testid="alternar-visibilidade"
+							>
+								{publico ? (
+									<HiOutlineEyeSlash aria-hidden className="h-5 w-5" />
+								) : (
+									<HiOutlineEye aria-hidden className="h-5 w-5" />
+								)}
+							</button>
 						) : null}
 
 						{onExcluir ? (

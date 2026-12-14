@@ -178,10 +178,12 @@ test("abrir o zine que este editor acabou de criar nao reabre do banco", () => {
         );
 });
 
-test("o seletor de visibilidade mostra estado, nao acao", () => {
+test("o botao de visibilidade mostra a acao, nao o estado", () => {
         const card = ler("src/components/ZineCard/index.tsx");
 
-        assert.match(card, /<option value="private">Privado<\/option>/);
-        assert.match(card, /<option value="public">Publico<\/option>/);
-        assert.doesNotMatch(card, /<option value="public">Divulgar<\/option>/, "o rotulo do valor selecionado precisa dizer onde o zine esta");
+        assert.match(card, /onVisibilidade\(zine, publico \? "private" : "public"\)/);
+        assert.match(card, /title=\{publico \? "Privatizar" : "Publicar"\}/);
+        assert.match(card, /HiOutlineEyeSlash/);
+        assert.match(card, /HiOutlineEye/);
+        assert.doesNotMatch(card, /<option value="private">/, "o seletor antigo nao pode sobrar");
 });
