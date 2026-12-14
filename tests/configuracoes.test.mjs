@@ -41,3 +41,25 @@ test("quem nao entrou recebe login em vez de uma tela vazia", () => {
         assert.match(configuracoes, /<BotaoEntrar \/>/);
         assert.match(configuracoes, /sessao\.status === "autenticado"/);
 });
+
+const editarPerfil = ler("src/app/Perfil/editar/page.tsx");
+
+test("o email fica readonly acima do perfil publico", () => {
+        assert.match(editarPerfil, /data-testid="campo-email"/);
+        assert.match(editarPerfil, /readOnly/);
+        assert.match(editarPerfil, /value=\{sessao\.status === "autenticado" \? sessao\.user\.email : ""\}/);
+
+        const email = editarPerfil.indexOf('data-testid="campo-email"');
+        const publico = editarPerfil.indexOf('data-testid="campo-publico"');
+
+        assert.ok(email > -1 && publico > email, "o email precisa vir antes do perfil publico");
+});
+
+test("o botao salvar fica no canto inferior direito", () => {
+        const salvar = editarPerfil.indexOf('data-testid="botao-salvar-perfil"');
+        const rodape = editarPerfil.lastIndexOf('<div className="flex justify-end">', salvar);
+
+        assert.ok(rodape > -1 && salvar > rodape, "o salvar precisa ficar no rodape alinhado a direita");
+        assert.equal(editarPerfil.split("sessao.user.email").length - 1, 1, "o email aparece uma vez so");
+        assert.doesNotMatch(editarPerfil, /<span[^>]*>\{sessao\.user\.email\}<\/span>/);
+});

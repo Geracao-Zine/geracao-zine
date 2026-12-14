@@ -186,6 +186,20 @@ export default function EditarPerfilPage(): JSX.Element {
 						<p className="text-xs text-[var(--muted)]">{bio.length}/280</p>
 					</div>
 
+					<div className="space-y-1.5">
+						<label className="text-sm font-semibold" htmlFor="perfil-email">
+							Email
+						</label>
+						<input
+							id="perfil-email"
+							type="email"
+							readOnly
+							className={`${CAMPO} cursor-not-allowed opacity-70`}
+							value={sessao.status === "autenticado" ? sessao.user.email : ""}
+							data-testid="campo-email"
+						/>
+					</div>
+
 					<label className="flex items-start gap-3 rounded-2xl border border-zinc-300 p-4 dark:border-zinc-700">
 						<input
 							type="checkbox"
@@ -209,7 +223,7 @@ export default function EditarPerfilPage(): JSX.Element {
 						</p>
 					) : null}
 
-					<div className="flex items-center gap-3">
+					<div className="flex justify-end">
 						<button
 							type="submit"
 							disabled={salvando}
@@ -218,9 +232,6 @@ export default function EditarPerfilPage(): JSX.Element {
 						>
 							{salvando ? "Salvando…" : "Salvar"}
 						</button>
-						{sessao.status === "autenticado" ? (
-							<span className="text-sm text-[var(--muted)]">{sessao.user.email}</span>
-						) : null}
 					</div>
 				</form>
 			</div>
