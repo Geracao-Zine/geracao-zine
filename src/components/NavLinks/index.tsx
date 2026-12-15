@@ -4,7 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { JSX } from "react";
 import type { IconType } from "react-icons";
-import { HiOutlineBookOpen, HiOutlineGift, HiOutlinePencilSquare } from "react-icons/hi2";
+import {
+        HiOutlineBookOpen,
+        HiOutlineBookmark,
+        HiOutlineGift,
+        HiOutlinePencilSquare,
+        HiOutlineRectangleStack,
+} from "react-icons/hi2";
 
 type Props = {
         onClick?: () => void;
@@ -13,6 +19,8 @@ type Props = {
          * `topo` desenha so os rotulos, como links da navbar.
          */
         variante?: "topo" | "menu";
+        /** Inclui Meus zines e Favoritos no menu de quem esta logado. */
+        conta?: boolean;
 };
 
 type Destino = {
@@ -25,7 +33,19 @@ const CRIAR: Destino = { href: "/Create", rotulo: "Criar meu Zine", icone: HiOut
 const BIBLIOTECA: Destino = { href: "/Library", rotulo: "Biblioteca", icone: HiOutlineBookOpen };
 const APOIE: Destino = { href: "/Support", rotulo: "Apoie", icone: HiOutlineGift };
 
+const MEUS_ZINES: Destino = {
+        href: "/Library?aba=meus",
+        rotulo: "Meus zines",
+        icone: HiOutlineRectangleStack,
+};
+const FAVORITOS: Destino = {
+        href: "/Library?aba=favoritos",
+        rotulo: "Favoritos",
+        icone: HiOutlineBookmark,
+};
+
 const DESTINOS: Destino[] = [CRIAR, BIBLIOTECA, APOIE];
+const DESTINOS_DA_CONTA: Destino[] = [MEUS_ZINES, FAVORITOS];
 
 function estaAtivo(caminho: string, href: string): boolean {
         // O editor e a continuacao de "Criar meu Zine": o item fica aceso durante
@@ -34,10 +54,10 @@ function estaAtivo(caminho: string, href: string): boolean {
 }
 
 /**
- * Destinos de navegacao do desktop. A barra inferior do celular tem os seus
- * proprios cinco destinos e nao usa este componente.
+ * Destinos de navegacao compartilhados pelo menu do desktop e pelo menu do
+ * celular. A variante `conta` acrescenta Meus zines e Favoritos.
  */
-export default function NavLinks({ onClick, variante = "topo" }: Props): JSX.Element {
+export default function NavLinks({ onClick, variante = "topo", conta = false }: Props): JSX.Element {
         const caminho = usePathname();
 
         if (variante === "menu") {
@@ -72,6 +92,37 @@ export default function NavLinks({ onClick, variante = "topo" }: Props): JSX.Ele
                                                 </Link>
                                         );
                                 })}
+
+                                {conta ? (
+                                        <>
+                                                <div className="my-1 border-t border-zinc-200 dark:border-zinc-700" />
+                                                <p className="mb-1 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--muted)]">
+                                                        Sua conta
+                                                </p>
+                                                {DESTINOS_DA_CONTA.map((destino) => {
+                                                        const Icone = destino.icone;
+
+                                                        return (
+                                                                <Link
+                                                                        key={destino.href}
+                                                                        href={destino.href}
+                                                                        onClick={onClick}
+                                                                        className="
+                                                                                flex items-center gap-3 rounded-xl px-3 py-2.5
+                                                                                text-base font-medium text-[var(--foreground)]
+                                                                                transition-colors hover:bg-zinc-900/5 dark:hover:bg-white/10
+                                                                        "
+                                                                >
+                                                                        <Icone
+                                                                                aria-hidden
+                                                                                className="h-5 w-5 shrink-0 text-[var(--muted)]"
+                                                                        />
+                                                                        {destino.rotulo}
+                                                                </Link>
+                                                        );
+                                                })}
+                                        </>
+                                ) : null}
                         </nav>
                 );
         }

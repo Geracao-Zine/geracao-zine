@@ -120,7 +120,7 @@ export default function MenuDoSiteDesktop(): JSX.Element {
                                                 >
                                                         Navegação
                                                 </p>
-                                                <NavLinks variante="menu" onClick={fechar} />
+                                                <NavLinks variante="menu" conta={autenticado} onClick={fechar} />
                                         </section>
 
                                         <div className={SEPARADOR} />

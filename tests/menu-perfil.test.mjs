@@ -31,13 +31,17 @@ test("o menu do site abre, fecha no Esc e fecha ao clicar fora", () => {
 });
 
 test("o menu do site repete as acoes do menu mobile", () => {
-        assert.match(menuDesktop, /<NavLinks variante="menu" onClick=\{fechar\} \/>/);
+        assert.match(menuDesktop, /<NavLinks variante="menu" conta=\{autenticado\} onClick=\{fechar\} \/>/);
         assert.match(menuDesktop, /href="\/Perfil\/editar"/);
         assert.match(menuDesktop, /Editar perfil/);
         assert.match(menuDesktop, /href="\/Configuracoes"/);
         assert.match(menuDesktop, /Configurações/);
         assert.match(menuDesktop, /\n\s*Sair\n/);
         assert.match(menuDesktop, /<ModalSair/);
+});
+
+test("o menu do site mostra Meus zines e Favoritos para quem entrou", () => {
+        assert.match(menuDesktop, /<NavLinks variante="menu" conta=\{autenticado\}/);
 });
 
 test("o menu do site mostra o login para quem esta deslogado", () => {

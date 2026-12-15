@@ -16,9 +16,11 @@ import {
 	LuX,
 } from "react-icons/lu";
 import logo from "@/assets/logo_transparente.png";
+import AvatarDoUsuario from "@/components/AvatarDoUsuario";
 import BotaoEntrar from "@/components/BotaoEntrar";
 import ModalSair from "@/components/BotaoEntrar/ModalSair";
 import MenuDoPerfil from "@/components/MenuDoPerfil";
+import NavLinks from "@/components/NavLinks";
 import { useSession } from "@/hooks/useSession";
 
 const ITEM = "group flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2 text-[0.7rem] transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] motion-safe:active:scale-95";
@@ -33,9 +35,9 @@ type Props = {
  * Barra de navegacao do celular.
  *
  * Cinco destinos fixos, no alcance do polegar: Inicio, Explorar, Criar, Salvos
- * (ou Apoie, sem conta) e Perfil. O Perfil abre a folha da conta, com login,
- * configuracoes e saida. A navegacao nao depende mais de um menu de hamburguer.
- * A partir de `md` a barra desaparece e a Navbar assume.
+ * (ou Apoie, sem conta) e Menu. O Menu mostra o avatar da conta e abre a folha
+ * com navegacao, perfil, configuracoes e saida, como o menu do desktop. A partir
+ * de `md` a barra desaparece e a Navbar assume.
  */
 function BarraInferiorConteudo({ abaAtual }: Props): JSX.Element {
 	const caminho = usePathname();
@@ -44,13 +46,15 @@ function BarraInferiorConteudo({ abaAtual }: Props): JSX.Element {
 	const [confirmandoSaida, setConfirmandoSaida] = useState(false);
 	const [saindo, setSaindo] = useState(false);
 	const autenticado = sessao.status === "autenticado";
+	const nomeDaConta =
+		sessao.status === "autenticado" ? sessao.user.name?.trim() || sessao.user.email : null;
 
 	const inicio = caminho === "/";
 	const explorar = caminho === "/Library" && abaAtual !== "favoritos";
 	const criar = caminho === "/Create" || caminho === "/Editor";
 	const salvos = caminho === "/Library" && abaAtual === "favoritos";
 	const apoie = caminho === "/Support";
-	const perfil = aberto || caminho.startsWith("/Perfil") || caminho === "/Configuracoes";
+	const menuAtivo = aberto || caminho.startsWith("/Perfil") || caminho === "/Configuracoes";
 
 	const confirmarSaida = useCallback(async (): Promise<void> => {
 		setSaindo(true);
@@ -145,10 +149,23 @@ function BarraInferiorConteudo({ abaAtual }: Props): JSX.Element {
 						onClick={() => setAberto(true)}
 						aria-expanded={aberto}
 						aria-controls="menu-conta"
-						className={`${ITEM} ${perfil ? ATIVO : INATIVO}`}
+						aria-label={nomeDaConta ? `Abrir menu de ${nomeDaConta}` : "Abrir menu"}
+						className={`${ITEM} ${menuAtivo ? ATIVO : INATIVO}`}
 					>
-						<LuUser aria-hidden className="h-6 w-6 shrink-0 transition-transform duration-200 motion-safe:group-hover:scale-110" strokeWidth={1.75} />
-						<span>Perfil</span>
+						{sessao.status === "autenticado" ? (
+							<AvatarDoUsuario
+								user={sessao.user}
+								className="h-6 w-6 text-[0.6rem] transition-transform duration-200 motion-safe:group-hover:scale-110"
+							/>
+						) : (
+							<span
+								aria-hidden="true"
+								className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-zinc-300 bg-[var(--accent-solid)] text-white transition-transform duration-200 motion-safe:group-hover:scale-110 dark:border-zinc-700"
+							>
+								<LuUser aria-hidden className="h-4 w-4" strokeWidth={1.75} />
+							</span>
+						)}
+						<span>Menu</span>
 					</button>
 				</div>
 			</nav>
@@ -158,7 +175,7 @@ function BarraInferiorConteudo({ abaAtual }: Props): JSX.Element {
 					id="menu-conta"
 					role="dialog"
 					aria-modal="true"
-					aria-label="Conta"
+					aria-label="Menu"
 					className="fixed inset-0 z-[60] flex flex-col bg-[var(--background)] text-[var(--foreground)] md:hidden"
 				>
 					{/* Cabecalho: marca, conta e o X. A conta fica aqui porque e o
@@ -185,6 +202,20 @@ function BarraInferiorConteudo({ abaAtual }: Props): JSX.Element {
 					</div>
 
 					<div className="flex-1 overflow-y-auto px-5 pt-2">
+						<section aria-labelledby="menu-mobile-navegacao" className="py-2">
+							<p
+								id="menu-mobile-navegacao"
+								className="mb-1 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--muted)]"
+							>
+								Navegação
+							</p>
+							<NavLinks
+								variante="menu"
+								conta={autenticado}
+								onClick={() => setAberto(false)}
+							/>
+						</section>
+
 						{sessao.status !== "autenticado" ? (
 							<section aria-label="Entrar na conta" className="py-4">
 								<BotaoEntrar onNavegar={() => setAberto(false)} />

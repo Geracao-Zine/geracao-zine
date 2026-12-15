@@ -25,10 +25,21 @@ test("o cabecalho do hamburguer tem marca, conta e o X, nesta ordem", () => {
         assert.ok(fechar > conta, "o X fecha o cabecalho");
 });
 
-test("a folha da conta mostra o perfil com foto", () => {
+test("a folha do menu mostra a navegacao e a conta", () => {
         assert.match(barra, /<MenuDoPerfil onNavegar=\{\(\) => setAberto\(false\)\} \/>/);
+        assert.match(barra, /<NavLinks/);
+        assert.match(barra, /variante="menu"/);
+        assert.match(barra, /conta=\{autenticado\}/);
         assert.match(navLinks, /variante\?: "topo" \| "menu"/);
-        assert.ok(!barra.includes("<NavLinks"), "a folha da conta nao repete a navegacao da barra");
+});
+
+test("o menu inclui Meus zines e Favoritos para quem entrou", () => {
+        assert.match(navLinks, /href: "\/Library\?aba=meus"/);
+        assert.match(navLinks, /rotulo: "Meus zines"/);
+        assert.match(navLinks, /href: "\/Library\?aba=favoritos"/);
+        assert.match(navLinks, /rotulo: "Favoritos"/);
+        assert.match(navLinks, /conta\?: boolean/);
+        assert.match(navLinks, /DESTINOS_DA_CONTA/);
 });
 
 test("configuracoes e sair ficam no rodape, fora da area rolavel", () => {

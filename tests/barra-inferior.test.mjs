@@ -20,7 +20,7 @@ test("a barra inferior tem os cinco destinos da imagem", () => {
         assert.match(barra, /aria-label="Navegacao principal"/);
         assert.match(barra, /grid h-full grid-cols-5/);
 
-        for (const rotulo of ["Início", "Explorar", "Criar", "Salvos", "Perfil"]) {
+        for (const rotulo of ["Início", "Explorar", "Criar", "Salvos", "Menu"]) {
                 assert.match(barra, new RegExp(`<span>${rotulo}</span>`), `falta ${rotulo}`);
         }
 
@@ -29,6 +29,7 @@ test("a barra inferior tem os cinco destinos da imagem", () => {
         assert.match(barra, /LuPlus/);
         assert.match(barra, /LuBookmark/);
         assert.match(barra, /LuUser/);
+        assert.match(barra, /AvatarDoUsuario/);
         assert.ok(!barra.includes("GrMenu"), "o hamburguer saiu da barra");
 });
 
@@ -91,11 +92,19 @@ test("a conta abre, fecha no Esc e e anunciada como dialogo", () => {
         assert.match(barra, /evento\.key === "Escape"/);
 });
 
-test("o perfil abre a folha da conta em vez de um menu de navegacao", () => {
-        assert.match(barra, /<LuUser/);
-        assert.match(barra, /<span>Perfil<\/span>/);
+test("o menu mobile usa avatar e abre a folha de navegacao", () => {
+        assert.match(barra, /<AvatarDoUsuario/);
+        assert.match(barra, /user=\{sessao\.user\}/);
+        assert.match(barra, /<span>Menu<\/span>/);
+        assert.match(barra, /<NavLinks/);
+        assert.match(barra, /variante="menu"/);
+        assert.match(barra, /conta=\{autenticado\}/);
         assert.match(barra, /<MenuDoPerfil onNavegar=\{\(\) => setAberto\(false\)\} \/>/);
-        assert.ok(!barra.includes("<NavLinks"), "a folha da conta nao repete a navegacao da barra");
+});
+
+test("sem conta, o item de menu usa um avatar generico", () => {
+        assert.match(barra, /sessao\.status === "autenticado" \? \(\s*<AvatarDoUsuario/);
+        assert.match(barra, /<LuUser aria-hidden className="h-4 w-4"/);
 });
 
 test("a barra usa icones lineares do Lucide com microinteracoes", () => {
