@@ -44,6 +44,15 @@ test("o menu do site mostra Meus zines e Favoritos para quem entrou", () => {
         assert.match(menuDesktop, /<NavLinks variante="menu" conta=\{autenticado\}/);
 });
 
+test("o menu do site segue a ordem perfil, navegacao, configuracoes e sair", () => {
+        const editar = menuDesktop.indexOf("Editar perfil");
+        const nav = menuDesktop.indexOf("<NavLinks");
+        const config = menuDesktop.indexOf('href="/Configuracoes"', nav);
+        const sair = menuDesktop.indexOf("Sair", config);
+
+        assert.ok(editar > -1 && nav > editar && config > nav && sair > config);
+});
+
 test("o menu do site mostra o login para quem esta deslogado", () => {
         assert.match(menuDesktop, /<BotaoEntrar onNavegar=\{fechar\} \/>/);
 });

@@ -113,18 +113,6 @@ export default function MenuDoSiteDesktop(): JSX.Element {
                                         aria-label="Menu do site"
                                         className="absolute right-0 top-full z-50 mt-2 max-h-[calc(100vh-5rem)] w-72 overflow-y-auto rounded-2xl border border-zinc-300 bg-[var(--surface)] p-1.5 shadow-xl dark:border-zinc-700"
                                 >
-                                        <section aria-labelledby="menu-do-site-navegacao" className="p-1.5">
-                                                <p
-                                                        id="menu-do-site-navegacao"
-                                                        className="mb-1 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--muted)]"
-                                                >
-                                                        Navegação
-                                                </p>
-                                                <NavLinks variante="menu" conta={autenticado} onClick={fechar} />
-                                        </section>
-
-                                        <div className={SEPARADOR} />
-
                                         {autenticado ? (
                                                 <section aria-label="Conta" className="p-1.5">
                                                         <Link
@@ -159,42 +147,61 @@ export default function MenuDoSiteDesktop(): JSX.Element {
                                                                 />
                                                                 Editar perfil
                                                         </Link>
-                                                        <Link
-                                                                href="/Configuracoes"
-                                                                role="menuitem"
-                                                                onClick={fechar}
-                                                                className={ITEM}
-                                                        >
-                                                                <HiOutlineCog6Tooth
-                                                                        aria-hidden
-                                                                        className="h-4 w-4 shrink-0 text-[var(--muted)]"
-                                                                />
-                                                                Configurações
-                                                        </Link>
-
-                                                        <div className={SEPARADOR} />
-
-                                                        <button
-                                                                type="button"
-                                                                role="menuitem"
-                                                                onClick={() => {
-                                                                        setAberto(false);
-                                                                        setConfirmandoSaida(true);
-                                                                }}
-                                                                className={`${ITEM} text-[var(--accent-warm)]`}
-                                                        >
-                                                                <HiOutlineArrowRightOnRectangle
-                                                                        aria-hidden
-                                                                        className="h-4 w-4 shrink-0"
-                                                                />
-                                                                Sair
-                                                        </button>
                                                 </section>
                                         ) : (
                                                 <section aria-label="Entrar na conta" className="p-2">
                                                         <BotaoEntrar onNavegar={fechar} />
                                                 </section>
                                         )}
+
+                                        <div className={SEPARADOR} />
+
+                                        <section aria-labelledby="menu-do-site-navegacao" className="p-1.5">
+                                                <p
+                                                        id="menu-do-site-navegacao"
+                                                        className="mb-1 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--muted)]"
+                                                >
+                                                        Navegação
+                                                </p>
+                                                <NavLinks variante="menu" conta={autenticado} onClick={fechar} />
+                                        </section>
+
+                                        {autenticado ? (
+                                                <>
+                                                        <div className={SEPARADOR} />
+
+                                                        <section aria-label="Ações da conta" className="p-1.5">
+                                                                <Link
+                                                                        href="/Configuracoes"
+                                                                        role="menuitem"
+                                                                        onClick={fechar}
+                                                                        className={ITEM}
+                                                                >
+                                                                        <HiOutlineCog6Tooth
+                                                                                aria-hidden
+                                                                                className="h-4 w-4 shrink-0 text-[var(--muted)]"
+                                                                        />
+                                                                        Configurações
+                                                                </Link>
+
+                                                                <button
+                                                                        type="button"
+                                                                        role="menuitem"
+                                                                        onClick={() => {
+                                                                                setAberto(false);
+                                                                                setConfirmandoSaida(true);
+                                                                        }}
+                                                                        className={`${ITEM} text-[var(--accent-warm)]`}
+                                                                >
+                                                                        <HiOutlineArrowRightOnRectangle
+                                                                                aria-hidden
+                                                                                className="h-4 w-4 shrink-0"
+                                                                        />
+                                                                        Sair
+                                                                </button>
+                                                        </section>
+                                                </>
+                                        ) : null}
                                 </div>
                         ) : null}
 

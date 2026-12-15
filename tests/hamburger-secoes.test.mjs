@@ -33,13 +33,27 @@ test("a folha do menu mostra a navegacao e a conta", () => {
         assert.match(navLinks, /variante\?: "topo" \| "menu"/);
 });
 
-test("o menu inclui Meus zines e Favoritos para quem entrou", () => {
+test("o menu inclui Meus zines e Favoritos na ordem pedida", () => {
         assert.match(navLinks, /href: "\/Library\?aba=meus"/);
         assert.match(navLinks, /rotulo: "Meus zines"/);
         assert.match(navLinks, /href: "\/Library\?aba=favoritos"/);
         assert.match(navLinks, /rotulo: "Favoritos"/);
         assert.match(navLinks, /conta\?: boolean/);
-        assert.match(navLinks, /DESTINOS_DA_CONTA/);
+        assert.match(navLinks, /DESTINOS_COM_CONTA: Destino\[\] = \[CRIAR, BIBLIOTECA, MEUS_ZINES, FAVORITOS, APOIE\]/);
+});
+
+test("Meus zines e Favoritos usam os icones das abas da biblioteca", () => {
+        assert.match(navLinks, /icone: HiOutlineSquare2Stack/);
+        assert.match(navLinks, /icone: HiOutlineHeart/);
+});
+
+test("o menu mobile segue a ordem perfil, navegacao, configuracoes e sair", () => {
+        const perfil = barra.indexOf("<MenuDoPerfil");
+        const nav = barra.indexOf("<NavLinks");
+        const config = barra.indexOf('href="/Configuracoes"', nav);
+        const sair = barra.indexOf("Sair", config);
+
+        assert.ok(perfil > -1 && nav > perfil && config > nav && sair > config);
 });
 
 test("configuracoes e sair ficam no rodape, fora da area rolavel", () => {

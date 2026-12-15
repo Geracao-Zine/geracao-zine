@@ -141,7 +141,7 @@ test("o menu do desktop possui os tres destinos, na ordem Criar, Biblioteca e Ap
         assert.ok(navLinks.includes('href: "/Library"'), "falta o destino /Library");
         assert.match(navLinks, /rotulo: "Biblioteca"/);
 
-        for (const rotulo of ["Criar meu Zine", "Biblioteca", "Apoie"]) {
+        for (const rotulo of ["Criar zine", "Biblioteca", "Apoie"]) {
                 assert.match(navLinks, new RegExp(`rotulo: "${rotulo}"`), `falta o destino ${rotulo}`);
         }
 
