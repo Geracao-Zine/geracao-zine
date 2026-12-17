@@ -10,6 +10,8 @@ export const USERNAME_MAX_LENGTH = 30;
 // dois seriam handles distintos apontando para pessoas diferentes.
 const USERNAME = /^[a-z][a-z0-9._-]*$/;
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 // Nomes que nao podem ser handle: rotas do produto e palavras que dariam a
 // impressao de conta oficial. Guardar antes de existir handle e barato; depois
 // exigiria renomear alguem que ja divulgou o endereco.
@@ -53,6 +55,8 @@ export type PerfilPatch = {
 	bio?: string | null;
 	username?: string | null;
 	profilePublic?: boolean;
+	/** Asset da foto escolhida; `null` volta para a foto do Google. */
+	avatarAssetId?: string | null;
 };
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -121,6 +125,25 @@ function usernameDe(value: unknown): string | null {
 }
 
 /**
+ * Id do asset da foto de perfil.
+ *
+ * So valida a forma aqui; se o asset existe e pertence a quem pediu e o repo
+ * que confere, porque isso exige consultar o banco. `null` e vazio voltam para
+ * a foto do Google, como `displayName` vazio volta para o nome da conta.
+ */
+function avatarAssetIdDe(value: unknown): string | null {
+	if (value === null || value === "") {
+		return null;
+	}
+
+	if (typeof value !== "string" || !UUID.test(value.trim())) {
+		throw new ZineError("avatar_invalido", 400);
+	}
+
+	return value.trim();
+}
+
+/**
  * Campos aceitos na edicao do perfil. Ausente significa "nao mexer"; `null`
  * limpa o campo. O id do dono nao esta aqui de proposito: vem sempre da sessao.
  */
@@ -151,6 +174,10 @@ export function perfilPatchFrom(body: unknown): PerfilPatch {
 		}
 
 		patch.profilePublic = record.profilePublic;
+	}
+
+	if (record.avatarAssetId !== undefined) {
+		patch.avatarAssetId = avatarAssetIdDe(record.avatarAssetId);
 	}
 
 	return patch;

@@ -1,5 +1,6 @@
 import type { PrismaClient, User } from "../../generated/prisma/client.ts";
 import { aceitouDocumentosAtuais } from "../legal.ts";
+import { avatarExibido } from "../perfil/avatar.ts";
 import { AuthError } from "./errors.ts";
 import type { GoogleProfile } from "./google.ts";
 
@@ -17,7 +18,7 @@ export function toPublicUser(user: User): PublicUser {
 		id: user.id,
 		email: user.email,
 		name: user.name,
-		avatarUrl: user.avatarUrl,
+		avatarUrl: avatarExibido(user),
 		emailVerified: user.emailVerified,
 		legalAccepted: aceitouDocumentosAtuais(user),
 	};

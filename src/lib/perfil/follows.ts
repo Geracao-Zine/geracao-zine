@@ -1,4 +1,5 @@
 import type { PrismaClient } from "../../generated/prisma/client.ts";
+import { avatarExibido } from "./avatar.ts";
 import { ZineError } from "../zines/errors.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -25,6 +26,7 @@ const USUARIO_PUBLICO = {
                 name: true,
                 displayName: true,
                 avatarUrl: true,
+                avatarAssetId: true,
                 username: true,
                 profilePublic: true,
                 _count: {
@@ -40,6 +42,7 @@ type UsuarioPublico = {
         name: string | null;
         displayName: string | null;
         avatarUrl: string | null;
+        avatarAssetId: string | null;
         username: string | null;
         profilePublic: boolean;
         _count: { zines: number };
@@ -148,7 +151,7 @@ function conexaoDe(user: UsuarioPublico, viewerId: string | null, autorId: strin
         return {
                 id: publico ? user.id : null,
                 name: nomeExibido(user),
-                avatarUrl: user.avatarUrl,
+                avatarUrl: avatarExibido(user),
                 username: publico ? user.username : null,
                 zinesCount: user._count.zines,
         };

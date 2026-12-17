@@ -37,6 +37,32 @@ async function idDoPedido(contexto: Contexto): Promise<string> {
 }
 
 /**
+ * Asset que hoje e a foto de perfil de uma conta ativa.
+ *
+ * A foto de perfil nao pertence a zine nenhum, entao o vinculo com `?zine=` nao
+ * serve para ela. Aqui o vinculo e o `avatarAssetId`: a imagem sai apenas
+ * enquanto for o avatar de alguem, e deixa de sair no instante em que a pessoa
+ * troca a foto ou sai da conta.
+ *
+ * Perfil privado nao bloqueia a foto: a lista de conexoes de um autor publico
+ * mostra nome e avatar de quem a segue mesmo com perfil fechado, escondendo so o
+ * id e o @. Exigir `profilePublic` aqui deixaria essas fotos quebradas.
+ */
+async function eAvatarDeContaAtiva(assetId: string, ownerId: string): Promise<boolean> {
+        const dono = await prisma.user.findFirst({
+                where: {
+                        id: ownerId,
+                        avatarAssetId: assetId,
+                        deactivatedAt: null,
+                        deletedAt: null,
+                },
+                select: { id: true },
+        });
+
+        return dono !== null;
+}
+
+/**
  * A imagem so sai para o dono ou para quem esta lendo um zine publico que a
  * referencia.
  *
@@ -47,7 +73,8 @@ async function idDoPedido(contexto: Contexto): Promise<string> {
 async function podeLer(
         request: Request,
         asset: Awaited<ReturnType<typeof getImageAsset>>,
-        viewerId: string | null
+        viewerId: string | null,
+        eAvatar: () => Promise<boolean>
 ): Promise<boolean> {
         if (!asset) {
                 return false;
@@ -59,8 +86,10 @@ async function podeLer(
 
         const zineId = new URL(request.url).searchParams.get("zine");
 
+        // O zine vem primeiro porque o caso comum de imagem publica ja sai daqui
+        // sem tocar no banco do avatar; sem `?zine=` este trecho nao consulta nada.
         if (!zineId || !isImageId(zineId)) {
-                return false;
+                return eAvatar();
         }
 
         const zine = await prisma.zine.findFirst({
@@ -69,15 +98,32 @@ async function podeLer(
         });
 
         if (!zine || zine.ownerId !== asset.ownerId || zine.visibility !== "public") {
-                return false;
+                return eAvatar();
         }
 
         const draft = parseDraft(JSON.stringify(zine.content));
 
-        return Boolean(
-                draft &&
-                        Object.values(draft.images).some((image) => image.assetId === asset.id)
-        );
+        if (draft && Object.values(draft.images).some((image) => image.assetId === asset.id)) {
+                return true;
+        }
+
+        return eAvatar();
+}
+
+/**
+ * Cache da imagem servida.
+ *
+ * Zine publico nunca muda de bytes: o asset e imutavel e a URL morre junto com o
+ * zine, entao vale o cache longo. A foto de perfil e diferente — ela pode ser
+ * trocada ou removida, e com `immutable` quem ja baixou continuaria vendo a foto
+ * antiga por um ano. Por isso o avatar tem cache curto, e a troca aparece.
+ */
+async function cacheDaImagem(proprio: boolean, eAvatar: () => Promise<boolean>): Promise<string> {
+        if (proprio) {
+                return "private, max-age=3600";
+        }
+
+        return (await eAvatar()) ? "public, max-age=300" : "public, max-age=31536000, immutable";
 }
 
 export async function GET(request: Request, contexto: Contexto): Promise<Response> {
@@ -92,7 +138,16 @@ export async function GET(request: Request, contexto: Contexto): Promise<Respons
                 const viewerId = await ownerIdFromSession(request, { exigirAceite: false }).catch(
                         () => null
                 );
-                const publica = await podeLer(request, asset, viewerId);
+                // Preguicosa e memorizada: a mesma resposta serve a permissao e ao
+                // cache, e o caminho de zine publico nao chega a consultar o avatar.
+                let avatarVisto: boolean | null = null;
+                const eAvatar = async (): Promise<boolean> => {
+                        avatarVisto ??= asset ? await eAvatarDeContaAtiva(asset.id, asset.ownerId) : false;
+
+                        return avatarVisto;
+                };
+
+                const publica = await podeLer(request, asset, viewerId, eAvatar);
 
                 if (!asset || !publica) {
                         return json({ error: "imagem_nao_encontrada" }, 404);
@@ -114,10 +169,7 @@ export async function GET(request: Request, contexto: Contexto): Promise<Respons
                         headers: {
                                 "content-type": asset.mime,
                                 "content-length": String(bytes.byteLength),
-                                "cache-control":
-                                        viewerId === asset.ownerId
-                                                ? "private, max-age=3600"
-                                                : "public, max-age=31536000, immutable",
+                                "cache-control": await cacheDaImagem(viewerId === asset.ownerId, eAvatar),
                                 "x-content-type-options": "nosniff",
                         },
                 });

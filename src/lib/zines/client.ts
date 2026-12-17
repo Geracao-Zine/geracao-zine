@@ -626,6 +626,8 @@ const MENSAGENS_PERFIL: Record<string, string> = {
     username_reservado: "Esse @ esta reservado. Escolha outro.",
     username_em_uso: "Esse @ ja esta em uso. Escolha outro.",
     profile_public_invalido: "Valor invalido para o perfil publico.",
+    avatar_invalido: "Nao foi possivel usar essa imagem como foto de perfil.",
+    avatar_nao_encontrado: "Essa imagem nao esta na sua conta. Envie de novo.",
     corpo_invalido: "Nao foi possivel ler os dados enviados.",
 };
 
@@ -833,6 +835,8 @@ export async function listarConexoes(
 export type PerfilProprio = PerfilDoAutor & {
     email: string;
     displayName: string | null;
+    /** Asset da foto escolhida. Nulo significa "usar a foto do Google". */
+    avatarAssetId: string | null;
 };
 
 export type ResultadoPerfilProprio =
@@ -844,6 +848,7 @@ export type CamposDoPerfil = {
     bio?: string | null;
     username?: string | null;
     profilePublic?: boolean;
+    avatarAssetId?: string | null;
 };
 
 function perfilProprioDe(corpo: unknown): PerfilProprio | null {
@@ -863,6 +868,7 @@ function perfilProprioDe(corpo: unknown): PerfilProprio | null {
         ...base.perfil,
         email: bruto.email,
         displayName: typeof bruto.displayName === "string" ? bruto.displayName : null,
+        avatarAssetId: typeof bruto.avatarAssetId === "string" ? bruto.avatarAssetId : null,
     };
 }
 

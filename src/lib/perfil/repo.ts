@@ -12,6 +12,8 @@ export type PerfilProprio = PerfilDoAutor & {
 	bio: string | null;
 	username: string | null;
 	profilePublic: boolean;
+	/** Asset escolhido no formulario. Nulo significa "usar a foto do Google". */
+	avatarAssetId: string | null;
 };
 
 /**
@@ -86,6 +88,7 @@ export async function perfilProprio(db: PrismaClient, userId: string): Promise<P
 			name: true,
 			displayName: true,
 			avatarUrl: true,
+			avatarAssetId: true,
 			bio: true,
 			username: true,
 			profilePublic: true,
@@ -109,11 +112,36 @@ export async function perfilProprio(db: PrismaClient, userId: string): Promise<P
 		bio: user.bio,
 		username: user.username,
 		profilePublic: user.profilePublic,
+		avatarAssetId: user.avatarAssetId,
 	};
 }
 
 function isUniqueViolation(error: unknown): boolean {
 	return typeof error === "object" && error !== null && (error as { code?: unknown }).code === "P2002";
+}
+
+/**
+ * Confere que o asset da foto e de quem esta editando.
+ *
+ * Sem esta checagem, apontar `avatarAssetId` para o asset de outra pessoa
+ * passaria a publicar a imagem alheia como avatar: a leitura publica autoriza
+ * justamente por este vinculo.
+ */
+async function exigirAssetProprio(
+	db: PrismaClient,
+	userId: string,
+	assetId: string
+): Promise<void> {
+	const asset = await db.imageAsset.findUnique({
+		where: { id: assetId },
+		select: { ownerId: true },
+	});
+
+	// Mesma resposta para "nao existe" e "e de outro": distinguir os dois diria a
+	// quem tentou se o id existe, sem utilidade para quem edita o proprio perfil.
+	if (!asset || asset.ownerId !== userId) {
+		throw new ZineError("avatar_nao_encontrado", 404);
+	}
 }
 
 /**
@@ -127,6 +155,10 @@ export async function editarPerfilProprio(
 	userId: string,
 	patch: PerfilPatch
 ): Promise<PerfilProprio> {
+	if (patch.avatarAssetId) {
+		await exigirAssetProprio(db, userId, patch.avatarAssetId);
+	}
+
 	try {
 		await db.user.update({ where: { id: userId }, data: patch });
 	} catch (error) {

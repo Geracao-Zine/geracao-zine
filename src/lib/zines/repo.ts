@@ -5,6 +5,7 @@ import type { Visibility, ZinePatch } from "./input.ts";
 import { ZineError } from "./errors.ts";
 import { slugWithSuffix, slugify } from "./slug.ts";
 import { isFollowing } from "../perfil/follows.ts";
+import { avatarExibido } from "../perfil/avatar.ts";
 import { SEM_CATEGORIA } from "../categorias/constantes.ts";
 
 export type ZineCategory = {
@@ -539,6 +540,7 @@ export async function getPublicProfile(
                         name: true,
                         displayName: true,
                         avatarUrl: true,
+                        avatarAssetId: true,
                         username: true,
                         bio: true,
                         profilePublic: true,
@@ -574,7 +576,7 @@ export async function getPublicProfile(
         return {
                 id: autor.id,
                 name: nomeExibido(autor),
-                avatarUrl: autor.avatarUrl,
+                avatarUrl: avatarExibido(autor),
                 username: autor.username,
                 bio: autor.bio,
                 profilePublic: autor.profilePublic,

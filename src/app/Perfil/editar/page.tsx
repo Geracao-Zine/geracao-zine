@@ -5,6 +5,8 @@ import type { JSX } from "react";
 import { useEffect, useState } from "react";
 import BotaoVoltar from "@/components/BotaoVoltar";
 import { useSession } from "@/hooks/useSession";
+import { recortarParaAvatar } from "@/lib/imagens/avatar-image";
+import { enviarImagem, urlDaImagem } from "@/lib/imagens/client";
 import {
 	obterPerfilProprio,
 	salvarPerfil,
@@ -21,6 +23,24 @@ type Estado =
 	| { fase: "erro"; motivo: string }
 	| { fase: "pronto" };
 
+function CameraIcon(): JSX.Element {
+	return (
+		<svg
+			aria-hidden="true"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth="2"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			className="h-6 w-6"
+		>
+			<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z" />
+			<circle cx="12" cy="13" r="3" />
+		</svg>
+	);
+}
+
 /**
  * Edicao do perfil do dono.
  *
@@ -36,6 +56,9 @@ export default function EditarPerfilPage(): JSX.Element {
 	const [bio, setBio] = useState("");
 	const [handle, setHandle] = useState("");
 	const [publico, setPublico] = useState(true);
+	const [avatarAssetId, setAvatarAssetId] = useState<string | null>(null);
+	const [enviandoAvatar, setEnviandoAvatar] = useState(false);
+	const [erroAvatar, setErroAvatar] = useState<string | null>(null);
 	const [erro, setErro] = useState<string | null>(null);
 	const [salvando, setSalvando] = useState(false);
 
@@ -59,6 +82,7 @@ export default function EditarPerfilPage(): JSX.Element {
 			setBio(p.bio ?? "");
 			setHandle(p.username ?? "");
 			setPublico(p.profilePublic);
+			setAvatarAssetId(p.avatarAssetId);
 			setEstado({ fase: "pronto" });
 		});
 
@@ -66,6 +90,57 @@ export default function EditarPerfilPage(): JSX.Element {
 			vivo = false;
 		};
 	}, []);
+
+	const trocarAvatar = async (evento: React.ChangeEvent<HTMLInputElement>): Promise<void> => {
+		const arquivo = evento.target.files?.[0];
+
+		// Limpa a selecao para que escolher o mesmo arquivo de novo dispare o evento.
+		evento.target.value = "";
+
+		if (!arquivo) {
+			return;
+		}
+
+		setErroAvatar(null);
+		setEnviandoAvatar(true);
+
+		const recortada = await recortarParaAvatar(arquivo);
+		const enviada = await enviarImagem(recortada);
+
+		setEnviandoAvatar(false);
+
+		if (!enviada.ok) {
+			setErroAvatar(enviada.motivo);
+			return;
+		}
+
+		// O asset ja e desta conta: a API so recusa id de outra pessoa, entao gravar
+		// aqui e seguro e a foto aparece antes de salvar o resto do formulario.
+		const resultado = await salvarPerfil({ avatarAssetId: enviada.imagem.id });
+
+		if (!resultado.ok) {
+			setErroAvatar(resultado.motivo);
+			return;
+		}
+
+		setAvatarAssetId(enviada.imagem.id);
+	};
+
+	const removerAvatar = async (): Promise<void> => {
+		setErroAvatar(null);
+		setEnviandoAvatar(true);
+
+		const resultado = await salvarPerfil({ avatarAssetId: null });
+
+		setEnviandoAvatar(false);
+
+		if (!resultado.ok) {
+			setErroAvatar(resultado.motivo);
+			return;
+		}
+
+		setAvatarAssetId(null);
+	};
 
 	const salvar = async (evento: React.FormEvent<HTMLFormElement>): Promise<void> => {
 		evento.preventDefault();
@@ -115,6 +190,10 @@ export default function EditarPerfilPage(): JSX.Element {
 	}
 
 	const nomeDaConta = perfil?.name ?? null;
+	const nomeExibido = nome.trim() || nomeDaConta || perfil?.email || "?";
+	const inicial = nomeExibido.slice(0, 1).toUpperCase();
+	// Previa local do asset recem-enviado: a foto aparece antes de recarregar o perfil.
+	const avatarPreview = avatarAssetId ? urlDaImagem(avatarAssetId) : (perfil?.avatarUrl ?? null);
 
 	return (
 		<main className="min-h-[var(--altura-conteudo)] bg-[var(--background)] px-6 py-16 text-[var(--foreground)]">
@@ -125,6 +204,76 @@ export default function EditarPerfilPage(): JSX.Element {
 				</div>
 
 				<form onSubmit={salvar} className="space-y-6">
+					<div className="flex items-center gap-5">
+						<div className="relative">
+							{avatarPreview ? (
+								// eslint-disable-next-line @next/next/no-img-element
+								<img
+									src={avatarPreview}
+									alt=""
+									className="h-20 w-20 rounded-full border border-zinc-300 object-cover dark:border-zinc-700"
+									data-testid="avatar-do-perfil-em-edicao"
+								/>
+							) : (
+								<span
+									aria-hidden="true"
+									className="flex h-20 w-20 items-center justify-center rounded-full border border-zinc-300 bg-[var(--accent-solid)] text-2xl font-semibold text-white dark:border-zinc-700"
+									data-testid="avatar-do-perfil-em-edicao"
+								>
+									{inicial}
+								</span>
+							)}
+
+							{/* O rotulo cobre a foto inteira: clicar em qualquer ponto dela abre o seletor. */}
+							<label
+								htmlFor="perfil-avatar"
+								className="absolute inset-0 flex cursor-pointer items-center justify-center rounded-full bg-black/50 text-white opacity-0 transition hover:opacity-100 focus-within:opacity-100"
+							>
+								<CameraIcon />
+								<span className="sr-only">Trocar foto de perfil</span>
+							</label>
+							<input
+								id="perfil-avatar"
+								type="file"
+								accept="image/png,image/jpeg"
+								className="sr-only"
+								onChange={(e) => void trocarAvatar(e)}
+								disabled={enviandoAvatar}
+								data-testid="campo-avatar"
+							/>
+						</div>
+
+						<div className="min-w-0 space-y-1.5">
+							<p className="text-sm font-semibold">Foto de perfil</p>
+							<p className="text-xs text-[var(--muted)]">
+								{avatarAssetId
+									? "Usando a foto que voce escolheu."
+									: "Usando a foto da sua conta Google."}
+							</p>
+							{enviandoAvatar ? (
+								<p className="text-xs text-[var(--muted)]" data-testid="avatar-enviando">
+									Enviando…
+								</p>
+							) : null}
+							{avatarAssetId ? (
+								<button
+									type="button"
+									onClick={() => void removerAvatar()}
+									disabled={enviandoAvatar}
+									className="text-xs font-semibold underline disabled:opacity-50"
+									data-testid="botao-remover-avatar"
+								>
+									Voltar para a foto do Google
+								</button>
+							) : null}
+							{erroAvatar ? (
+								<p role="alert" className="text-xs text-red-600 dark:text-red-400" data-testid="erro-do-avatar">
+									{erroAvatar}
+								</p>
+							) : null}
+						</div>
+					</div>
+
 					<div className="space-y-1.5">
 						<label className="text-sm font-semibold" htmlFor="perfil-nome">
 							Nome de exibicao
