@@ -211,13 +211,12 @@ export async function listPublicZines(
         categorySlug: string | null = null
 ): Promise<PublicZine[]> {
         const zines = await db.zine.findMany({
-                // A biblioteca e dos outros. Quem esta logado encontra os proprios
-                // zines em listOwnZines, sem eles aparecerem duas vezes.
+                // A biblioteca inclui os zines publicos do proprio leitor; os
+                // privados continuam apenas em listOwnZines.
                 where: {
                         visibility: "public",
                         deletedAt: null,
                         owner: AUTOR_ATIVO,
-                        ...(viewerId ? { ownerId: { not: viewerId } } : {}),
                         // `sem-categoria` e o unico filtro que nao aponta para uma
                         // linha de categories: ele encontra os zines anteriores a
                         // esta funcionalidade.

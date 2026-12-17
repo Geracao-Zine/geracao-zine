@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import type { JSX } from "react";
+import { useState, type JSX } from "react";
 import { HiOutlineEye, HiOutlineEyeSlash, HiOutlinePencil, HiOutlineTrash } from "react-icons/hi2";
 import BotaoCompartilhar from "@/components/BotaoCompartilhar";
 import BotaoFavoritar from "@/components/BotaoFavoritar";
 import Curtidas from "@/components/Curtidas";
 import {
+	COVER_PAGE_ID,
 	DEFAULT_PAGE_BACKGROUND,
 	authorClassOf,
 	formatIsoDate,
@@ -14,6 +15,7 @@ import {
 	pageBackgroundLuminance,
 	titleClassOf,
 } from "@/domain";
+import { useImageUrl } from "@/hooks/useImageUrl";
 import { draftDoZine, type ZineDaConta } from "@/lib/zines/client";
 
 type Props = {
@@ -95,9 +97,13 @@ export default function ZineCard({
 	// parser nao entende cai no titulo da linha, em vez de deixar o card vazio.
 	const draft = draftDoZine(zine);
 	const capa = draft?.cover ?? null;
+	const imagemDaCapa = draft?.images[COVER_PAGE_ID] ?? null;
+	const urlDaCapa = useImageUrl(imagemDaCapa?.assetId ?? null, zine.id);
+	const [imagemFalhou, setImagemFalhou] = useState(false);
+	const mostrarImagem = Boolean(urlDaCapa) && !imagemFalhou;
 	const dobra = draft ? formatOption(draft.format)?.label ?? "Dobra não definida" : "Dobra não definida";
 	const fundo = draft?.background ?? DEFAULT_PAGE_BACKGROUND;
-	const textoSobreFundo = corDoTextoSobre(fundo);
+	const textoSobreFundo = mostrarImagem ? "text-[#191817]" : corDoTextoSobre(fundo);
 	const tituloDaCapa = capa?.title.trim() || zine.title;
 	const dataDaCapa = capa ? formatIsoDate(capa.date) : "";
 	const detalhes = [
@@ -131,22 +137,40 @@ export default function ZineCard({
 				data-testid="miniatura-capa"
 			>
 				<div
-					className="relative flex aspect-[3/4] w-full flex-col justify-between overflow-hidden rounded-xl border border-zinc-300 p-4 text-center shadow-sm transition-transform duration-300 group-hover:scale-[1.01] dark:border-zinc-600"
+					className="relative flex aspect-[3/4] w-full overflow-hidden rounded-xl border border-zinc-300 p-4 text-center shadow-sm transition-transform duration-300 group-hover:scale-[1.01] dark:border-zinc-600"
 					style={{ backgroundColor: fundo }}
 				>
-					<p className={`line-clamp-4 text-base sm:text-lg font-bold leading-tight ${capa ? titleClassOf(capa) : ""} ${textoSobreFundo}`}>
-						{tituloDaCapa}
-					</p>
+					{mostrarImagem ? (
+						<>
+							{/* Imagem servida pelo endpoint privado, sem dominio publico para liberar. */}
+							{/* eslint-disable-next-line @next/next/no-img-element */}
+							<img
+								src={urlDaCapa ?? undefined}
+								alt={imagemDaCapa?.alt?.trim() || ""}
+								loading="lazy"
+								decoding="async"
+								onError={() => setImagemFalhou(true)}
+								className="absolute inset-0 h-full w-full object-cover"
+							/>
+							<div aria-hidden="true" className="absolute inset-0 bg-white/70" />
+						</>
+					) : null}
 
-					<div className="space-y-0.5">
-						{capa?.author ? (
-							<p className={`line-clamp-1 text-[0.6rem] ${authorClassOf(capa)} ${textoSobreFundo}`}>
-								{capa.author}
-							</p>
-						) : null}
-						{dataDaCapa ? (
-							<p className={`text-[0.55rem] ${textoSobreFundo} opacity-70`}>{dataDaCapa}</p>
-						) : null}
+					<div className="relative flex h-full w-full flex-col justify-between">
+						<p className={`line-clamp-4 text-base sm:text-lg font-bold leading-tight ${capa ? titleClassOf(capa) : ""} ${textoSobreFundo}`}>
+							{tituloDaCapa}
+						</p>
+
+						<div className="space-y-0.5">
+							{capa?.author ? (
+								<p className={`line-clamp-1 text-[0.6rem] ${authorClassOf(capa)} ${textoSobreFundo}`}>
+									{capa.author}
+								</p>
+							) : null}
+							{dataDaCapa ? (
+								<p className={`text-[0.55rem] ${textoSobreFundo} opacity-70`}>{dataDaCapa}</p>
+							) : null}
+						</div>
 					</div>
 				</div>
 

@@ -196,7 +196,7 @@ if (semBanco) {
                 assert.equal(corpo.zines[0].ownerId, undefined);
         });
 
-        test("biblioteca separa os zines do dono dos zines de outros autores", async () => {
+        test("biblioteca inclui os zines publicos do dono e os de outros autores", async () => {
                 const { corpo } = await criarZinePeloDono({ title: "So meu", visibility: "public" });
                 const id = corpo.zine.id;
 
@@ -205,11 +205,9 @@ if (semBanco) {
                 const semSessao = await (await zines.GET(pedidoLista(null, "?scope=public"))).json();
                 const meus = await (await zines.GET(pedidoLista(cookieDono))).json();
 
-                assert.equal(
-                        comoDono.zines.some((z) => z.id === id),
-                        false,
-                        "o proprio zine fica so em Meus"
-                );
+                const naBibliotecaDoDono = comoDono.zines.find((z) => z.id === id);
+
+                assert.equal(naBibliotecaDoDono?.mine, true, "o dono ve o proprio zine na biblioteca");
                 assert.equal(comoOutro.zines.some((z) => z.id === id), true, "outra pessoa ve na biblioteca");
                 assert.equal(semSessao.zines.some((z) => z.id === id), true, "visitante tambem ve");
                 assert.equal(meus.zines.some((z) => z.id === id), true, "Meus continua com os zines do dono");

@@ -22,6 +22,15 @@ test("a lista de meus zines mostra miniatura, dobra e data", () => {
         assert.match(card, /authorClassOf\(capa\)/);
 });
 
+test("a miniatura mostra a imagem da capa com veu para o texto", () => {
+        assert.match(card, /draft\?\.images\[COVER_PAGE_ID\]/);
+        assert.match(card, /useImageUrl\(imagemDaCapa\?\.assetId \?\? null, zine\.id\)/);
+        assert.match(card, /className="absolute inset-0 h-full w-full object-cover"/);
+        assert.match(card, /bg-white\/70/);
+        assert.match(card, /onError=\{\(\) => setImagemFalhou\(true\)\}/);
+        assert.match(card, /const mostrarImagem = Boolean\(urlDaCapa\) && !imagemFalhou/);
+});
+
 test("excluir so aparece para o dono e pede confirmacao", () => {
         assert.match(pagina, /const excluir = useCallback\(/);
         assert.match(pagina, /const confirmado = await confirmar\(\{/);

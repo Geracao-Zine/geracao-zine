@@ -12,6 +12,7 @@ function ler(rel) {
 
 const home = ler("src/app/page.tsx");
 const biblioteca = ler("src/components/BibliotecaDaHome/index.tsx");
+const repo = ler("src/lib/zines/repo.ts");
 
 test("a home e /Library montam o mesmo componente de biblioteca", () => {
         assert.match(home, /import BibliotecaDaHome from "@\/components\/BibliotecaDaHome"/);
@@ -78,4 +79,15 @@ test("/Library e a pagina oficial da biblioteca, sem redirecionar", () => {
 test("a biblioteca nao altera mais o menu das outras telas", () => {
         assert.ok(!biblioteca.includes("useSecoesDaBarra"));
         assert.ok(!home.includes("useSecoesDaBarra"));
+});
+
+test("a biblioteca inclui os zines publicos do proprio leitor", () => {
+        assert.ok(
+                !repo.includes("ownerId: { not: viewerId }"),
+                "o dono precisa ver os proprios zines publicos na biblioteca",
+        );
+});
+
+test("privatizar na biblioteca tira o zine da lista publica", () => {
+        assert.match(biblioteca, /aba === "biblioteca" && atualizado\.visibility === "private"/);
 });

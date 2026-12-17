@@ -30,7 +30,7 @@ import {
 } from "@/lib/zines/filtro-biblioteca";
 
 const VAZIO: Record<Aba, string> = {
-        biblioteca: "Ainda nao ha zines de outras pessoas na biblioteca. Os seus ficam em Meus.",
+        biblioteca: "Ainda nao ha zines publicos na biblioteca. Crie ou divulgue um zine.",
         meus: "Voce ainda nao tem zines. Crie um e ele aparece aqui.",
         favoritos: "Voce ainda nao favoritou nenhum zine.",
 };
@@ -247,17 +247,23 @@ function BibliotecaConteudo(): JSX.Element {
 
                         const atualizado = resultado.zine;
 
-                        setZines((atuais) =>
-                                atuais.map((item) =>
+                        setZines((atuais) => {
+                                const atualizados = atuais.map((item) =>
                                         item.id === atualizado.id
                                                 ? { ...item, visibility: atualizado.visibility, slug: atualizado.slug }
                                                 : item
-                                )
-                        );
+                                );
+
+                                // Privatizar na biblioteca tira o zine dali: a lista publica
+                                // nao deve continuar mostrando um zine que deixou de ser publico.
+                                return aba === "biblioteca" && atualizado.visibility === "private"
+                                        ? atualizados.filter((item) => item.id !== atualizado.id)
+                                        : atualizados;
+                        });
 
                         return true;
                 },
-                [confirmar]
+                [aba, confirmar]
         );
 
         const excluir = useCallback(
@@ -293,8 +299,7 @@ function BibliotecaConteudo(): JSX.Element {
         );
 
         // A aba nunca e da conta sem sessao (ver `semConta`), entao a mensagem
-        // vazia e sempre a da propria lista: nao ha mais "entre para ver". Na
-        // biblioteca, o visitante nao tem "Meus" para onde mandar os proprios.
+        // vazia e sempre a da propria lista: nao ha mais "entre para ver".
         const mensagemVazia =
                 aba === "biblioteca" && categoria !== TODAS_AS_CATEGORIAS
                         ? "Nenhum zine nesta categoria ainda."

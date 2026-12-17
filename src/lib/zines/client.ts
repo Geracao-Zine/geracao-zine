@@ -308,7 +308,8 @@ async function listaDe(fetcher: Fetcher, url: string): Promise<ZineDaConta[]> {
 }
 
 /**
- * Biblioteca: zines publicos de outros autores (os proprios ficam em "Meus").
+ * Biblioteca: zines publicos de todos os autores, inclusive os do proprio
+ * leitor. Os privados ficam em "Meus".
  *
  * A categoria vai para a API porque a lista publica e global e o filtro precisa
  * valer antes da paginacao que existir no futuro. `null` traz todas.
