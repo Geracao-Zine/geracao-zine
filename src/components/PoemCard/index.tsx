@@ -2,18 +2,18 @@ import type { JSX } from "react";
 import AjusteDeImagem from "@/components/AjusteDeImagem";
 import AvisoDeResolucao from "@/components/AvisoDeResolucao";
 import type {
-        ImageBlock,
-        ImageBlockPatch,
-        PageField,
-        PageImage,
-        QrBlock,
-        QrBlockPatch,
-        ShapeBlock,
-        ShapeBlockPatch,
-        ShapeKind,
-        TextBlock,
-        TextBlockKind,
-        ZineFormat,
+	ImageBlock,
+	ImageBlockPatch,
+	PageField,
+	PageImage,
+	QrBlock,
+	QrBlockPatch,
+	ShapeBlock,
+	ShapeBlockPatch,
+	ShapeKind,
+	TextBlock,
+	TextBlockKind,
+	ZineFormat,
 } from "@/domain";
 import {
 	IMAGE_ALT_MAX_LENGTH,
@@ -812,44 +812,44 @@ export default function PoemCard({
 			</details>
 
 			<div className="flex items-center gap-2 mt-3">
-			<input
-				id={`poem-image-${id}`}
-				type="file"
-				accept="image/png,image/jpeg"
-				aria-label={`Imagem da página ${position}`}
-				className="cursor-pointer text-xs text-[var(--muted)] file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-[var(--accent-solid)] file:px-2 file:py-1 file:text-xs file:font-semibold file:text-white"
-				onChange={(e) => {
-					const file = e.target.files?.[0];
+				<input
+					id={`poem-image-${id}`}
+					type="file"
+					accept="image/png,image/jpeg"
+					aria-label={`Imagem da página ${position}`}
+					className="cursor-pointer text-xs text-[var(--muted)] file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-[var(--accent-solid)] file:px-2 file:py-1 file:text-xs file:font-semibold file:text-white"
+					onChange={(e) => {
+						const file = e.target.files?.[0];
 
-					if (file) {
-						onImageChange(id, file);
-					}
+						if (file) {
+							onImageChange(id, file);
+						}
 
-					// Limpa a selecao para o mesmo arquivo poder ser escolhido de novo.
-					e.target.value = "";
-				}}
-			/>
-
-			{/* Miniatura decorativa: os bytes sao um blob local e o `next/image`
-			    nao teria o que otimizar, so um carregador a mais. */}
-			{image && thumbnail ? (
-				<>
-				<div
-					aria-hidden="true"
-					className="h-8 w-8 rounded border border-zinc-200 dark:border-zinc-600 bg-cover bg-center"
-					style={{ backgroundImage: `url(${thumbnail})` }}
+						// Limpa a selecao para o mesmo arquivo poder ser escolhido de novo.
+						e.target.value = "";
+					}}
 				/>
-				<button
-					type="button"
-					onClick={() => onImageClear(id)}
-					aria-label={`Remover a imagem da página ${position}`}
-					className="text-xs text-[var(--muted)] hover:text-red-500 transition cursor-pointer"
-				>
-					Remover imagem
-				</button>
-				</>
-			) : null}
-		</div>
+
+				{/* Miniatura decorativa: os bytes sao um blob local e o `next/image`
+				    nao teria o que otimizar, so um carregador a mais. */}
+				{image && thumbnail ? (
+					<>
+					<div
+						aria-hidden="true"
+						className="h-8 w-8 rounded border border-zinc-200 dark:border-zinc-600 bg-cover bg-center"
+						style={{ backgroundImage: `url(${thumbnail})` }}
+					/>
+					<button
+						type="button"
+						onClick={() => onImageClear(id)}
+						aria-label={`Remover a imagem da página ${position}`}
+						className="text-xs text-[var(--muted)] hover:text-red-500 transition cursor-pointer"
+					>
+						Remover imagem
+					</button>
+					</>
+				) : null}
+			</div>
 
 		{image ? (
 			<div className="mt-2 space-y-1">
