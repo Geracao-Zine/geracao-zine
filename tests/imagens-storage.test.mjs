@@ -98,6 +98,108 @@ test("sem bucket configurado a producao falha em vez de gravar em disco", () => 
 	}
 });
 
+/** Configura um bucket completo, roda o caso e restaura o ambiente. */
+function comBucket(extra, corpo) {
+	const guardado = {};
+
+	for (const chave of [
+		"NODE_ENV",
+		"S3_BUCKET",
+		"S3_ENDPOINT",
+		"S3_REGION",
+		"S3_ACCESS_KEY_ID",
+		"S3_SECRET_ACCESS_KEY",
+		"S3_FORCE_PATH_STYLE",
+	]) {
+		guardado[chave] = process.env[chave];
+	}
+
+	process.env.NODE_ENV = "production";
+	process.env.S3_BUCKET = "geracao-zine";
+	process.env.S3_ACCESS_KEY_ID = "chave";
+	process.env.S3_SECRET_ACCESS_KEY = "segredo";
+	process.env.S3_FORCE_PATH_STYLE = "true";
+	delete process.env.S3_ENDPOINT;
+	delete process.env.S3_REGION;
+	Object.assign(process.env, extra);
+	resetImageStorage();
+
+	try {
+		corpo();
+	} finally {
+		for (const [chave, valor] of Object.entries(guardado)) {
+			if (valor === undefined) {
+				delete process.env[chave];
+			} else {
+				process.env[chave] = valor;
+			}
+		}
+
+		resetImageStorage();
+	}
+}
+
+function erroDeConfiguracao(padrao) {
+	return (error) =>
+		error instanceof ImageError &&
+		error.code === "armazenamento_indisponivel" &&
+		error.status === 503 &&
+		padrao.test(error.message);
+}
+
+test("endpoint http fora de loopback e recusado com 503 em vez de virar 500", () => {
+	// O B2 nao atende a porta 80: sem esta validacao o erro seria ECONNREFUSED
+	// dentro do send, que a rota devolve como falha_interna sem explicacao.
+	comBucket(
+		{ S3_ENDPOINT: "http://s3.us-east-005.backblazeb2.com", S3_REGION: "us-east-005" },
+		() => {
+			assert.throws(() => getImageStorage(), erroDeConfiguracao(/https:\/\//));
+		}
+	);
+});
+
+test("endpoint que nao e URL e recusado com 503", () => {
+	comBucket(
+		{ S3_ENDPOINT: "s3.us-east-005.backblazeb2.com", S3_REGION: "us-east-005" },
+		() => {
+			assert.throws(() => getImageStorage(), erroDeConfiguracao(/URL válida/));
+		}
+	);
+});
+
+test("regiao divergente do endpoint do B2 e recusada com 503", () => {
+	// `auto` e valor do R2; num endpoint do B2 assina errado e vira
+	// SignatureDoesNotMatch, tambem fora dos erros previstos.
+	comBucket(
+		{ S3_ENDPOINT: "https://s3.us-east-005.backblazeb2.com", S3_REGION: "auto" },
+		() => {
+			assert.throws(() => getImageStorage(), erroDeConfiguracao(/us-east-005/));
+		}
+	);
+});
+
+test("endpoint https do B2 com a regiao certa e aceito", () => {
+	comBucket(
+		{ S3_ENDPOINT: "https://s3.us-east-005.backblazeb2.com", S3_REGION: "us-east-005" },
+		() => {
+			assert.doesNotThrow(() => getImageStorage());
+		}
+	);
+});
+
+test("endpoint http em loopback continua aceito para MinIO e testes", () => {
+	comBucket({ S3_ENDPOINT: "http://127.0.0.1:9000", S3_REGION: "us-east-1" }, () => {
+		assert.doesNotThrow(() => getImageStorage());
+	});
+});
+
+test("sem endpoint o cliente S3 continua valendo para a AWS pura", () => {
+	comBucket({ S3_REGION: "us-east-1" }, () => {
+		assert.doesNotThrow(() => getImageStorage());
+	});
+});
+
+
 test("a validacao olha os bytes, nao o tipo declarado pelo navegador", async () => {
 	const arquivo = new File([PNG], "foto.gif", { type: "image/gif" });
 	const validada = await validateImageFile(arquivo);

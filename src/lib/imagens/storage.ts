@@ -66,20 +66,79 @@ function filesystemStorage(root: string): ImageStorage {
         };
 }
 
+function erroDeConfiguracao(mensagem: string): ImageError {
+        return new ImageError("armazenamento_indisponivel", 503, mensagem);
+}
+
+/**
+ * Valida o endpoint antes de criar o cliente.
+ *
+ * Sem isso, um `http://` ou um host com typo vira `ECONNREFUSED` dentro do
+ * `send`, que nao e erro previsto e chega ao usuario como 500 sem explicacao.
+ * O B2 nao atende a porta 80, entao `http://` falha sempre em producao.
+ */
+function validarEndpoint(valor: string): string {
+        let url: URL;
+
+        try {
+                url = new URL(valor);
+        } catch {
+                throw erroDeConfiguracao(
+                        "O endpoint do armazenamento não é uma URL válida."
+                );
+        }
+
+        if (url.protocol !== "http:" && url.protocol !== "https:") {
+                throw erroDeConfiguracao(
+                        "O endpoint do armazenamento precisa usar http ou https."
+                );
+        }
+
+        // Loopback fica de fora: e o servidor fake dos testes e o MinIO local.
+        const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+
+        if (!local && url.protocol !== "https:") {
+                throw erroDeConfiguracao(
+                        "O endpoint do armazenamento precisa usar https:// em produção."
+                );
+        }
+
+        return url.origin;
+}
+
+/**
+ * O B2 assina a regiao junto com o endpoint, entao os dois tem que combinar.
+ * `S3_REGION=auto` (valor do R2) num endpoint do B2 falha com
+ * `SignatureDoesNotMatch`, que tambem nao e erro previsto.
+ */
+function validarRegiaoDoBackblaze(endpoint: string, region: string): void {
+        const host = new URL(endpoint).hostname;
+        const achado = /^s3\.([a-z0-9-]+)\.backblazeb2\.com$/.exec(host);
+
+        if (achado && achado[1] !== region) {
+                throw erroDeConfiguracao(
+                        `O endpoint do B2 é da região ${achado[1]}, mas S3_REGION está "${region}".`
+                );
+        }
+}
+
 function s3Storage(): ImageStorage {
         const bucket = process.env.S3_BUCKET?.trim();
 
         if (!bucket) {
-                throw new ImageError(
-                        "armazenamento_indisponivel",
-                        503,
-                        "O armazenamento de imagens não está configurado."
-                );
+                throw erroDeConfiguracao("O armazenamento de imagens não está configurado.");
         }
 
-        const endpoint = process.env.S3_ENDPOINT?.trim();
+        const endpointBruto = process.env.S3_ENDPOINT?.trim();
+        const endpoint = endpointBruto ? validarEndpoint(endpointBruto) : undefined;
+        const region = process.env.S3_REGION?.trim() || "auto";
+
+        if (endpoint) {
+                validarRegiaoDoBackblaze(endpoint, region);
+        }
+
         const client = new S3Client({
-                region: process.env.S3_REGION?.trim() || "auto",
+                region,
                 ...(endpoint
                         ? {
                                   endpoint,

@@ -542,8 +542,11 @@ GOOGLE_CLIENT_SECRET=...
 JWT_SECRET=...
 
 S3_BUCKET=geracao-zine
-S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com
-S3_REGION=auto
+# Backblaze B2: o endpoint tem a regiao no host e a mesma regiao vai em
+# S3_REGION. `S3_REGION=auto` e valor do R2 e falha aqui com
+# SignatureDoesNotMatch. O B2 nao atende http://, so https://.
+S3_ENDPOINT=https://s3.us-east-005.backblazeb2.com
+S3_REGION=us-east-005
 S3_ACCESS_KEY_ID=...
 S3_SECRET_ACCESS_KEY=...
 S3_FORCE_PATH_STYLE=true
@@ -551,7 +554,9 @@ S3_FORCE_PATH_STYLE=true
 
 Crie um recurso **PostgreSQL** no Coolify e use a URL interna dele em `DATABASE_URL`. O `docker-entrypoint.sh` aplica as migrations antes de abrir a porta, com novas tentativas caso o banco ainda não aceite conexões.
 
-As imagens de capa e de poema vão para um bucket S3/R2 privado. Crie o bucket na Cloudflare R2, um token de API com permissão de leitura e escrita, e preencha as variáveis `S3_*`. Sem elas, a produção responde `503` no upload em vez de gravar em disco efêmero.
+As imagens de capa e de poema vão para um bucket S3/B2 privado. Crie o bucket no Backblaze B2 (ou Cloudflare R2), uma Application Key com leitura e escrita, e preencha as variáveis `S3_*`. Sem elas, a produção responde `503` no upload em vez de gravar em disco efêmero.
+
+O endpoint e a região precisam combinar: o B2 assina a região junto com o endpoint, então `https://s3.us-east-005.backblazeb2.com` só funciona com `S3_REGION=us-east-005`. A aplicação valida isso na subida e responde `503` com a mensagem do que está errado, em vez de devolver `500`.
 
 **4. Webhook e token**
 
