@@ -812,17 +812,12 @@ export default function PoemCard({
 			</details>
 
 			<div className="flex items-center gap-2 mt-3">
-			<label
-				htmlFor={`poem-image-${id}`}
-				className="text-xs text-[var(--muted)] hover:text-[var(--accent)] transition cursor-pointer"
-			>
-				{image ? "Trocar imagem" : "Adicionar imagem"}
-			</label>
 			<input
 				id={`poem-image-${id}`}
 				type="file"
 				accept="image/png,image/jpeg"
-				className="sr-only"
+				aria-label={`Imagem da página ${position}`}
+				className="cursor-pointer text-xs text-[var(--muted)] file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-[var(--accent-solid)] file:px-2 file:py-1 file:text-xs file:font-semibold file:text-white"
 				onChange={(e) => {
 					const file = e.target.files?.[0];
 

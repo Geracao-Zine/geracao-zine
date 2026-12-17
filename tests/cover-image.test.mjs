@@ -121,6 +121,29 @@ test("a capa pede a descricao da imagem e a usa no preview", () => {
         assert.match(cartao, /aria-label=\{imageAlt\?\.trim\(\) \|\| undefined\}/);
 });
 
+test("o seletor de imagem e um input de arquivo visivel, nao um texto escondido", () => {
+        const cadastro = ler("src/components/ZineWizard/steps/CoverStep.tsx");
+        const cartao = ler("src/components/PoemCard/index.tsx");
+
+        // O `<label>` como link e o `sr-only` escondiam o unico controle de
+        // upload atras de um texto solto; o campo agora aparece como input.
+        for (const fonte of [cadastro, cartao]) {
+                assert.doesNotMatch(fonte, /"Adicionar imagem"/);
+
+                // O `sr-only` continua valendo para os labels de acessibilidade
+                // dos outros campos; o que nao pode e esconder o input de arquivo.
+                const inicio = fonte.indexOf('type="file"');
+                const tag = fonte.slice(inicio, fonte.indexOf("/>", inicio));
+
+                assert.ok(inicio > -1);
+                assert.match(tag, /file:bg-/);
+                assert.doesNotMatch(tag, /sr-only/);
+        }
+
+        assert.match(cadastro, /aria-label="Imagem de fundo da capa"/);
+        assert.match(cartao, /aria-label=\{`Imagem da página \$\{position\}`\}/);
+});
+
 test("o cadastro oferece a imagem de capa e a capa desenha o texto sobre o veu", () => {
         const cadastro = ler("src/components/ZineWizard/steps/CoverStep.tsx");
         const cartao = ler("src/components/CoverCard/index.tsx");

@@ -138,17 +138,12 @@ export default function CoverStep({
 
 				<div className="flex flex-col gap-4 sm:flex-row sm:items-start">
 					<div className="space-y-2">
-						<label
-							htmlFor="cover-image"
-							className="inline-block text-sm font-semibold text-[var(--accent)] underline cursor-pointer"
-						>
-							{image ? "Trocar imagem" : "Adicionar imagem"}
-						</label>
 						<input
 							id="cover-image"
 							type="file"
 							accept="image/png,image/jpeg"
-							className="sr-only"
+							aria-label="Imagem de fundo da capa"
+							className={`${INPUT_CLASS} cursor-pointer py-1 file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-[var(--accent-solid)] file:px-3 file:py-1 file:text-sm file:font-semibold file:text-white`}
 							onChange={(e) => {
 								const file = e.target.files?.[0];
 
